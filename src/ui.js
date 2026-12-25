@@ -6,7 +6,8 @@
 
   class UI {
     constructor(game) {
-      this.game = game; this.open = false;
+      this.game = game; this.open = false; this.held = new Set();
+      window.addEventListener('blur', () => { this.held.clear(); this.undo = null; });          // whatever is let go elsewhere, nobody tells us
       this.root = document.getElementById('door'); this.panel = document.getElementById('panel');
       document.getElementById('menu').addEventListener('click', () => this.toggle());
       /* The second half of a double click is not an answer to whatever has come up under it. */
@@ -81,16 +82,19 @@
       const box = document.getElementById('check'); if (!box) return;
       const want = [[0, 'R'], [0, 'C'], [1, 'R'], [1, 'C']], codes = want.map(([s, a]) => G.input.keys[s][a][0]); let best = 0;
       box.replaceChildren(...codes.map(c => el('kbd', { 'data-code': c }, G.keyName(c))));
-      const run = () => { if (!box.isConnected) return; let n = 0; for (const k of box.children) { const on = this.held && this.held.has(k.dataset.code); k.classList.toggle('on', !!on); if (on) n++; } if (n > best) { best = n; if (n === 4) document.getElementById('checksay').textContent = 'All four. You are ready.'; } requestAnimationFrame(run); }; run();
+      const run = () => { if (!box.isConnected) return; let n = 0; for (const k of box.children) { const on = this.held.has(k.dataset.code); k.classList.toggle('on', on); if (on) n++; } if (n > best) { best = n; if (n === 4) document.getElementById('checksay').textContent = 'All four. You are ready.'; } requestAnimationFrame(run); }; run();
     }
     /* While the door is open the arrow keys and WASD walk the buttons. */
     key(e, down) {
-      this.held = this.held || new Set(); if (down) this.held.add(e.code); else this.held.delete(e.code);
+      if (down) this.held.add(e.code); else { this.held.delete(e.code); this.undo = null; }
       if (!down || !this.open || G.input.capture || e.defaultPrevented) return;          // a key that has just been given a new job does not walk about as well
-      const four = document.getElementById('check'); if (four && [...four.children].filter(k => this.held.has(k.dataset.code)).length > 1) { e.preventDefault(); document.activeElement.blur(); return; }          // trying the four keys presses nothing else
+      const four = document.getElementById('check'); if (four && [...four.children].filter(k => this.held.has(k.dataset.code)).length > 1) { e.preventDefault(); if (this.undo) this.undo(); this.undo = null; document.activeElement.blur(); return; }          // trying the four keys presses nothing else, and changes nothing
       const list = this.list(), i = list.indexOf(document.activeElement), by = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code], side = { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code];
       if (e.code === 'Tab') { if (e.shiftKey ? i <= 0 : i === list.length - 1) { e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus(); } return; }          // round and round, not out of the door
-      if (by) { e.preventDefault(); this.walk(by); } else if (side && this.turn(side)) e.preventDefault();
+      const a = document.activeElement, was = a.value;
+      if (by) { e.preventDefault(); this.walk(by); }
+      else if (side && this.turn(side)) { e.preventDefault(); if (!e.repeat) this.undo = () => { a.value = was; a.dispatchEvent(new Event(a.tagName === 'SELECT' ? 'change' : 'input')); }; }
+      else if (e.target.tagName === 'SELECT') this.held.delete(e.code);          // its list comes down, and keeps the letting go to itself
     }
     /* And a gamepad can do the same. */
     pad(m, up) {
