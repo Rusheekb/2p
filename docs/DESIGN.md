@@ -87,7 +87,7 @@ Straight away gets a chuckle. Wait a second or two and it brings the house down.
 
 "YOU'RE A DEAR." (He is a deer.) … "YOU'RE WELCOME." (She is a doormat.)
 
-About twenty-five times, the game teaches two people never to press together. Then it asks them to.
+All evening, the game teaches two people never to press together. Then it asks them to.
 
 ## 5. Controls
 
