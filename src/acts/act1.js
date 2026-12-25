@@ -168,7 +168,7 @@
       w.edie.place(206, F, 1); w.gus.place(150, F, 1);
     },
     *play(d, w) {
-      const E = w.edie, U = w.gus, over = p => p.x > 635 && p.feet < F - 30;
+      const E = w.edie, U = w.gus, over = p => p.x > 590 && p.feet < F - 30;         // with one heel over the edge is over, too
       d.cards('TAXI', null); yield 24;
       yield* d.talk([['gus', 'That’s a ramp.'], ['edie', 'That’s a hole.']]);
       d.hint('It isn’t the cab that has to land.', 'Flat out up the ramp. Then she lets go.', 'Gus: start at the far left and drive flat out. Edie: hold CALL until the very top of the ramp, then let go.');

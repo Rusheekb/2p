@@ -74,7 +74,7 @@
   const taxi = (r, d) => {
     const c = r.c, s = d.way, x = CAB + 520 * ease.in(s.cab), hum = Math.sin(r.t * 1.1) * 0.35, y = F - 3; if (x > 1100 && s.cab > 0.5) return;
     c.save(); c.globalAlpha = 0.34; c.fillStyle = PAL.ink; c.beginPath(); c.ellipse(x, y + 1, 92, 6, 0, 0, TAU); c.fill(); c.restore();
-    put(c, cab(), x, y + hum); if (s.gone.gus) { c.save(); c.beginPath(); c.rect(x - 17, y - 86, 42, 26.5); c.clip(); put(c, G.people.head('gus', 'plain', true), x - 1, y - 55 + hum); c.restore(); }
+    put(c, cab(), x, y + hum); if (s.gone.gus) { c.save(); c.beginPath(); c.rect(x - 17, y - 86, 42, 26.5); c.clip(); G.people.portrait(c, 'gus', 'plain', x - 1, y - 55 + hum, 1, [0.7, 0], true); c.restore(); }
     for (const q of [-47, 47]) put(c, wheel(), x + q, y - 13, { turn: (x - CAB) / 15.6 });
     /* the meter, which has been running since act one */
     { const on = r.t % 60 < 30; c.fillStyle = PAL.ink; c.fillRect(x + 14, y - 69 + hum, 8, 7); c.fillStyle = on ? PAL.crimson : PAL.wine; c.fillRect(x + 15.2, y - 67.8 + hum, 5.6, 4.6); }
@@ -168,7 +168,7 @@
   A.tour = (r, d) => {
     const c = r.c, q = d.tour, x = 480; if (q.roll <= 0) return; const len = H * ease.out(q.roll), top = PY - H / 2;
     c.save(); c.beginPath(); c.rect(x - W / 2 - 6, top - 6, W + 12, len + 6); c.clip(); c.translate(x, PY); put(c, paper(), 0, 0);
-    for (const [who, hx] of [['edie', -37], ['gus', 34]]) put(c, G.people.head(who, 'glad'), hx, -76, { sx: 1.25, sy: 1.25 });
+    for (const [who, hx, to] of [['edie', -37, 0.5], ['gus', 34, -0.5]]) G.people.portrait(c, who, 'glad', hx, -76, 1.25, [to, 0.1]);
     const n = q.towns, one = n === 1;
     if (n === null) {
       for (const who of WHO) {

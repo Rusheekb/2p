@@ -321,7 +321,7 @@
     /* The same, but they write it down. */
     *confide(shut, o) {
       const who = yield* this.shutEyes(shut), s = this.sheet; s.stage = 'write';
-      const got = yield* this.write(o); s.out = true; this.emit('chosen', { who }); yield 16; this.sheet = null; return got;
+      const got = yield* this.write(o); this.sheet = null; this.emit('chosen', { who }); yield 16; return got;
     }
     /* Ask for a few words of writing. With nobody at a page to type them, the first suggestion will do. */
     *write(o) {

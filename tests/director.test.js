@@ -44,3 +44,8 @@ test('a scene without a theatre that asks the prompter for a card shows it', () 
   for (const s of G.SCENES) if (s.bare && /^(w|interval|8\.[123])/.test(s.id)) { let seen = false; s.after({ missCue() { seen = true; } }, {}); assert.ok(seen, s.id); n++; }
   assert.ok(n > 5, n + ' of them');
 });
+test('once it is written down, the card is gone: nothing empty comes flying in after it', () => {
+  let got = null, after = 0; const d = show(function* (d) { got = yield* d.confide('gus', { ask: 'What?' }); yield 9999; }); let hand; d.game = { ui: { write: o => { hand = o.done; } } };
+  run(d, 40); for (let i = 0; i < 40 && !hand; i++) d.step(i % 10 < 2 ? C : 0, 0); assert.ok(hand, 'nobody was asked'); assert.equal(d.sheet.stage, 'write');
+  hand('GRAVY'); d.step(0, 0); assert.equal(d.sheet, null); while (!got && ++after < 60) d.step(0, 0); assert.equal(got, 'GRAVY');
+});

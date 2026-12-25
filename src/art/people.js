@@ -74,6 +74,7 @@
   }
 
   /* ---- heads, with hair and hat. The neck is at (0, 0). ---- */
+  const FACED = { edie: [1, -8.8], gus: [1.6, -9.6] };      // where the middle of the face is
   function hat(k, who, y, w, h) {
     const tint = who === 'edie' ? 'gamboge' : 'teal', b = w * 0.68;
     k.shape(`M${-b / 1} ${y}Q${-b * 1.04} ${y - h * 0.6} ${-b * 0.93} ${y - h}Q0 ${y - h * 1.07} ${b * 0.93} ${y - h}Q${b * 1.04} ${y - h * 0.6} ${b} ${y}Z`, { tint, tone: 'column', gap: 1.6, hw: 0.8, angle: 0.25, w: 1.15 });
@@ -212,7 +213,7 @@
       const nx = who === 'edie' ? 0.6 : 0, hy = at.neck;
       c.save(); c.translate(nx, hy); c.rotate(j.nod);
       put(c, head(who, mood, p.bare), 0, 0);
-      const f = who === 'edie' ? [1, -8.8] : [1.6, -9.6]; pupils(c, who, mood, this.look, 1, f[0], f[1]);
+      pupils(c, who, mood, this.look, 1, FACED[who][0], FACED[who][1]);
       const lent = p.wears && LENT[who][p.wears]; if (lent) put(c, hatOff(p.wears), lent[0], lent[1], { turn: lent[2] });
       c.restore();
       put(c, A, at.arm2[0], at.arm2[1], { turn: j.a2, sy: j.s2 });
@@ -241,5 +242,8 @@
     hide(to) { to.a1 = -2.5; to.a2 = -2.6; to.nod = 0.35; to.bob = 4; },
   };
 
-  G.people = { set then(on) { year = on ? THEN : NOW; }, get hair() { return year; }, MOODS, sharp, close, face, curls, pupils, head, hat: hatOff, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
+  /* A head by itself, for posters and windows. Pupils go in live, so a head that is only put there looks at nobody. */
+  const portrait = (c, who, mood, x, y, s, look, bare) => { put(c, head(who, mood, bare), x, y, { sx: s, sy: s }); pupils(c, who, mood, look, s, x + FACED[who][0] * s, y + FACED[who][1] * s); };
+
+  G.people = { set then(on) { year = on ? THEN : NOW; }, get hair() { return year; }, MOODS, sharp, close, face, curls, pupils, head, portrait, hat: hatOff, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
 })(globalThis.G = globalThis.G || {});

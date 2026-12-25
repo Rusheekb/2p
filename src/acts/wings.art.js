@@ -51,7 +51,7 @@
       k.text('TUCK &', 0, 9, 18, { font: 'display' }); k.text('BOLSTER', 0, 27, 16.5, { font: 'display', sx: 0.96 }); k.text('with', 0, 40, 11.5, { font: 'text', color: 'crimson' }); k.text('THE FLYING', 0, 54, 12.5, { font: 'fat' });
       if (!o.fresh) { k.solid('M-62 92V60Q-54 76 -58 92ZM62 -92V-70Q50 -84 40 -92Z', 'umber', 0.25); }
     }, { card: 0, seed: 123, grain: 0.6 })), 0, 0);
-    put(c, G.people.head('edie', 'glad'), -29, -24, { sx: 1.05, sy: 1.05 }); put(c, G.people.head('gus', 'glad'), 26, -22, { sx: 1.05, sy: 1.05 });
+    G.people.portrait(c, 'edie', 'glad', -29, -24, 1.05, [0.5, 0.1]); G.people.portrait(c, 'gus', 'glad', 26, -22, 1.05, [-0.5, 0.1]);
     if (o.word) G.props.word(c, o.word, 0, 80, 16, 98); else put(c, keep('wings/paint', () => bake(-50, 64, 100, 26, k => { k.shape('M-44 68Q-20 65 10 67Q34 65 45 69Q47 76 44 84Q20 87 -8 85Q-34 87 -45 83Q-47 76 -44 68Z', { tint: 'ink', w: 1 }); k.solid('M-30 84Q-31 90 -29 90Q-27 90 -28 84ZM12 84Q11 88 13 89Q15 88 14 84Z', 'ink'); }, { card: 0, seed: 124 })), 0, 0);
     c.restore();
   };
