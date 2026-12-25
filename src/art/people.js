@@ -88,7 +88,9 @@
     else hat(k, 'gus', -19.2, 15, 11.4);
   }
   const HEAD = { edie: headEdie, gus: headGus };
-  const head = (who, mood, bare) => keep(`head/${who}/${mood}/${bare ? 1 : 0}`, () => bake(-19, -34, 38, 40, k => HEAD[who](k, mood, bare), { seed: who === 'edie' ? 11 : 12 }));
+  /* People are sometimes looked at closely, so they are kept a little sharper than the scenery. */
+  const sharp = make => { const k = G.ink.scale; G.ink.scale = Math.min(3, k * 1.45); try { return make(); } finally { G.ink.scale = k; } };
+  const head = (who, mood, bare) => keep(`head/${who}/${mood}/${bare ? 1 : 0}`, () => sharp(() => bake(-19, -34, 38, 40, k => HEAD[who](k, mood, bare), { seed: who === 'edie' ? 11 : 12 })));
 
   /* ---- the rest of them ---- */
   const parts = {
@@ -141,7 +143,7 @@
       at: { hip: -4.4, neck: -52.4, shoulder: [-10.4, -47.4], arm2: [12.4, -46.4], legs: [-7, 5], armLen: 36 },
     },
   };
-  const part = (who, name) => keep(`part/${who}/${name}`, parts[who][name]);
+  const part = (who, name) => keep(`part/${who}/${name}`, () => sharp(parts[who][name]));
 
   /* ---- posing ----
      The pose is worked out afresh every frame from what the body is doing, then eased towards. */
@@ -223,5 +225,5 @@
     hide(to) { to.a1 = -2.5; to.a2 = -2.6; to.nod = 0.35; to.bob = 4; },
   };
 
-  G.people = { MOODS, face, pupils, head, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
+  G.people = { MOODS, sharp, face, pupils, head, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
 })(globalThis.G = globalThis.G || {});

@@ -60,7 +60,7 @@
       this.set = def.set || was;
       def.build(w, this);
       for (const p of w.players) { if (!p.home) p.home = { x: p.cx, feet: p.feet }; p.safe = { x: p.cx, feet: p.feet }; }
-      this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.cue = null; this.cueT = 0; this.cueLevel = 0; this.sheet = null;
+      this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.cue = null; this.cueT = 0; this.cueLevel = 0; this.sheet = null; this.fadeStay = false;
       this.light.darkTo = def.dark || 0; this.light.footTo = def.foot === undefined ? 1 : def.foot; this.light.spotsTo = 0; this.light.tone = def.tone || '#0c1626'; this.light.pennyTo = def.penny || 0;
       this.house.lean = 0; this.flood = null; this.voices = {}; this.gag = null; this.flash = null;
       this.board = def.board || this.board;
@@ -164,7 +164,9 @@
     laugh(size) { this.emit('laugh', { size: size || 0.5 }); }
     clap(size) { this.emit('clap', { size: size || 0.5 }); }
     freeze(n) { this.frozen = n; }
-    /* A named sound, for the band or the effects man. */
+    /* Tell the band to play something else, or the same thing harder: band('sea', { level: 0.4 }). */
+    band(name, o) { this.emit('music', Object.assign({ name }, o)); }
+    /* A named sound, for the effects man. */
     sfx(name, o) { this.emit('sfx', Object.assign({ name }, o)); }
 
     /* ---- help, when it is needed ----
@@ -245,6 +247,8 @@
     }
 
     /* ---- curtains and cards ---- */
+    /* Down to black. The next scene comes up out of it. */
+    *black(n) { this.fadeStay = true; while (this.fade < 1) { this.fade = Math.min(1, this.fade + 1 / (n || 40)); yield 1; } }
     *curtainUp(fast) { this.curtainTo = 1; this.curtainBy = fast ? 0.03 : 0.014; this.emit('curtain', { up: true }); yield () => this.curtain > 0.7; }
     *curtainDown(fast) { this.curtainTo = 0; this.curtainBy = fast ? 0.035 : 0.018; this.emit('curtain', { up: false }); yield () => this.curtain < 0.01; yield 12; }
     /* A programme card on the front of the curtain. */
@@ -264,12 +268,20 @@
       return word;
     }
     /* One of them shuts their eyes and the other one chooses. Answers with the choice. */
+    *shutEyes(shut, o) {
+      const who = shut === 'gus' ? 'edie' : 'gus', s = this.sheet = Object.assign({ kind: 'eyes', t: 0, shut, by: who, stage: 'shut', at: 0 }, o); this.emit('sheet', { sheet: 'eyes' });
+      let n = 0; yield () => { s.t = ++n; return n > 30 && this.hit(who, C); }; s.t = 0; return who;
+    }
     *secret(shut, o) {
-      const who = shut === 'gus' ? 'edie' : 'gus', s = this.sheet = Object.assign({ kind: 'eyes', t: 0, shut, stage: 'shut', at: 0 }, o); this.emit('sheet', { sheet: 'eyes' });
-      let n = 0; yield () => { s.t = ++n; return n > 30 && this.hit(who, C); };
-      s.stage = 'pick'; s.t = n = 0; this.emit('sheet', { sheet: 'eyes' });
+      const who = yield* this.shutEyes(shut, o), s = this.sheet; let n = 0;
+      s.stage = 'pick'; this.emit('sheet', { sheet: 'eyes' });
       yield () => { s.t = ++n; for (const [k, by] of [[L, -1], [R, 1]]) if (this.hit(who, k)) { s.at = (s.at + by + s.list.length) % s.list.length; this.emit('flick', {}); } return n > 30 && this.hit(who, C); };
       const got = s.list[s.at]; s.out = true; this.emit('chosen', { who }); yield 16; this.sheet = null; return got;
+    }
+    /* The same, but they write it down. */
+    *confide(shut, o) {
+      const who = yield* this.shutEyes(shut), s = this.sheet; s.stage = 'write';
+      const got = yield* this.write(o); s.out = true; this.emit('chosen', { who }); yield 16; this.sheet = null; return got;
     }
     /* Ask for a few words of writing. With nobody at a page to type them, the first suggestion will do. */
     *write(o) {

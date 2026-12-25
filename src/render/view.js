@@ -101,7 +101,7 @@
     draw(d, a, dt) {
       const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return;
       c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
-      if (d.def.bare) { c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); d.def.draw(this, d, dt); this.words(d); this.prompts(d); if (d.sheet && G.SHEETS[d.sheet.kind]) this.sheet(d); for (const f of this.fx) if (f.kind === 'beeps') this.beeps(f); this.fades(d); return; }
+      if (d.def.bare) { this.bare(d, dt); return; } this.near = null;
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
       c.fillStyle = '#120c0a'; c.fillRect(0, 0, S.W, S.H);
       c.save(); c.beginPath(); c.rect(S.x, S.y, S.w, S.floor + 31 - S.y); c.clip(); c.translate(jx, jy);
@@ -127,6 +127,21 @@
       if (d.def.after) d.def.after(this, d);
       this.fades(d);
     }
+
+    /* A scene with no theatre round it. It draws itself; words, keys and cards go on top.
+       `near` brings it closer: { k: how much, x, y: the middle of the picture }. Words stay the same size. */
+    bare(d, dt) {
+      const c = this.c, def = d.def; c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H);
+      const to = typeof def.near === 'function' ? def.near(d, this) : def.near || null, n = this.near;
+      if (!to || !n || this.nearOf !== d.world) { this.near = to ? { k: to.k, x: to.x, y: to.y } : null; this.nearOf = d.world; } else { const q = 1 - Math.pow(0.95, dt); for (const f of ['k', 'x', 'y']) n[f] += (to[f] - n[f]) * q; }
+      c.save(); if (this.near) { c.translate(S.W / 2, S.H / 2); c.scale(this.near.k, this.near.k); c.translate(-this.near.x, -this.near.y); } def.draw(this, d, dt); c.restore();
+      if (def.glass) def.glass(this, d);
+      this.words(d); this.prompts(d); if (d.sheet && G.SHEETS[d.sheet.kind]) this.sheet(d);
+      for (const f of this.fx) if (f.kind === 'beeps') this.beeps(f);
+      if (def.after) def.after(this, d); this.fades(d);
+    }
+    /* Where a point of the world is on the screen. */
+    seenAt(x, y) { const n = this.near; return n ? { x: S.W / 2 + (x - n.x) * n.k, y: S.H / 2 + (y - n.y) * n.k } : { x, y }; }
 
     /* The set, the props and the people. When the scene changes, the old one goes up on its strings. */
     stage(d, dt) {
@@ -284,7 +299,7 @@
       for (let i = list.length - 1; i >= 0; i--) {
         const n = list[i], p = w[n.who]; let x, y;
         const at = typeof n.at === 'function' ? n.at() : n.at || (d.voices && d.voices[n.who]) || null;
-        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h) + tag; x = q.x; y = q.y - h - 4; if (p.away) y = S.floor; } else { x = 480; y = 200; }
+        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h - (p.sunk || 0)) + tag, o = this.seenAt(q.x, q.y - h - 4); x = o.x; y = o.y; if (p.away) y = S.floor; } else { x = 480; y = 200; }
         let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
         for (let k = 0; k < 4; k++) { const bx = clamp(x, S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
         used.push(Object.assign(G.props.balloon(this, n, x, y, up), { who: n.who }));
@@ -295,10 +310,10 @@
     prompts(d) {
       for (const p of d.world.players) {
         if (!d.lit[p.id] || p.away) continue;
-        const q = this.pos(p), top = Math.max(S.y + 66, q.y - (p.guise ? 100 : p.h) - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0)), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + 60, S.r - 60);
+        const g = this.pos(p), q = this.seenAt(g.x, g.y), head = this.seenAt(g.x, g.y - (p.guise ? 100 : p.h - (p.sunk || 0))), top = Math.max(S.y + 66, head.y - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0)), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + 60, S.r - 60);
         const over = y => (this.boxes || []).filter(b => x - w < b.x + b.w + 4 && x + w > b.x - 4 && y - 20 < b.y + b.h && y + 20 > b.y);
         let y = top; const hit = over(y);
-        if (hit.length) { const own = hit.every(b => b.who === p.id), above = Math.min(...hit.map(b => b.y)) - 24; y = own && above > S.y + 62 && !over(above).length ? above : Math.min(q.y + 24, S.floor + 24); }
+        if (hit.length) { const own = hit.every(b => b.who === p.id), above = Math.min(...hit.map(b => b.y)) - 24; y = own && above > S.y + 62 && !over(above).length ? above : Math.min(q.y + 24, this.near ? 516 : S.floor + 24); }
         G.props.prompt(this, p.id, q.x, y);
       }
     }

@@ -26,6 +26,9 @@
     /* The bill, as the menus show it. */
     acts() { const out = []; G.SCENES.forEach((s, i) => { if (s.act !== undefined && s.act !== null && s.bill && !out.some(a => a.act === s.act)) out.push({ act: s.act, first: i, title: s.bill.title, sub: s.bill.sub }); }); return out; }
     actName(n) { const a = this.acts().find(x => x.act === n); return a ? a.title : ''; }
+    /* Where a scene is, in words: "from “Rooms to Let”". */
+    whereabouts(i) { const def = G.SCENES[i], a = def && (this.actName(def.act) || def.title); return a ? 'from “' + a + '”' : 'from where you were'; }
+    resume() { const e = this.saved.evening, i = e ? G.sceneAt(e.scene) : -1; if (i < 1) { this.fresh(); return; } this.d.reset(); this.d.restore(e); this.d.keep = this.d.world; this.go(i); }
 
     begin(i) { this.view.reset(); this.d.done = false; this.d.world = this.d.keep || null; this.d.def = null; this.d.open(i, true); this.apply(); this.warm(); }
     go(i) { this.d.curtain = 0; this.d.curtainTo = 0; this.d.sheet = null; this.begin(i); }
@@ -36,7 +39,7 @@
     heard(kind, e) {
       if (kind === 'key') { G.audio.start(); if (this.ui.writing) return true; if (e.code === 'Escape' || e.code === 'KeyP' && !this.ui.open) { this.ui.toggle(); return true; } if (e.code === 'KeyH' && !this.ui.open) { this.d.ask(); return true; } return this.ui.open; }
       if (kind === 'start') { this.ui.toggle(); return true; }
-      if (kind === 'pad') G.audio.start();
+      if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m); }
       if (kind === 'padlost' && !this.ui.open) this.ui.toggle(true);
       return false;
     }
@@ -71,7 +74,7 @@
         this.acc += gap; let n = 0;
         while (this.acc >= TICK && n < 5) { this.acc -= TICK; n++; this.tick(); }
         if (n === 5) this.acc = 0;
-      } else this.acc = 0;
+      } else { this.acc = 0; G.input.readPads(false); }
       v.draw(d, this.paused ? 1 : this.acc / TICK, this.paused ? 0 : gap / TICK);
     }
     tick() {

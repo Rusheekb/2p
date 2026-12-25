@@ -54,6 +54,8 @@
       fitText(c, who + '’S PLAYER,', x, y - 62, 24, 'fat', w - 70, s.shut === 'gus' ? 'teal' : 'honey'); fitText(c, 'SHUT YOUR EYES.', x, y - 18, 34, 'display', w - 60);
       fitText(c, 'Properly.', x, y + 18, 20, 'text', 300, 'ink', 'italic');
       c.font = G.font(16, 'text'); c.textAlign = 'center'; c.fillStyle = PAL.ink; c.fillText('The other one: when they have, press', x, y + 66); keycap(r, x, y + 96, G.input.label(other === 'edie' ? 0 : 1, 'C'), { size: 15, lit: true });
+    } else if (s.stage === 'write') {
+      fitText(c, who + '’S EYES ARE SHUT.', x, y - 108, 17, 'fat', w - 70, s.shut === 'gus' ? 'teal' : 'honey');
     } else {
       const o = layout(c, s.ask, 18, w - 90); setText(c, o, x, y - 112);
       if (s.lead) fitText(c, s.lead, x, y - 40, 23, 'display', w - 90);

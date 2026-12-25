@@ -16,7 +16,7 @@
     main() {
       const g = this.game, d = g.d, def = d.def || {};
       this.show('The stage door',
-        el('p', { class: 'dim' }, def.act ? `You are in “${g.actName(def.act)}”.` : 'The house is not open yet.'),
+        el('p', { class: 'dim' }, def.act ? `You are in ${g.actName(def.act) ? '“' + g.actName(def.act) + '”' : def.title.toLowerCase()}.` : 'The house is not open yet.'),
         el('div', { class: 'stack' },
           el('button', { onclick: () => this.toggle(false) }, 'Go on'),
           d.cue ? el('button', { onclick: () => { d.ask(); this.toggle(false); } }, 'Ask the prompter for a hint') : null,
@@ -65,6 +65,13 @@
       if (!down || !this.open || G.input.capture) return;
       const list = [...this.panel.querySelectorAll('button:not([disabled]), input, select')], i = list.indexOf(document.activeElement), t = document.activeElement && document.activeElement.tagName, typing = t === 'INPUT' || t === 'SELECT';
       if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (t === 'SELECT') return; e.preventDefault(); (list[i + 1] || list[0]).focus(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (t === 'SELECT') return; e.preventDefault(); (list[i - 1] || list[list.length - 1]).focus(); } else if (e.code === 'Space' && !typing) { /* the browser presses the button */ }
+    }
+    /* And a gamepad can do the same. */
+    pad(m) {
+      const B = G.BTN, home = this.writing ? document.getElementById('write') : this.panel, list = [...home.querySelectorAll('button:not([disabled]), input, select')], a = document.activeElement, i = list.indexOf(a), go = by => { const n = list[(i + by + list.length) % list.length]; if (n) n.focus(); };
+      if (a && a.type === 'range' && m & (B.L | B.R)) { a.value = +a.value + (m & B.R ? 10 : -10); a.dispatchEvent(new Event('input')); return; }
+      if (a && a.tagName === 'SELECT' && m & (B.L | B.R)) { a.selectedIndex = (a.selectedIndex + (m & B.R ? 1 : -1) + a.options.length) % a.options.length; a.dispatchEvent(new Event('change')); return; }
+      if (m & (B.B | B.R)) go(1); else if (m & B.L) go(-1); else if (m & (B.C | B.J) && i >= 0 && a.type !== 'text') a.click();
     }
     touch() {
       const box = document.getElementById('touch'); let on = false;

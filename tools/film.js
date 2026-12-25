@@ -39,7 +39,7 @@ const root = path.join(__dirname, '..');
       v.after(d); v.t++; for (const p of d.world.players) v.puppet(p.id).update({ vx: p.vx, vy: p.vy, ground: p.ground, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, calling: !!p.call, cx: p.cx, y: p.y, flung: p.flung, flat: p.flat, mood: p.mood }, 1);
       for (const e of d.events) if (e.kind === 'line') F.said += e.text;
     };
-    F.draw = () => { const v = game.view, t = v.t; v.draw(d, 1, 0.001); v.t = t; };
+    F.draw = () => { const v = game.view, t = v.t; v.near = null; v.draw(d, 1, 0.001); v.t = t; };
     if (/auto/.test(when)) { const e = new mods.bots.Rehearsal(id, pair); return e.done ? e.ticks : -e.ticks; }
     return 0;
   }, [id, src('bots.js'), mine, when]);

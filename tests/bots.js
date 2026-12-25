@@ -46,7 +46,7 @@ const K = {
     let wait = 0;
     for (;;) {
       const lit = d.lit[me.id], m = d.marksAt && d.marksAt[me.id];
-      if (d.sheet && d.sheet.t > 100) { yield me.id === 'edie' ? C : 0; yield 0; continue; }
+      if (d.sheet && d.sheet.t > 100) { yield me.id === (d.sheet.by || 'edie') ? C : 0; yield 0; continue; }
       if (d.gag) { if (lit && lit.key === 'C') { if (++wait > (beat || 80)) { yield C; wait = 0; } } else wait = 0; yield 0; continue; }
       if (m && !me.shape) { const k = K.toward(me, m.x, 5); yield k; continue; }
       if (lit && lit.key === 'C') { yield C; continue; }
