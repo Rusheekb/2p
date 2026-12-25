@@ -1,17 +1,18 @@
 /* input.js: keys, gamepads and touch, turned into one small number per player per tick.
-   Seat 0 is Dot (left half of the keyboard), seat 1 is Dash (right half).
+   Seat 0 is Edie (left half of the keyboard), seat 1 is Gus (right half).
    Keys are read by position (event.code), so other keyboard layouts work too. */
 (function (G) {
   'use strict';
   const B = G.BTN;
-  const ACTIONS = [['L', 'left'], ['R', 'right'], ['J', 'jump'], ['H', 'hold'], ['V', 'voice']];
+  const ACTIONS = [['L', 'left'], ['R', 'right'], ['J', 'jump, or do your trick'], ['B', 'bow'], ['C', 'CALL']];
 
   const DEFAULT_KEYS = [
-    { L: ['KeyA'], R: ['KeyD'], J: ['KeyW'], H: ['KeyS'], V: ['KeyE', 'KeyQ', 'KeyF', 'Space'] },
-    { L: ['ArrowLeft'], R: ['ArrowRight'], J: ['ArrowUp'], H: ['ArrowDown'], V: ['Enter', 'Period', 'NumpadEnter', 'Numpad0'] },
+    { L: ['KeyA'], R: ['KeyD'], J: ['KeyW'], B: ['KeyS'], C: ['Space', 'KeyE', 'KeyQ', 'KeyF'] },
+    { L: ['ArrowLeft'], R: ['ArrowRight'], J: ['ArrowUp'], B: ['ArrowDown'], C: ['Enter', 'Period', 'Comma', 'KeyM', 'Numpad0', 'NumpadEnter'] },
   ];
   /* Never bound: Shift, Ctrl, Alt and Tab belong to the browser or the system. */
   const NEVER = /^(Shift|Control|Alt|Meta|Tab|Escape|F\d+|Slash|Quote|CapsLock|ContextMenu)/;
+  const PADNAMES = { L: '◀', R: '▶', J: 'A', B: '▼', C: 'X' };
 
   const clone = k => k.map(s => Object.fromEntries(Object.entries(s).map(([a, v]) => [a, v.slice()])));
 
@@ -22,14 +23,14 @@
       this.tapped = [0, 0];           // presses too quick to be seen by a tick
       this.touch = [0, 0];
       this.pads = [null, null];       // gamepad index per seat
-      this.latch = [false, false];    // press-to-lock hold
+      this.latch = [false, false];    // an assist: CALL is press-on, press-off
       this.lock = [false, false];
       this.prevRaw = [0, 0];
       this.used = ['keys', 'keys'];   // what each seat touched last, for prompts
-      this.listeners = [];            // UI hooks: fn(kind, detail) returns true if handled
-      this.capture = null;            // set while rebinding a key
+      this.listeners = [];            // fn(kind, detail) returns true if it dealt with it
+      this.capture = null;            // set while a key is being rebound
       this.lastPads = {};
-      this.robot = null;              // tests replace both players here
+      this.robot = null;              // tests put two players here
     }
 
     attach(win) {
@@ -39,7 +40,7 @@
       win.document.addEventListener('visibilitychange', () => { if (win.document.hidden) this.letGo(); });
       win.addEventListener('gamepaddisconnected', e => {
         const seat = this.pads.indexOf(e.gamepad.index);
-        if (seat >= 0) { this.pads[seat] = null; this.tell('padlost', { seat }); }
+        if (seat >= 0) { this.pads[seat] = null; this.used[seat] = 'keys'; this.tell('padlost', { seat }); }
       });
       this.nav = win.navigator;
     }
@@ -56,10 +57,7 @@
         if (!e.repeat) { const f = this.capture; this.capture = null; f(NEVER.test(e.code) ? null : e.code); }
         return;
       }
-      if (on && !e.repeat && this.tell('key', { code: e.code, key: e.key, event: e, seat: mine ? mine.seat : -1, act: mine ? mine.act : null })) {
-        e.preventDefault();
-        return;
-      }
+      if (on && !e.repeat && this.tell('key', { code: e.code, key: e.key, event: e, seat: mine ? mine.seat : -1, act: mine ? mine.act : null })) { e.preventDefault(); return; }
       if (mine || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
       if (on) {
         if (!e.repeat) {
@@ -86,13 +84,13 @@
       for (const pad of list || []) {
         if (!pad || !pad.connected) continue;
         const b = i => pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.4);
-        const ax = pad.axes[0] || 0;
+        const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
         let m = 0;
         if (ax < -0.4 || b(14)) m |= B.L;
         if (ax > 0.4 || b(15)) m |= B.R;
         if (b(0) || b(12)) m |= B.J;
-        if (b(1) || b(2) || b(4) || b(5) || b(6) || b(7) || b(13)) m |= B.H;
-        if (b(3) || b(10) || b(11)) m |= B.V;
+        if (b(13) || ay > 0.75) m |= B.B;
+        if (b(1) || b(2) || b(3) || b(4) || b(5) || b(6) || b(7)) m |= B.C;
         const was = this.lastPads[pad.index] || { m: 0, start: false };
         const start = !!b(9);
         if (start && !was.start) this.tell('start', { pad: pad.index });
@@ -102,11 +100,11 @@
           seat = this.pads[1] === null ? 1 : this.pads[0] === null ? 0 : -1;
           if (seat >= 0) { this.pads[seat] = pad.index; this.tell('padjoin', { seat, pad: pad.index }); }
         }
-        if (seat >= 0) { raw[seat] |= m; if (m) this.used[seat] = 'pad'; }
+        if (seat >= 0) { raw[seat] |= m; if (m) this.used[seat] = 'pad'; if (m & ~was.m) this.tell('pad', { seat, m: m & ~was.m }); }
       }
       return raw;
     }
-    swapSeats() { this.pads.reverse(); this.keys.reverse(); }
+    swapSeats() { this.pads.reverse(); this.keys.reverse(); this.used.reverse(); }
 
     /* Called once per tick. Quick taps are never lost, even at low frame rates. */
     read(world) {
@@ -122,10 +120,10 @@
         this.tapped[s] = 0;
         if ((raw[s] & B.L) && (raw[s] & B.R)) raw[s] &= ~(B.L | B.R);
         if (this.latch[s]) {
-          const pressed = (raw[s] & B.H) && !(this.prevRaw[s] & B.H);
+          const pressed = (raw[s] & B.C) && !(this.prevRaw[s] & B.C);
           this.prevRaw[s] = raw[s];
           if (pressed) this.lock[s] = !this.lock[s];
-          raw[s] = this.lock[s] ? raw[s] | B.H : raw[s] & ~B.H;
+          raw[s] = this.lock[s] ? raw[s] | B.C : raw[s] & ~B.C;
         } else this.prevRaw[s] = raw[s];
       }
       return raw;
@@ -133,28 +131,33 @@
 
     bind(seat, act, code) {
       if (!code || NEVER.test(code)) return false;
-      for (const s of this.keys) for (const a in s) { const i = s[a].indexOf(code); if (i >= 0 && s[a].length > 1) s[a].splice(i, 1); else if (i >= 0 && !(s === this.keys[seat] && a === act)) { const mine = this.keys[seat][act][0]; s[a][0] = mine; } }
+      const old = this.keys[seat][act][0];
+      for (const s of this.keys) for (const a in s) {
+        const i = s[a].indexOf(code); if (i < 0) continue;
+        if (s[a].length > 1) s[a].splice(i, 1); else if (!(s === this.keys[seat] && a === act)) s[a][0] = old;   // the two keys change places
+      }
       this.keys[seat][act] = [code];
       return true;
     }
     resetKeys() { this.keys = clone(DEFAULT_KEYS); }
-    label(seat, act) { return keyName(this.keys[this.half(seat)][act][0]); }
-    half(seat) {
-      if (this.pads[0] !== null && this.pads[1] === null && seat === 1) return 1;
-      return seat;
+    /* What to print on a prompt for this seat. */
+    label(seat, act) {
+      if (this.used[seat] === 'pad' && this.pads[seat] !== null) return PADNAMES[act];
+      const half = this.pads[0] !== null && this.pads[1] === null ? 1 : seat;
+      return keyName(this.keys[half][act][0]);
     }
     save() { return { keys: this.keys, latch: this.latch }; }
     load(d) {
       if (!d) return;
       try {
         if (Array.isArray(d.keys) && d.keys.length === 2 && d.keys.every(s => ACTIONS.every(([a]) => Array.isArray(s[a]) && s[a].length && s[a].every(c => typeof c === 'string')))) this.keys = clone(d.keys);
-        if (Array.isArray(d.latch)) this.latch = d.latch.map(Boolean).slice(0, 2);
+        if (Array.isArray(d.latch)) this.latch = [!!d.latch[0], !!d.latch[1]];
       } catch (e) { /* a broken save keeps the usual keys */ }
     }
   }
 
   function keyName(code) {
-    const named = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Enter: 'Enter', Period: '.', Comma: ',', NumpadEnter: 'Enter', Semicolon: ';', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backslash: '\\', Backspace: '⌫' };
+    const named = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'SPACE', Enter: 'ENTER', Period: '.', Comma: ',', NumpadEnter: 'ENTER', Semicolon: ';', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backslash: '\\', Backspace: '⌫' };
     if (named[code]) return named[code];
     return code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
   }

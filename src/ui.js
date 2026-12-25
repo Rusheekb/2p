@@ -1,0 +1,88 @@
+/* ui.js: the stage door. Pause, settings, the running order, and touch buttons. Ordinary page elements,
+   so that they can be read aloud, tabbed through and made bigger. */
+(function (G) {
+  'use strict';
+  const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const k in attrs || {}) { if (k === 'class') n.className = attrs[k]; else if (k.startsWith('on')) n.addEventListener(k.slice(2), attrs[k]); else if (attrs[k] !== undefined && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]); } for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) n.append(c); return n; };
+
+  class UI {
+    constructor(game) {
+      this.game = game; this.open = false;
+      this.root = document.getElementById('door'); this.panel = document.getElementById('panel');
+      document.getElementById('menu').addEventListener('click', () => this.toggle());
+      this.touch();
+    }
+    toggle(on) { this.open = on === undefined ? !this.open : on; this.root.hidden = !this.open; document.getElementById('menu').setAttribute('aria-expanded', this.open); this.game.pause(this.open); if (this.open) this.main(); else { G.input.letGo(); document.getElementById('stage').focus(); } }
+    show(title, ...kids) { this.panel.replaceChildren(el('h2', {}, title), ...kids.flat()); const f = this.panel.querySelector('button, input, select'); if (f) f.focus(); this.root.scrollTop = 0; }
+    main() {
+      const g = this.game, d = g.d, def = d.def || {};
+      this.show('The stage door',
+        el('p', { class: 'dim' }, def.act ? `You are in “${g.actName(def.act)}”.` : 'The house is not open yet.'),
+        el('div', { class: 'stack' },
+          el('button', { onclick: () => this.toggle(false) }, 'Go on'),
+          d.cue ? el('button', { onclick: () => { d.ask(); this.toggle(false); } }, 'Ask the prompter for a hint') : null,
+          def.act ? el('button', { onclick: () => { this.toggle(false); g.retry(); } }, 'Start this scene again') : null,
+          def.act ? el('button', { onclick: () => { this.toggle(false); g.skip(); } }, 'Skip this scene. Nobody will mention it.') : null,
+          el('button', { onclick: () => this.order() }, 'The running order'),
+          el('button', { onclick: () => this.settings() }, 'Settings and keys'),
+          document.fullscreenEnabled ? el('button', { onclick: () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } }, document.fullscreenElement ? 'Leave full screen' : 'Full screen') : null));
+    }
+    order() {
+      const g = this.game, far = g.saved.far || 0;
+      this.show('The running order',
+        el('p', { class: 'dim' }, 'Start any item you have already reached.'),
+        el('ol', { class: 'bill' }, g.acts().map(a => { const ok = a.first <= far; return el('li', {}, el('button', { disabled: !ok, onclick: () => { this.toggle(false); g.go(a.first); } }, el('span', {}, ok ? a.title : '. . . . . .'), el('small', {}, ok ? a.sub : 'not yet'))); })),
+        el('div', { class: 'stack' },
+          el('button', { onclick: () => this.sure('Start the evening again from the top?', () => { g.fresh(); this.toggle(false); }) }, 'From the top'),
+          el('button', { onclick: () => this.main() }, 'Back')));
+    }
+    sure(q, yes) { this.show(q, el('div', { class: 'stack' }, el('button', { onclick: yes }, 'Yes'), el('button', { onclick: () => this.order() }, 'No'))); }
+    settings() {
+      const g = this.game, s = g.saved.set, A = G.audio;
+      const slider = (label, key) => { const id = 'v-' + key; return el('label', { class: 'row', for: id }, el('span', {}, label), el('input', { id, type: 'range', min: 0, max: 100, value: Math.round(s.vol[key] * 100), oninput: e => { s.vol[key] = e.target.value / 100; A.setVolume(key, s.vol[key]); g.save(); } })); };
+      const tick = (label, get, set, note) => { const i = el('input', { type: 'checkbox', onchange: e => { set(e.target.checked); g.apply(); g.save(); } }); i.checked = !!get(); return el('label', { class: 'row tick' }, i, el('span', {}, label, note ? el('small', {}, note) : null)); };
+      const pick = (label, opts, get, set) => el('label', { class: 'row' }, el('span', {}, label), (() => { const n = el('select', { onchange: e => { set(+e.target.value); g.apply(); g.save(); } }, opts.map(([v, t]) => el('option', { value: v }, t))); n.value = String(get()); return n; })());
+      const seat = i => el('fieldset', {}, el('legend', {}, i ? 'Gus' : 'Edie'),
+        tick('Words last a moment longer', () => s.linger[i], v => { s.linger[i] = v ? 18 : 0; }, 'When this player lets go of CALL.'),
+        tick('CALL is press-on, press-off', () => G.input.latch[i], v => { G.input.latch[i] = v; }, 'No holding. Also helps if a keyboard drops keys.'),
+        el('div', { class: 'keys' }, G.ACTIONS.map(([a, name]) => el('button', { onclick: e => { const b = e.currentTarget; b.textContent = 'press a key'; G.input.capture = code => { if (code) G.input.bind(i, a, code); g.save(); this.settings(); }; }, title: name }, el('small', {}, name), ' ', G.keyName(G.input.keys[i][a][0])))));
+      this.show('Settings and keys',
+        el('fieldset', {}, el('legend', {}, 'Sound'), slider('Everything', 'all'), slider('The band', 'music'), slider('Effects', 'sfx'), slider('Voices', 'voice')),
+        el('fieldset', {}, el('legend', {}, 'Picture and words'), pick('Size of speech', [[1, 'usual'], [1.18, 'large'], [1.36, 'larger']], () => s.text, v => { s.text = v; }), tick('No shaking or flashing', () => s.calm, v => { s.calm = v; }), pick('Hints', [[1, 'when you need them'], [2.2, 'early'], [0, 'only if asked']], () => s.hints, v => { s.hints = v; })),
+        seat(0), seat(1),
+        el('fieldset', {}, el('legend', {}, 'Does your keyboard keep up?'), el('p', {}, 'Cheap keyboards lose keys when several are held. Hold these four at once:'), el('div', { class: 'check', id: 'check' }), el('p', { id: 'checksay', class: 'dim', 'aria-live': 'polite' }, 'If they do not all light, turn on press-on, press-off.')),
+        el('div', { class: 'stack' }, el('button', { onclick: () => { G.input.swapSeats(); g.save(); this.settings(); } }, 'Swap sides'), el('button', { onclick: () => { G.input.resetKeys(); g.save(); this.settings(); } }, 'Put the usual keys back'), el('button', { onclick: () => this.main() }, 'Back')));
+      this.check();
+    }
+    check() {
+      const box = document.getElementById('check'); if (!box) return;
+      const want = [[0, 'R'], [0, 'C'], [1, 'R'], [1, 'C']], codes = want.map(([s, a]) => G.input.keys[s][a][0]); let best = 0;
+      box.replaceChildren(...codes.map(c => el('kbd', { 'data-code': c }, G.keyName(c))));
+      const run = () => { if (!box.isConnected) return; let n = 0; for (const k of box.children) { const on = this.held && this.held.has(k.dataset.code); k.classList.toggle('on', !!on); if (on) n++; } if (n > best) { best = n; if (n === 4) document.getElementById('checksay').textContent = 'All four. You are ready.'; } requestAnimationFrame(run); }; run();
+    }
+    /* While the door is open the arrow keys and WASD walk the buttons. */
+    key(e, down) {
+      this.held = this.held || new Set(); if (down) this.held.add(e.code); else this.held.delete(e.code);
+      if (!down || !this.open || G.input.capture) return;
+      const list = [...this.panel.querySelectorAll('button:not([disabled]), input, select')], i = list.indexOf(document.activeElement), t = document.activeElement && document.activeElement.tagName, typing = t === 'INPUT' || t === 'SELECT';
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (t === 'SELECT') return; e.preventDefault(); (list[i + 1] || list[0]).focus(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (t === 'SELECT') return; e.preventDefault(); (list[i - 1] || list[list.length - 1]).focus(); } else if (e.code === 'Space' && !typing) { /* the browser presses the button */ }
+    }
+    touch() {
+      const box = document.getElementById('touch'); let on = false;
+      window.addEventListener('touchstart', () => { if (on) return; on = true; box.hidden = false; document.body.classList.add('touching'); }, { passive: true });
+      for (const b of box.querySelectorAll('button')) {
+        const seat = +b.dataset.seat, bit = G.BTN[b.dataset.act];
+        const set = v => e => { e.preventDefault(); if (v) { G.input.touch[seat] |= bit; G.audio.start(); } else G.input.touch[seat] &= ~bit; b.classList.toggle('on', v); };
+        b.addEventListener('pointerdown', e => { set(true)(e); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, set(false)); b.addEventListener('contextmenu', e => e.preventDefault());
+      }
+    }
+    /* A line of writing, for the cards that ask for one. Returns nothing: calls back with the text. */
+    write(o) {
+      const box = document.getElementById('write'), input = el('input', { type: 'text', maxlength: o.max || 24, 'aria-label': o.label || 'Write here', autocomplete: 'off', spellcheck: 'false' }); input.value = o.value || '';
+      const done = v => { box.hidden = true; box.replaceChildren(); G.input.letGo(); document.getElementById('stage').focus(); this.writing = false; o.done(String(v || '').trim().slice(0, o.max || 24)); };
+      this.writing = true;
+      box.replaceChildren(el('p', { class: 'ask' }, o.ask), o.note ? el('p', { class: 'dim' }, o.note) : null, el('form', { onsubmit: e => { e.preventDefault(); if (input.value.trim()) done(input.value); } }, input, el('button', { type: 'submit' }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));
+      box.hidden = false; setTimeout(() => input.focus(), 30);
+    }
+  }
+  G.UI = UI; G.el = el;
+})(globalThis.G = globalThis.G || {});

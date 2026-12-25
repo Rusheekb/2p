@@ -51,20 +51,26 @@
     /* How much is standing here, counting whoever is on whoever's hat. */
     load(s) { let n = 0; for (const p of this.on(s)) { n += p.weight; if (p.mate.ground === p) n += p.mate.weight; } return n; }
 
+    /* Whose hands are on the keys: the player's, or the script's? */
+    keysOf(p, raw) {
+      if (p.steer !== null) return typeof p.steer === 'function' ? p.steer(p, this) | 0 : p.steer;
+      return p.still ? (p.mayCall ? raw & C : 0) : raw;
+    }
+
     /* ---- one tick ---- */
     step(a, b) {
       this.tick++; this.events.length = 0;
       const { edie, gus } = this;
+      this.raw = { edie: this.keysOf(edie, a), gus: this.keysOf(gus, b) };
       for (const s of this.solids) { s.dx = 0; s.dy = 0; }
       for (const t of this.things) if (t.step) t.step(this);
-      this.calls(edie, gus, a); this.calls(gus, edie, b);
+      this.calls(edie, gus, this.raw.edie); this.calls(gus, edie, this.raw.gus);
       this.shine();
-      const raw = { edie: a, gus: b };
       const first = edie.ground === gus ? gus : edie, second = first.mate;
       const rides = second.ground === first && !second.away;
-      first.step(raw[first.id]);
+      first.step(this.raw[first.id]);
       if (rides && second.ground === first && !second.away) G.phys.carry(this, second, first.mx, first.my, first);
-      second.step(raw[second.id]);
+      second.step(this.raw[second.id]);
       for (const t of this.things) if (t.late) t.late(this);
       for (const e of this.events) this.count(e);
       if (this.things.some(t => t.gone)) this.things = this.things.filter(t => !t.gone);
@@ -72,8 +78,7 @@
 
     /* ---- calling ----
        p holds the key; q turns into the word on p's card. */
-    calls(p, q, raw) {
-      const pad = p.steer === null ? (p.still && !p.mayCall ? 0 : raw) : typeof p.steer === 'function' ? p.steer(p, this) | 0 : p.steer;
+    calls(p, q, pad) {
       const down = !!(pad & C), was = p.key; p.key = down;
       if (p.mute > 0) p.mute--;
       const c = p.call;

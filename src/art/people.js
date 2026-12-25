@@ -218,6 +218,8 @@
     laugh(to, q) { to.bob = Math.sin(q.t * 0.75) * 1.4; to.nod = -0.2; to.a1 = 0.7; to.a2 = -0.8; },
     offer(to) { to.a2 = -1.35; to.tip = 0.06; },
     phone(to) { to.a2 = -2.75; to.nod = 0.06; },
+    reach(to) { to.a2 = -3.0; to.a1 = 0.25; to.nod = -0.12; to.bob = -1; },
+    stiff(to) { to.a1 = 0; to.a2 = 0; },
     hide(to) { to.a1 = -2.5; to.a2 = -2.6; to.nod = 0.35; to.bob = 4; },
   };
 

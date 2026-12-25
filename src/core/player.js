@@ -116,7 +116,7 @@
     /* ---- one tick ---- */
     step(raw) {
       const w = this.world, was = this.pad;
-      let pad = this.steer === null ? (this.still ? 0 : raw) : typeof this.steer === 'function' ? this.steer(this, w) | 0 : this.steer;
+      let pad = raw;                          // the world has already decided whose hands are on the keys
       this.pad = pad;
       const hit = pad & ~was, x0 = this.cx, y0 = this.y;
       this.shiftX = this.shiftY = 0;          // moves that came from changing shape: a rider has already been carried
@@ -164,7 +164,8 @@
         else if (dir) this.vx = approach(this.vx, dir * f.run, f.air);
         else this.vx = approach(this.vx, 0, 0.035);
       }
-      if (hit & J) this.buf = BUFFER; else if (this.buf) this.buf--;
+      if (this.hands) { this.buf = 0; this.reaching = !!(pad & J); this.hands = null; }      // holding a rope, not hopping
+      else { this.reaching = false; if (hit & J) this.buf = BUFFER; else if (this.buf) this.buf--; }
       if (this.buf && this.coyote) {
         this.leave(); this.vy = Math.min(this.vy, 0) - f.jump;
         this.buf = this.coyote = 0; this.rising = true;

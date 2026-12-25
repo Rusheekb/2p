@@ -1,0 +1,232 @@
+/* director.js: runs the evening. Scenes are little scripts that wait for the players,
+   not films that play at them. Everything here is part of the simulation, so tests can sit through it. */
+(function (G) {
+  'use strict';
+  const { clamp, approach } = G.util;
+  const { L, R, J, B, C } = G.BTN;
+  const S = G.STAGE;
+
+  G.SCENES = [];
+  G.scene = def => { G.SCENES.push(def); return def; };
+  G.sceneAt = id => G.SCENES.findIndex(s => s.id === id);
+
+  const CHANGE = 74;                  // ticks for one set to fly out and the next to fly in
+  const HINTS = [55 * 60, 95 * 60, 140 * 60];
+
+  class Director {
+    constructor(opts) {
+      const o = opts || {};
+      this.seed = o.seed || 7;
+      this.help = Object.assign({ linger: [0, 0], hints: 1 }, o.help);
+      this.names = o.names || { edie: '', gus: '' };     // what each player calls the person beside them
+      this.memo = Object.assign({ word: '', front: '', special: '', regulars: [], notes: ['', ''], best: '', turned: 0, nights: 0, towns: 3 }, o.memo);
+      this.total = o.total || null;
+      this.events = []; this.tick = 0;
+      this.lines = []; this.jobs = []; this.world = null; this.index = -1;
+      this.curtain = 0; this.curtainTo = 0; this.curtainBy = 0.016;
+      this.light = { dark: 0, darkTo: 0, foot: 1, footTo: 1, spots: 0, spotsTo: 0, tone: '#0c1626', penny: 0, pennyTo: 0 };
+      this.lit = { edie: null, gus: null };              // which key glows for whom
+      this.board = 'CALL ME A TAXI';
+      this.marksAt = null; this.cueT = 0; this.cue = null; this.cueLevel = 0;
+      this.change = null; this.sheet = null; this.done = false; this.house = { empty: 0, lean: 0 };
+      this.pad = [0, 0]; this.was = [0, 0];
+    }
+    emit(kind, d) { this.events.push(Object.assign({ kind, tick: this.tick }, d)); }
+
+    /* ---- moving through the evening ---- */
+    open(i, straight) {
+      const def = G.SCENES[i]; if (!def) { this.done = true; return; }
+      const old = this.world, prev = this.def, was = this.set;
+      this.index = i; this.def = def;
+      const w = this.world = new G.World({ seed: this.seed + i * 101, help: this.help });
+      if (old) for (const k in w.stats) w.stats[k] = old.stats[k];
+      if (def.young) w.young7(true);
+      w.director = this;
+      this.set = def.set || was;
+      def.build(w, this);
+      for (const p of w.players) { if (!p.home) p.home = { x: p.cx, feet: p.feet }; p.safe = { x: p.cx, feet: p.feet }; }
+      this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.cue = null; this.cueT = 0; this.cueLevel = 0; this.sheet = null;
+      this.light.darkTo = def.dark || 0; this.light.footTo = def.foot === undefined ? 1 : def.foot; this.light.spotsTo = 0; this.light.tone = def.tone || '#0c1626'; this.light.pennyTo = def.penny || 0;
+      this.house.lean = 0;
+      this.board = def.board || this.board;
+      this.emit('scene', { id: def.id, act: def.act, music: def.music });
+      if (old && !straight && prev && prev.act === def.act && !def.cut) this.change = { t: 0, from: old, set: was, last: { edie: [old.edie.cx, old.edie.feet], gus: [old.gus.cx, old.gus.feet] }, sameSet: was === this.set };
+      else { this.change = null; this.light.dark = this.light.darkTo; }
+      this.job = this.start(def.play(this, w));
+    }
+    next() { this.open(this.index + 1); }
+    retry() { this.open(this.index, true); this.curtain = 1; this.curtainTo = 1; }
+
+    /* ---- the script runner ---- */
+    start(gen) { return { gen, wait: null, value: undefined, done: false }; }
+    run(j) {
+      if (j.done) return;
+      if (typeof j.wait === 'number') { if (--j.wait > 0) return; j.wait = null; }
+      else if (j.wait) { const v = j.wait(); if (!v) return; j.value = v; j.wait = null; }
+      for (let i = 0; i < 200; i++) {
+        const r = j.gen.next(j.value); j.value = undefined;
+        if (r.done) { j.done = true; j.out = r.value; return; }
+        const v = r.value;
+        if (v === undefined || v === null) return;
+        if (typeof v === 'number') { if (v <= 0) continue; j.wait = v; return; }
+        const got = v(); if (got) { j.value = got; continue; }
+        j.wait = v; return;
+      }
+      throw new Error('scene ' + this.def.id + ' never waits');
+    }
+    /* Something that goes on in the background: chatter, a cat, a clock. */
+    fork(gen) { const j = this.start(typeof gen === 'function' ? gen() : gen); this.jobs.push(j); return j; }
+
+    step(a, b) {
+      this.tick++; this.events.length = 0;
+      this.was = this.pad; this.pad = [a, b];
+      const l = this.light;
+      this.curtain = approach(this.curtain, this.curtainTo, this.curtainBy);
+      l.dark = approach(l.dark, l.darkTo, 0.02); l.foot = approach(l.foot, l.footTo, 0.03); l.spots = approach(l.spots, l.spotsTo, 0.05); l.penny = approach(l.penny, l.pennyTo, 0.008);
+      if (this.frozen > 0) { this.frozen--; return; }
+      if (this.change) { if (++this.change.t >= CHANGE) this.change = null; return; }
+      if (!this.job) return;
+      const job = this.job;
+      this.run(job);
+      if (this.job !== job) return;                       // the script opened another scene
+      for (const j of this.jobs) this.run(j);
+      this.jobs = this.jobs.filter(j => !j.done);
+      const w = this.world;
+      w.step(a, b);
+      for (const e of w.events) { this.events.push(e); if (this.def.heard) this.def.heard(this, e); }
+      for (const n of this.lines) n.t++;
+      this.lines = this.lines.filter(n => n.t < n.life);
+      this.prompter();
+      if (job.done) this.next();
+    }
+    hit(who, btn) { const s = who === 'edie' ? 0 : 1; return !!(this.pad[s] & btn) && !(this.was[s] & btn); }
+    held(who, btn) { return !!(this.pad[who === 'edie' ? 0 : 1] & btn); }
+
+    /* ---- words for scripts ---- */
+    until(f, limit) { let n = 0; return () => f() || (limit && ++n > limit ? 'late' : false); }
+
+    /* Say something out loud. It takes as long as it takes to read. */
+    speak(who, text, o) {
+      o = o || {};
+      const life = o.life || Math.round(58 + text.length * 2.7);
+      this.lines = this.lines.filter(n => n.who !== who);
+      const n = { who, text, t: 0, life, mood: o.mood || 'plain', at: o.at || null, big: !!o.big, dots: text === '…' };
+      this.lines.push(n);
+      this.emit('line', { who, text, mood: n.mood });
+      const p = this.world[who]; if (p && o.mood) p.mood = o.mood; else if (p) p.mood = 'plain';
+      return n;
+    }
+    *say(who, text, o) { const n = this.speak(who, text, o); yield Math.max(8, Math.round(n.life * (o && o.over ? 0.55 : 0.92))); if (this.world[who] && (!o || !o.keep)) this.world[who].mood = 'plain'; }
+    /* A run of lines, back and forth: talk([['edie', 'Nice hat.'], ['gus', 'Same hat.', { mood: 'glad' }]]) */
+    *talk(list) { for (const x of list) { if (typeof x === 'number') yield x; else yield* this.say(...x); } }
+    /* The same, but over the top of play. */
+    chat(list) { const me = this; return this.fork(function* () { yield* me.talk(list); }); }
+    hush() { this.lines = []; }
+
+    cards(e, g) { this.world.edie.card = e || null; this.world.gus.card = g || null; this.emit('cards', { edie: e, gus: g }); }
+    glow(who, key, note) { this.lit[who] = key ? { key, note: note || '' } : null; }
+    dim() { this.lit = { edie: null, gus: null }; }
+    still(on) { for (const p of this.world.players) p.still = !!on; }
+    *walk(who, x, o) {
+      const p = this.world[who], me = this; let n = 0;
+      p.steer = q => { const d = x - q.cx; return Math.abs(d) < (q.id === 'gus' ? 5 : 6) ? 0 : d > 0 ? R : L; };
+      yield () => (Math.abs(p.cx - x) < 8 && Math.abs(p.vx) < 0.8) || ++n > 420;
+      p.steer = null; if (o && o.face) p.face = o.face; void me;
+    }
+    face(e, g) { if (e) this.world.edie.face = e; if (g) this.world.gus.face = g; }
+    laugh(size) { this.emit('laugh', { size: size || 0.5 }); }
+    clap(size) { this.emit('clap', { size: size || 0.5 }); }
+    freeze(n) { this.frozen = n; }
+
+    /* ---- help, when it is needed ----
+       hint('nudge', 'more', 'everything'): Miss Cue shows one card at a time, if nothing has moved on. */
+    hint(...cards) { this.cue = cards.length ? cards : null; this.cueT = 0; this.cueLevel = 0; }
+    prompter() {
+      if (!this.cue || !this.help.hints) return;
+      this.cueT += this.help.hints;
+      const n = this.cueT > HINTS[2] ? 3 : this.cueT > HINTS[1] ? 2 : this.cueT > HINTS[0] ? 1 : 0;
+      if (n > this.cueLevel) { this.cueLevel = n; this.emit('cue', { level: n }); }
+    }
+    get cueText() { return this.cue && this.cueLevel ? this.cue[Math.min(this.cueLevel, this.cue.length) - 1] : ''; }
+    ask() { if (this.cue) { this.cueT = Math.max(this.cueT, HINTS[Math.min(this.cueLevel, 2)] + 1); } }
+
+    /* ---- marks ---- */
+    marks(ex, gx, ey, gy) { this.marksAt = { edie: { x: ex, y: ey || S.floor }, gus: { x: gx, y: gy || S.floor }, t: 0 }; }
+    ready(who) { const p = this.world[who], m = this.marksAt[who]; return !p.away && !p.shape && p.ground && Math.abs(p.cx - m.x) < 20 && Math.abs(p.feet - m.y) < 5; }
+    *onMarks() {
+      let n = 0;
+      yield () => { if (this.ready('edie') && this.ready('gus') && !this.world.edie.call && !this.world.gus.call) n++; else n = 0; return n > 14; };
+    }
+
+    /* ---- the joke at the end ----
+       One line each. The second player decides how long to wait. */
+    *closing(name) {
+      const g = G.GAGS[name], w = this.world, a = g.a, b = a === 'edie' ? 'gus' : 'edie';
+      const mk = this.marksAt; this.hint();
+      yield* this.onMarks();
+      this.still(true); this.jobs = []; this.hush();
+      for (const p of w.players) { p.bow = 0; p.mood = 'plain'; p.guise = null; }
+      w.edie.face = mk.edie.x < mk.gus.x ? 1 : -1; w.gus.face = -w.edie.face;
+      const dark0 = this.light.darkTo; this.light.spotsTo = 1; this.light.darkTo = Math.max(0.62, dark0); this.light.footTo = 0.35;
+      this.gag = { name, a, b, state: 'wait', t: 0 };
+      this.emit('drumroll', {}); yield 26;
+      for (;;) {
+        this.glow(a, 'C'); this.gag.state = 'first';
+        yield () => this.hit(a, C) || this.hit(b, C);
+        if (this.hit(b, C) && !this.hit(a, C)) { this.emit('ahem', { who: b }); this.speak(a, 'Me first.', { life: 70 }); yield 20; continue; }
+        if (this.hit(a, C) && this.hit(b, C)) { yield* this.oops(); continue; }
+        this.dim();
+        w[b].guise = g.one; w[b].guiseT = this.tick; this.speak(a, g.first, { life: 900, big: true }); this.emit('turn', { who: b, word: g.one, gag: true });
+        let t = 0, clash = false;
+        yield () => { t++; if (t < 30 && this.hit(b, C)) clash = true; return clash || t >= 30; };
+        if (clash) { w[b].guise = null; yield* this.oops(); continue; }
+        this.glow(b, 'C'); this.gag.state = 'second';
+        yield () => { t++; this.gag.t = t; this.house.lean = clamp((t - 30) / 80, 0, 1) * clamp(1 - (t - 230) / 120, 0.15, 1); if (t === 300) this.emit('cough', {}); if (t === 560) this.speak(a, 'It’s you.', { life: 90 }); return this.hit(b, C); };
+        this.dim();
+        const size = t < 62 ? 0.4 : t < 215 ? 1 : 0.5, how = t < 62 ? 'quick' : t < 215 ? 'perfect' : 'late';
+        w[a].guise = g.two; w[a].guiseT = this.tick; this.speak(b, g.second, { life: 150, big: true }); this.emit('turn', { who: a, word: g.two, gag: true });
+        this.gag.state = 'done'; this.gag.t = 0; this.house.lean = 0;
+        yield 10;
+        this.emit('rimshot', {}); this.laugh(size); if (size === 1) this.clap(0.8);
+        w.stats.gags = (w.stats.gags || 0) + 1; if (how === 'perfect') w.stats.perfect = (w.stats.perfect || 0) + 1;
+        this.emit('gag', { name, how });
+        for (let i = 0; i < 92; i++) { this.gag.t = i; yield 1; }
+        break;
+      }
+      for (const p of w.players) p.guise = null;
+      this.gag = null; this.hush(); this.light.spotsTo = 0; this.light.darkTo = dark0; this.light.footTo = this.def.foot === undefined ? 1 : this.def.foot;
+      this.marksAt = null; this.still(false); yield 8;
+    }
+    *oops() {
+      const w = this.world; this.dim(); w.stats.beeps++;
+      this.emit('beeps', { x: (w.edie.cx + w.gus.cx) / 2, y: S.floor - 90 }); this.laugh(0.3);
+      yield 70;
+    }
+
+    /* ---- curtains and cards ---- */
+    *curtainUp(fast) { this.curtainTo = 1; this.curtainBy = fast ? 0.03 : 0.014; this.emit('curtain', { up: true }); yield () => this.curtain > 0.7; }
+    *curtainDown(fast) { this.curtainTo = 0; this.curtainBy = fast ? 0.035 : 0.018; this.emit('curtain', { up: false }); yield () => this.curtain < 0.01; yield 12; }
+    /* A programme card on the front of the curtain. */
+    *card(kind, data, min) {
+      this.sheet = Object.assign({ kind, t: 0 }, data); this.emit('sheet', { sheet: kind }); let n = 0;
+      yield () => { this.sheet.t = ++n; return n > (min || 90) && (this.hit('edie', C) || this.hit('gus', C) || this.hit('edie', J) || this.hit('gus', J) || n > 1500); };
+      this.sheet.out = true; yield 16; this.sheet = null;
+    }
+    /* The number on the bill: curtain shut, card up, curtain open. */
+    *number(no, title, sub) { this.curtain = 0; this.curtainTo = 0; yield* this.card('number', { no, title, sub }, 70); yield* this.curtainUp(); }
+
+    regular(kind) { if (!this.memo.regulars.includes(kind)) this.memo.regulars.push(kind); this.emit('regular', { regular: kind }); }
+    snapshot() { return { scene: this.def && this.def.id, names: this.names, memo: this.memo, stats: this.world && JSON.parse(JSON.stringify(this.world.stats)) }; }
+    restore(d) {
+      if (!d) return -1;
+      if (d.names) this.names = Object.assign({ edie: '', gus: '' }, d.names);
+      if (d.memo) Object.assign(this.memo, d.memo);
+      const i = G.sceneAt(d.scene);
+      if (i >= 0 && d.stats) { this.world = new G.World({ help: this.help }); for (const k in this.world.stats) if (d.stats[k] !== undefined) this.world.stats[k] = d.stats[k]; for (const k of ['gags', 'perfect']) if (d.stats[k]) this.world.stats[k] = d.stats[k]; }
+      return i;
+    }
+  }
+
+  G.Director = Director;
+  G.CHANGE = CHANGE;
+})(globalThis.G = globalThis.G || {});

@@ -244,12 +244,18 @@
   }
 
   /* Pictures are kept by name and drawn the first time they are wanted. */
-  let shelf = new Map();
-  function keep(name, make) { let s = shelf.get(name); if (!s) { s = make(); shelf.set(name, s); } return s; }
+  let shelf = new Map(), list = null, blank = null;
+  function keep(name, make) {
+    let s = shelf.get(name); if (s) return s;
+    if (list) { if (!list.has(name)) list.set(name, make); return blank || (blank = { img: mk(1, 1), x: 0, y: 0, w: 1, h: 1, S: 1 }); }   // only making a list of what will be needed
+    s = make(); shelf.set(name, s); return s;
+  }
+  /* Run some drawing code without drawing, and return the pictures it would have needed. */
+  function wanted(f) { list = new Map(); try { f(); } catch (e) { /* it needed a real picture: it will be made when it is wanted */ } const l = [...list]; list = null; return l; }
 
   const FONTS = { display: '"Vast Shadow", "Rockwell Extra Bold", Rockwell, serif', fat: '"Ultra", "Rockwell Extra Bold", serif', text: '"IM Fell English", "Iowan Old Style", Georgia, serif', gothic: '"League Gothic", "Arial Narrow", Impact, sans-serif' };
   G.font = (size, which, style) => `${style ? style + ' ' : ''}${size}px ${FONTS[which || 'text']}`;
 
   G.PAL = PAL; G.P = P;
-  G.ink = { Ink, bake, put, keep, noise, outline, box, mixc, col, paper, mk, clear() { shelf = new Map(); }, get scale() { return scale; }, set scale(v) { scale = v; } };
+  G.ink = { Ink, bake, put, keep, noise, outline, box, mixc, col, paper, mk, wanted, clear() { shelf = new Map(); }, get scale() { return scale; }, set scale(v) { scale = v; } };
 })(globalThis.G = globalThis.G || {});

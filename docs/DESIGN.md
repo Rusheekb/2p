@@ -5,7 +5,7 @@ A comedy for two people and one keyboard. About an hour and a quarter.
 > "Call me a taxi!" "You're a taxi!"
 > And he is, for as long as she holds the word.
 
-This file is what the game is built from. `RESEARCH.md` holds the evidence behind it.
+This file says what the game is and why. `SCRIPT.md` is the evening itself, scene by scene, with every line. `RESEARCH.md` holds the evidence behind both.
 
 ---
 
@@ -38,13 +38,16 @@ This file is what the game is built from. `RESEARCH.md` holds the evidence behin
 
 *She can go anywhere. He can do things. Neither is much use alone.*
 
-They were never enemies. "Were you two married?" "Worse. We shared a van." She wants the act back and has secretly printed posters for forty towns. He wants one good last night. He drives a taxi now, likes it, and has left it outside with the meter running.
+They were never enemies. "Were you two married?" "Worse. We shared a van."
 
-**Miss Cue**, the prompter: a hand in a white glove that rises from a box at the front of the stage. She is the hint system.
+**What each of them is hiding.** *He* wants the act back: there are posters for forty towns in the boot of his taxi. He says they are wallpaper. *She* has a one-way ticket for the last train tonight. She came to put something right, and then go. She says it is a bookmark. He walked off thirteen years ago and he is the one who wants to come back; she stayed on the stage and she is the one leaving.
+
+**Miss Cue**, the prompter: a hand in a white glove that rises from a box at the front of the stage. She is the hint system. She loses her place once, too.
 **The House**: dark heads along the bottom of the screen. They rock when they laugh. They laugh at falls and never boo. Each act wins one regular for the front row.
+**The Tall Hat**: a man in the House who gets every joke one scene late. "…HA!" He is the first regular, the fond voice who asks for the wrong thing in act 6, and the last laugh in the game.
 
 ### What happened
-On their biggest night, in front of everyone, Gus got as far as "Call me a…" and the word went. He stood there. Edie had the word. She had it the whole time. Instead of giving it to him she called him a **DUMMY** and worked him like a ventriloquist's doll, and it got the biggest laugh of their lives. He walked off.
+On their biggest night, in front of everyone, Gus got as far as "Call me a…" and the word went. He stood there. Edie had the word. She had it the whole time. Instead of giving it to him she called him a **DUMMY** and worked him like a ventriloquist's doll, and it got the biggest laugh of their lives. He went out for some air, and then it was a year.
 
 Every year since, on that night, at eleven o'clock, each of them rang the other. Both at once. Both got three flat beeps.
 "The worst timing in show business."
@@ -69,12 +72,14 @@ Nobody died. Nobody was wicked. Both were wrong, and both rang.
 | ANVIL | drops, breaks thin floors, ignores wind | smashes through | dents | clang |
 | FEATHER | falls slowly, goes where the air goes | a feather big enough to ride | very light indeed | flutter |
 | MOON | floats up; the sea follows | a proper tide | a very small tide | shine |
-| BELL | rings; things that listen answer | DONG | ting | ring |
 | SOUP, CANDLE, THE SPECIAL | dishes, for one act | | | steam, flicker, wobble |
-| SHEEP, STAR, DONKEY | parts in a school nativity, for one act | | | baa, twinkle, kick |
+| SHEEP, STAR, FRONT, BACK | parts in a school nativity, for one act. Front and back are one camel, a hump each | | | baa, twinkle, step |
+| THE FLYING ▇▇▇▇▇ | the big finish. Edie's player chose the word an hour ago | | | |
 | DUMMY | takes the other person's keys away. Used once in the past, and put down tonight | | | none |
 
 **BOW** (tap). Take a bow. It is the button for saying thank you, and for covering: when your partner drops through a trapdoor, bow within a second and it was part of the act. Rimshot, and they are back at once. In scenes with loose cards, it also lays your card down. Later it is how Edie puts the Dummy away.
+
+**What they have without words.** Her jump (four tiles). His hat, which she can stand on. His reach: red tassels hang where only he can hold them. All three are taught in act 1, and in act 7 they are all there is.
 
 ### The joke at the end of every scene
 Two crosses of tape mark where to stand. When both players are on their marks the lights go down to two spots. One key lights: the **set-up**. Then the other: the **punchline**. *When* is up to them.
@@ -97,92 +102,32 @@ Gamepads: stick, A to jump, X or a trigger to CALL, down to bow. Nothing require
 
 ## 6. The stage
 
-The screen is a toy theatre and never scrolls, because the audience never moves. World size 960 × 540. The opening is 36 × 17 tiles of 24, from (48, 36) to (912, 444). The House sits below.
+The screen is a toy theatre and never scrolls, because the audience never moves. World size 960 × 540. The opening is 768 × 384, from (96, 40) to (864, 424): 32 × 16 tiles of 24. The boards are at y = 424, the footlights below them, and the House from 462 down. The pillars on each side hold the two word cards, in frames like the number boxes in a variety theatre. A card shows your *partner's* face in the costume, because that is what it does.
 
 **Look.** English toy theatre, "penny plain, twopence coloured": black engraved lines, hand-tinted in crimson, gamboge, emerald and Prussian blue, cut out of card with a white edge, hung on strings. Characters are paper dolls jointed with split pins. Costumes are cardboard with the actor's face poking through. Light does the mood: footlights, a marigold spot on Edie and a teal one on Gus, white where they cross.
+A held word is a **string**, from the caller's hand to the costume, with the word on a tag in the *caller's* colour. It frays when it is muffled. Whatever they turn into, Gus stays teal and Edie stays marigold, so you can always find yourself.
+**Velvet** is voice-proof, everywhere, always, and always looks the same.
+Sets change in view: the old street goes up on strings while the new one slides in.
 When the audience walks out, the colour goes with it: *penny plain*. When the right word is finally said, colour floods back from the person it was said to.
 
 **Sound.** A pit band (piano, bass, clarinet for Edie, tuba for Gus, brushes, xylophone) and obviously fake effects: coconuts, thunder sheet, slide whistle. Applause is thousands of clicks. One sound stays strange all night: three flat beeps. The beep is the note G. In the last chord of the game it is the note that makes the chord.
 
 ## 7. The evening
 
-Eight items on the bill, a visit to the wings between each. Saved after every scene.
+| No. | On the bill | Where | What CALL is for this time |
+|---|---|---|---|
+| 0 | Engaged | two telephones in the dark | saying "Me" at the same time |
+| 1 | Call Me a Taxi | a painted street | moving, carrying, lighting |
+| 2 | Rooms to Let | a boarding house, cut open | dropping and floating; and getting it wrong on purpose |
+| 3 | The Good Ship Perhaps | a cardboard sea | moving the sea under somebody else |
+|  | Interval | the wings | not saying it |
+| 4 | Soup of the Day | a restaurant on a turntable | taking orders, and hiding a quarrel in them |
+| 5 | The Back Half | a school hall, aged seven | agreeing |
+| 6 | The Dummy | one chair, one card | hurting somebody; and putting it down |
+| 7 | Ghost Light | an empty theatre | telling the truth: the longer you hold, the truer it gets, and the longer the plank |
+| 8 | The Eleven O'Clock Number | two windows in a dark town | ringing. Or, much harder, not ringing |
 
-### 0. Engaged (the title screen)
-Black. Two telephones, one each side, a lamp on each. "For two people. Go and get someone."
-Each player's CALL key glows. Whoever presses first starts a small light crossing the dark. The other presses. The lights meet. **Beep. Beep. Beep.**
-*"Gus was ringing the theatre to say no. Edie was ringing the theatre to ask if he'd said yes. Neither got through. So they both turned up."* Curtain.
-The last scene of the game is this same screen.
-
-### 1. Call Me a Taxi (a painted street, string rain)
-TAXI and LAMP.
-1. **The Old Joke.** Flat street. "Evening, Edie. Call me a taxi?" Drive, honk, let go, slide. "Bit dark." She is a lamp. Both at once: beeps, and a sign drops, ONE AT A TIME, PLEASE. Two potholes: she can jump them, he can only cross as a cab, so she must not let go.
-2. **Bit Dark.** No light, no street: boards exist only where light falls, and glow for a second after. She rides his roof as a lamp. He holds her word, she holds his.
-3. **Leap in the Dark.** She must cross alone. He lights her, she sees the boards; he lets go, she runs and jumps into nothing; he lights her again before she lands.
-4. **Let Go.** A ramp and a trench. Cabs are too heavy. At the top she lets go: a cab's speed, a man's weight.
-5. **The Cat Flap.** Cards swapped. Edie is a toy cab in a tunnel; Gus walks above, over the gratings, so that she can hear him.
-*Regular won:* a man in a very tall hat.
-
-**Wings 1.** With no audience, CALL gives each of them only "…". "Nice hat." "Same hat." A poster: TUCK & BOLSTER *with* THE FLYING ▇▇▇▇▇. Gus's player shuts their eyes while Edie's player chooses the word he forgot. "Don't tell him." It is blotted out on every poster from now on.
-
-### 2. Rooms to Let (a boarding house, cut open like a doll's house)
-ANVIL and FEATHER. The rent is owing. Mrs Pickles is a light sleeper.
-1. **Attic Room.** He hops, she calls ANVIL, down he goes, bed and all. (Three clangs also work.)
-2. **The Dumb Waiter.** One FEATHER card, two people. He floats her down. The card must follow her before she can float him.
-3. **Engaged.** Mrs Pickles guards the hall. Call at the same time *on purpose*: beeps, and she turns to the hall telephone. "Engaged. Always engaged. Somebody's always talking to somebody."
-4. **The Ironing Board.** A see-saw. She calls him an anvil in mid-air to throw herself onto the wardrobe, then opens the window and calls him a feather.
-5. **Up and Down.** She calls ANVIL and he drops through three floors, bath included. Falling, he calls FEATHER, and she rides his gust up the stairwell and out of the skylight.
-*Regular won:* Mrs Pickles, with the bill.
-
-**Wings 2.** "Where are you living now?" "Same place." "Same number?" "Same number." "…Me too." Each player writes what they call the person beside them, while the other shuts their eyes.
-
-### 3. The Good Ship Perhaps (a cardboard sea on rollers)
-MOON, with ANVIL and LAMP again.
-1. **High Water.** Gus is the moon and the sea bulges under him. He lifts her bathtub over the harbour wall.
-2. **The Rocks.** She paddles and keeps her voice clear of the hanging sails. He watches for rocks and brings the water.
-3. **A Very Small Tide.** Cards swapped. Edie is the moon. There is a goldfish bowl. It is enough.
-4. **Lighthouse.** He is the lamp, on a rock. She steers in by his light and holds his word.
-5. **Blow.** The wind machine. Between gusts, run. In a gust, one is an anvil and the other hides behind.
-*Beat:* the ovation. Each bows to the other. *Regular won:* the wind-machine man's mother.
-
-**Interval.** One sandwich. One player cuts, the other chooses. He finds the posters. She hears the meter. Both start to speak at once. Beeps. "You first." "No, it was nothing."
-
-### 4. Soup of the Day (a restaurant on a turntable)
-The one act of chaos. Diners order; CALL makes your partner the dish. A calm look, a first sitting, then the stage turns and cook becomes waiter. Soup goes cold. Table Nine wants soup by candlelight, so both are on the table, each holding the other's word. In the second sitting every call carries the next line of the quarrel. Stop calling and they stop arguing. Results only change the notice.
-*Toy:* the Special, a wobbling shape nobody can describe. The pair name it, and are stuck with the name.
-*Regular won:* Table Nine.
-
-**Wings 4.** Not even dots. "Your collar's up." He lets her fix it.
-
-### 5. The Back Half (a school hall; both aged seven)
-Now Edie is the big one. "You're a SHEEP." "You're a STAR." Then one horse costume. "You be the front." "No, YOU be the front." Both must agree. Teacher: "One at a time!" A gallop through the nativity: front step, back step, kings scattering.
-*Beat:* the first laugh they ever got.
-
-**Wings 5.** "You were a good back half." The game remembers who was.
-
-### 6. The Dummy (one chair, one card)
-**Then.** The big night. Gus's key lights: "Call me a…" Nothing. Three seconds is a long time. The only card is DUMMY. She presses it, because there is nothing else to press. The biggest laugh of the night. When he gets his keys back there is one thing lit: EXIT.
-**Tonight.** The same chair, the same card. "Do the Dummy! Do the Dummy!" It works for as long as anyone likes, and the laugh gets thinner each time, and it opens nothing. She bows, and puts it down. EXIT lights behind him. He sits down beside her.
-The House leaves, row by row, regulars last.
-
-### 7. Ghost Light (empty theatre, one bulb, penny plain)
-"Call me a taxi?" The key glows. She calls. The word falls on the boards with a clack.
-They cross the stage with nothing but a hat and a jump. Over the orchestra pit, plain words are the only planks: "It was nothing" crumbles. "Nice hat" creaks. "I did ring you" holds them both.
-"When?" "Every year. Eleven o'clock." "What did you get?" *Beep. Beep. Beep.* "…That's the noise." "I thought you were talking to somebody." "I thought *you* were." "You could have tried at five past." "So could you."
-Then, from habit: "Call me a…" It has gone again. Only one key on the screen is lit, and only one player knows the word.
-"I had it that night. I had it the whole time." She gives it to him.
-He becomes THE FLYING (whatever it was). Colour pours back. **The big finish that nobody ever saw**: every set returns in one unbroken ride, every word once more, out through the back wall. Edie as the moon makes a very small tide. It is exactly enough to lift the cab over the last kerb.
-
-### 8. The Eleven O'Clock Number (a dark town, two windows)
-It has been on the programme all night. It is theatre slang for the big late song. It is also a telephone number.
-On the doorstep: "Ring me." "When?" "You know when."
-The title screen again. A clock strikes eleven. No prompt.
-- Both press: beep, beep, beep. *The next night. Eleven o'clock.* Neither presses: nothing rings. *The next night.*
-- One holds CALL and the other keeps their hands off it: the light crosses the town for five long seconds, and then a sound the game has never made. A telephone rings.
-- The other presses. In the bubble is the name their partner typed an hour ago.
-They haggle over how many towns. Left and right set your number; CALL says it, with a reason from your own evening. "Forty. You were a very good moon." "None. You dropped me nine times." When the numbers match, the poster prints: THREE TOWNS, BY TAXI.
-Then both are holding the same card: **A NIGHT**.
-"Shall we call it?" Both keys light. Both press, together, the one thing forbidden all evening. No beeps: a chord. And whatever you call a thing, it becomes. Lamps out, stars out, curtain.
+Between each, a visit to the wings, where there is no audience and CALL only gives "…". Saved after every scene.
 
 ## 8. Rules for every scene
 
@@ -194,6 +139,18 @@ Then both are holding the same card: **A NIGHT**.
 6. Hints by Miss Cue: after about 60 seconds she points, at 100 she mimes, at 140 she tells. Any scene can be skipped from the pause menu without comment.
 7. Lines are short, said over movement, never during the hard bit. A fact that matters is told once by the hands, once by a line, once by an object.
 8. Nobody explains the moral.
+9. The three beeps mean "you both spoke at once" and nothing else, ever: not errors, not falls, not menus.
+10. A lost word happens to everybody once, the prompter included, and never because of age.
+
+### The closing gag
+Every scene ends on one old joke or saying, sawn in half. One player says the first half and turns their partner into it. The other says the second half back. (`src/art/guises.js` has them all.)
+
+| Pause before the second half | What the House does |
+|---|---|
+| under about 0.6 s | a chuckle |
+| 0.6 to 2.2 s | brings the house down; they lean forward while they wait |
+| about 4 s | somebody coughs |
+| both at once | three beeps, and start again |
 
 ## 9. Tone
 

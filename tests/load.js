@@ -12,4 +12,5 @@ module.exports = function load(...names) {
   return globalThis.G;
 };
 module.exports.core = () => module.exports('core/util', 'core/physics', 'core/words', 'core/player', 'core/world');
+module.exports.rules = () => module.exports('core/util', 'core/physics', 'core/words', 'core/gags', 'core/player', 'core/world', 'core/things', 'core/director');
 module.exports.root = root;
