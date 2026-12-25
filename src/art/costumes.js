@@ -16,6 +16,7 @@
 
   /* Put the live face into its hole. */
   function peep(c, who, x, y, s, st, big1) {
+    const own = G.DRESS && G.DRESS[G.people.dress]; if (own && own.peep) { own.peep(c, who, x, y, s * (big1 || 1), st); return; }
     if (who === 'edie') put(c, curls('back', big1), x, y, { sx: s, sy: s });
     put(c, face(who, st.mood, big1), x, y, { sx: s, sy: s });
     if (who === 'edie') put(c, curls('front', big1), x, y, { sx: s, sy: s });

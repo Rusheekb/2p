@@ -262,7 +262,12 @@
       if (this.ctx) { if (!this.paused && this.ctx.state !== 'running' && this.ctx.resume && !this.ctx.startRendering) this.ctx.resume().catch(() => {}); return; }
       const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!ctx && !AC) return;
-      try { this.build(ctx || new AC({ latencyHint: 'interactive' })); } catch (e) { this.ctx = null; this.ready = false; return; }
+      const open = () => {
+        const small = globalThis.matchMedia && matchMedia('(pointer: coarse)').matches;          // a tablet: a lower rate, and a third less to keep
+        if (small) try { return new AC({ latencyHint: 'interactive', sampleRate: 32000 }); } catch (e) { /* the usual rate, then */ }
+        return new AC({ latencyHint: 'interactive' });
+      };
+      try { this.build(ctx || open()); } catch (e) { this.ctx = null; this.ready = false; return; }
       if (this.paused && this.ctx.suspend && !this.ctx.startRendering) this.ctx.suspend().catch(() => {});
       /* anything that was asked for before there was a band to play it */
       const w = this.wish; this.wish = null; if (w && w.name) this.music(w.name, w.o); if (w && w.vamp) this.vamp(true);

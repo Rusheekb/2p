@@ -25,7 +25,7 @@
 
   const CHANGE = 74;                  // ticks for one set to fly out and the next to fly in
   const WHIP = 44;                    // and for one to be snatched away sideways, while they run on the spot
-  const HINTS = [55 * 60, 95 * 60, 140 * 60];
+  const HINTS = [55 * 60, 95 * 60, 140 * 60], AGAIN = 45 * 60;
 
   class Director {
     constructor(opts) {
@@ -41,7 +41,7 @@
       this.light = { dark: 0, darkTo: 0, foot: 1, footTo: 1, spots: 0, spotsTo: 0, tone: '#0c1626', penny: 0, pennyTo: 0 };
       this.lit = { edie: null, gus: null };              // which key glows for whom
       this.board = 'CALL ME A TAXI';
-      this.marksAt = null; this.cueT = 0; this.cue = null; this.cueLevel = 0;
+      this.marksAt = null; this.hint();
       this.change = null; this.sheet = null; this.done = false; this.house = { empty: 0, lean: 0, gone: [], hat: 0 };
       this.pad = [0, 0]; this.was = [0, 0]; this.fade = 0; this.fadeStay = false;
     }
@@ -55,13 +55,13 @@
       const old = this.world, prev = this.def, was = this.set;
       this.index = i; this.def = def;
       const w = this.world = new G.World({ seed: this.seed + i * 101, help: this.help });
-      if (old) for (const k in w.stats) w.stats[k] = old.stats[k];
+      if (old) Object.assign(w.stats, old.stats);
       if (def.young) w.young7(true);
       w.director = this;
       this.set = def.set || was;
       def.build(w, this);
       for (const p of w.players) { if (!p.home) p.home = { x: p.cx, feet: p.feet }; p.safe = { x: p.cx, feet: p.feet }; }
-      this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.cue = null; this.cueT = 0; this.cueLevel = 0; this.sheet = null; this.fadeStay = false;
+      this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.hint(); this.sheet = null; this.fadeStay = false;
       this.light.darkTo = def.dark || 0; this.light.footTo = def.foot === undefined ? 1 : def.foot; this.light.spotsTo = 0; this.light.tone = def.tone || '#0c1626'; this.light.pennyTo = def.penny || 0;
       Object.assign(this.house, { lean: 0, empty: def.empty ? 1 : 0, gone: def.empty ? this.memo.regulars.filter(k => k !== def.stays) : [], hat: def.hat || 0 }); this.flood = null; this.voices = {}; this.gag = null; this.flash = null;
       this.board = (typeof def.board === 'function' ? def.board(this) : def.board) || this.board;
@@ -165,7 +165,7 @@
     /* Quiet, please: whatever was being said, stop. */
     hush() { this.lines = []; this.jobs = this.jobs.filter(j => !j.chat); }
 
-    cards(e, g) { this.world.edie.card = e || null; this.world.gus.card = g || null; this.emit('cards', { edie: e, gus: g }); }
+    cards(e, g) { for (const p of this.world.players) if (!p.call) p.key = false; this.world.edie.card = e || null; this.world.gus.card = g || null; this.emit('cards', { edie: e, gus: g }); }
     glow(who, key, note) { this.lit[who] = key ? { key, note: note || '' } : null; }
     dim() { this.lit = { edie: null, gus: null }; }
     still(on) { for (const p of this.world.players) p.still = !!on; }
@@ -185,18 +185,21 @@
     sfx(name, o) { this.emit('sfx', Object.assign({ name }, o)); }
 
     /* ---- help, when it is needed ----
-       hint('nudge', 'more', 'everything'): Miss Cue shows one card at a time, if nothing has moved on. */
-    hint(...cards) { this.cue = cards.length ? cards : null; this.cueT = 0; this.cueLevel = 0; }
+       hint('nudge', 'more', 'everything'): Miss Cue shows one card at a time, if nothing has moved on.
+       Her card stands in front of the stage, so it comes down again once there has been time to read it.
+       The last one comes back every so often. */
+    hint(...cards) { this.cue = cards.length ? cards : null; this.cueT = this.cueLevel = this.cueFor = this.cueNext = 0; }
     prompter() {
-      if (!this.cue || !this.help.hints) return;
-      this.cueT += this.help.hints;
+      if (!this.cue) return;
+      this.cueT += this.help.hints; if (this.cueFor > 0) this.cueFor--;
       const n = this.cueT > HINTS[2] ? 3 : this.cueT > HINTS[1] ? 2 : this.cueT > HINTS[0] ? 1 : 0;
-      if (n > this.cueLevel) { this.cueLevel = n; this.emit('cue', { level: n }); }
+      if (n <= this.cueLevel && !(n === 3 && this.cueT > this.cueNext)) return;
+      this.cueLevel = n; this.cueNext = this.cueT + AGAIN; this.cueFor = 1; this.cueFor = 180 + 4 * this.cueText.length; this.emit('cue', { level: n });
     }
     /* A card that comes up at once, says one thing, and goes. */
     pop(text, life) { this.flash = { text, t: 0, life: life || 200 }; this.emit('cue', { level: 1 }); }
-    get cueText() { if (this.flash) return this.flash.text; return this.cue && this.cueLevel ? this.cue[Math.min(this.cueLevel, this.cue.length) - 1] : ''; }
-    ask() { if (this.cue) { this.cueT = Math.max(this.cueT, HINTS[Math.min(this.cueLevel, 2)] + 1); } }
+    get cueText() { if (this.flash) return this.flash.text; return this.cue && this.cueLevel && this.cueFor > 0 ? this.cue[Math.min(this.cueLevel, this.cue.length) - 1] : ''; }
+    ask() { this.cueNext = 0; this.cueT = Math.max(this.cueT, HINTS[Math.min(this.cueLevel, 2)] + 1); }
 
     /* The first time anybody falls: a bow covers for them. The one below waits long enough for it to be read. */
     teachBow(who) {
@@ -244,8 +247,8 @@
         w[a].guise = g.two; w[a].guiseT = this.tick; this.speak(b, g.second, { life: Math.min(150, 60 + g.second.length * 2.4), big: true, up: 16 }); this.emit('turn', { who: a, word: g.two, gag: true });
         this.gag.state = 'done'; this.gag.t = 0; this.house.lean = 0;
         yield 10;
-        this.emit('rimshot', {}); this.laugh(size); if (size === 1) this.clap(0.8);
-        w.stats.gags = (w.stats.gags || 0) + 1; if (how === 'perfect') w.stats.perfect = (w.stats.perfect || 0) + 1; this.memo.timed[name] = how;
+        if (!g.quiet) { this.emit('rimshot', {}); this.laugh(size); if (size === 1) this.clap(0.8); }
+        w.stats.gags++; if (how === 'perfect') w.stats.perfect++; this.memo.timed[name] = how;
         this.emit('gag', { name, how });
         const long = g.long || 138;
         for (let i = 11; i < long; i++) { this.gag.t = i; if (g.cues) for (const [at, sound, who] of g.cues) if (at === i) this.sfx(sound, { who }); yield 1; }

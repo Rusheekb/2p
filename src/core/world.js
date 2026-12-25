@@ -20,12 +20,13 @@
       this.solids = []; this.lines = []; this.things = []; this.winds = [];
       this.lamps = [];                       // fixed lights that glow boards can see by
       this.sky = 104; this.sea = null;
+      this.sizes = {};                       // a word may be another size in one scene: { SHEEP: { gus: { ... } } }
       this.killY = G.STAGE.H + 20; this.left = G.STAGE.x; this.right = G.STAGE.r;
       this.help = Object.assign({ linger: [0, 0], slack: false }, o.help);
       this.young = false; this.hush = false;
       this.instead = null;                   // when words are not working: what a press of CALL reports instead
       this.tell = false;                     // may she say the one she was told not to?
-      this.stats = { falls: { edie: 0, gus: 0 }, covers: { edie: 0, gus: 0 }, dropped: { edie: 0, gus: 0 }, bows: { edie: 0, gus: 0 }, calls: { edie: 0, gus: 0 }, honks: 0, beeps: 0, longest: 0, flattened: 0 };
+      this.stats = { falls: { edie: 0, gus: 0 }, covers: { edie: 0, gus: 0 }, dropped: { edie: 0, gus: 0 }, bows: { edie: 0, gus: 0 }, calls: { edie: 0, gus: 0 }, honks: 0, beeps: 0, longest: 0, flattened: 0, gags: 0, perfect: 0 };
       this.edie = new G.Player(this, 'edie'); this.gus = new G.Player(this, 'gus');
       this.players = [this.edie, this.gus];
     }
@@ -33,7 +34,7 @@
     emit(kind, d) { this.events.push(Object.assign({ kind, tick: this.tick }, d)); }
 
     /* ---- building the set ---- */
-    solid(x, y, w, h, o) { const s = new Solid(Object.assign({ x, y, w, h }, o)); this.solids.push(s); return s; }
+    solid(x, y, w, h, o) { const s = new Solid(Object.assign({ x, y, w, h, seed: this.solids.length }, o)); this.solids.push(s); return s; }
     ledge(x, y, w, o) { return this.solid(x, y, w, 10, Object.assign({ oneway: true }, o)); }
     ramp(x0, y0, x1, y1, o) { const l = new Line(Object.assign({ x0, y0, x1, y1 }, o)); this.lines.push(l); return l; }
     /* A floor with holes in it: floor(424, [[96, 300], [380, 864]]) */
@@ -77,7 +78,7 @@
       second.step(this.raw[second.id]);
       for (const t of this.things) if (t.late) t.late(this);
       for (const e of this.events) this.count(e);
-      if (this.things.some(t => t.gone)) this.things = this.things.filter(t => !t.gone);
+      if (this.things.some(t => t.gone === true)) this.things = this.things.filter(t => t.gone !== true);
     }
 
     /* ---- calling ----

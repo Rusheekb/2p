@@ -69,6 +69,7 @@
       this.held = this.held || new Set(); if (down) this.held.add(e.code); else this.held.delete(e.code);
       if (!down || !this.open || G.input.capture) return;
       const list = [...this.panel.querySelectorAll('button:not([disabled]), input, select')], i = list.indexOf(document.activeElement), t = document.activeElement && document.activeElement.tagName, typing = t === 'INPUT' || t === 'SELECT';
+      if (e.code === 'Tab') { if (e.shiftKey ? i <= 0 : i === list.length - 1) { e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus(); } return; }          // round and round, not out of the door
       if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (t === 'SELECT') return; e.preventDefault(); (list[i + 1] || list[0]).focus(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (t === 'SELECT') return; e.preventDefault(); (list[i - 1] || list[list.length - 1]).focus(); } else if (e.code === 'Space' && !typing) { /* the browser presses the button */ }
     }
     /* And a gamepad can do the same. */

@@ -50,7 +50,7 @@
 
     /* While a card is up, draw what the act will need, a picture at a time. */
     warm() {
-      const d = this.d, act = d.def && d.def.act; this.todo = []; if (act === undefined || this.warmed === act + '/' + G.ink.scale) return; this.warmed = act + '/' + G.ink.scale;
+      const d = this.d, act = d.def && d.def.act; this.todo = []; if (act === undefined || this.warmed === act + '/' + G.ink.scale) return; this.warmed = act + '/' + G.ink.scale; G.ink.tidy();
       const spare = document.createElement('canvas'); spare.width = spare.height = 4; const names = new Map();
       G.SCENES.forEach(def => {
         if (def.act !== act) return;
@@ -59,7 +59,7 @@
           const w = new G.World({ seed: 3 }), k = Object.assign(Object.create(Object.getPrototypeOf(d)), d, { world: w, events: [], emit() {}, def, set: def.set || d.set, change: null, lines: [], sheet: null, lit: { edie: null, gus: null }, curtain: 1 });
           w.director = k; if (def.young) w.young7(true); def.build(w, k); for (const s of w.solids) if (s.glow) s.lit = 9; w.step(0, 0);
           v.d = k; v.world = w; try { v.draw(k, 1, 1); if (G.rehearse) for (const m of String(def.play).matchAll(/closing\('(\w+)'/g)) G.rehearse(v.c, m[1]); } catch (e) { /* made on the night instead */ }
-          for (const p of w.players) for (const word of ['TAXI', 'LAMP', 'ANVIL', 'FEATHER', 'MOON']) if (p.mate.card === word || (def.words || []).includes(word)) G.portrait(v.c, word, p.id, 0, 0, 1, 0);
+          const said = String(def.play); for (const word in G.WORDS) if (w.edie.card === word || w.gus.card === word || (def.words || []).includes(word) || said.includes(`'${word}'`)) for (const p of w.players) G.portrait(v.c, word, p.id, 0, 0, 1, 0);
         });
         for (const [n, m] of l) names.set(n, m);
       });
@@ -99,12 +99,18 @@
   async function open() {
     const fonts = ['20px "Vast Shadow"', '20px "Ultra"', '20px "IM Fell English"', 'italic 20px "IM Fell English"', '20px "League Gothic"'];
     try { await Promise.race([Promise.all(fonts.map(f => document.fonts.load(f, 'CALL me a taxi'))), new Promise(r => setTimeout(r, 4000))]); } catch (e) { /* the fallback faces will do */ }
-    const g = G.game = new Game(), q = new URLSearchParams(location.search);
-    if (g.saved.evening) g.d.restore(g.saved.evening);
-    g.d.keep = g.d.world; const at = q.get('scene') ? G.sceneAt(q.get('scene')) : 0;
-    if (q.get('open')) g.d.curtain = g.d.curtainTo = 1;
-    g.begin(Math.max(0, at)); if (q.get('open')) g.d.curtain = g.d.curtainTo = 1;
-    document.body.classList.add('ready'); requestAnimationFrame(t => g.frame(t)); G.ready = true;
+    const g = G.game = new Game(), q = new URLSearchParams(location.search), hot = globalThis.claude && globalThis.claude.hot;
+    /* If a new version of this page arrives while they are playing, it opens at the scene they were in. */
+    let begun = false; const start = kept => {
+      if (begun) return; begun = true; if (kept && kept.saved && kept.saved.v === 1) { g.saved = kept.saved; G.input.load(g.saved.keys); g.apply(); }
+      if (g.saved.evening) g.d.restore(g.saved.evening);
+      g.d.keep = g.d.world; const at = q.get('scene') ? G.sceneAt(q.get('scene')) : 0;
+      if (q.get('open')) g.d.curtain = g.d.curtainTo = 1;
+      if (kept && kept.on && g.saved.evening) g.resume(); else g.begin(Math.max(0, at)); if (q.get('open')) g.d.curtain = g.d.curtainTo = 1;
+      document.body.classList.add('ready'); requestAnimationFrame(t => g.frame(t)); G.ready = true;
+      if (hot && hot.snapshot) hot.snapshot(() => { g.saved.keys = G.input.save(); return { saved: g.saved, on: g.d.index > 0 && !g.d.def.last }; });
+    };
+    if (hot && hot.ready) { try { hot.ready(start); } catch (e) { start(); } setTimeout(start, 2500); } else start(hot && hot.data);
   }
   G.Game = Game;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open); else open();

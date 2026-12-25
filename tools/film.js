@@ -31,7 +31,9 @@ const root = path.join(__dirname, '..');
     const run = (code, name) => { const m = { exports: {} }; new Function('module', 'exports', 'require', code)(m, m.exports, n => (/load$/.test(n) ? load : /bots$/.test(n) ? mods.bots : {})); return (mods[name] = m.exports); };
     run(bots, 'bots'); const pair = run(mine, 'mine')[id], K = mods.bots.K; if (!pair) throw new Error('no pretend players for ' + id);
     if (game.d.def.id !== id) throw new Error('no scene ' + id);
-    Object.assign(game.d.memo, mods.mine.memo, pair.memo); const F = window.FILM = { t: 0, over: false, said: '', opened: 0 }, d = game.d, start = F.at = d.index; let wd = null, play = null, man = null; game.todo = [];
+    Object.assign(game.d.memo, mods.mine.memo, pair.memo);
+    { const v = game.view, d = game.d; v.t = 0; v.rng = new G.util.Rng(31); v.house = new v.house.constructor(); v.reset(); d.world = null; d.open(d.index, true); d.curtain = d.curtainTo = 1; }          // from the top, knowing what they know, and the same every time
+    const F = window.FILM = { t: 0, over: false, said: '', opened: 0 }, d = game.d, start = F.at = d.index; let wd = null, play = null, man = null; game.todo = [];
     const n = g => { if (!g) return 0; const r = g.next(); return r.done ? 0 : r.value | 0; };
     if (d.game) d.game = { ui: null };                            // nobody is here to type
     F.step = () => {

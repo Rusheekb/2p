@@ -135,7 +135,7 @@
     props.cardFace(r, word, who, 0, 0.6, 1.06); c.restore();
     if (calling || p.mute > 0) { c.save(); c.globalAlpha = p.mute > 0 ? 0.5 : 0.22; c.fillStyle = p.mute > 0 ? '#7d1526' : PAL[SHADE[who]]; c.fillRect(x - 25, y - 35, 50, 71); c.restore(); }
     const lit = r.d.lit[who];
-    if (word || lit) props.keycap(r, x, y + 66, G.input.label(seat, 'C'), { size: 13.5, down: calling || (r.d.held && r.d.held(who, G.BTN.C)), lit: !!(lit && lit.key === 'C') });
+    if (word || (lit && lit.key === 'C')) props.keycap(r, x, y + 66, G.input.label(seat, 'C'), { size: 13.5, down: calling || (r.d.held && r.d.held(who, G.BTN.C)), lit: !!(lit && lit.key === 'C') });
     put(c, keep('card/plaque/' + who, () => bake(-29, -9, 58, 18, k => { k.shape(P.rect(-28, -8, 56, 16, 3), { tint: SHADE[who], tone: 'b', dark: 0.5, gap: 1.6, hw: 0.6, w: 1.3 }); k.text(who === 'edie' ? 'Edie calls' : 'Gus calls', 0, 4.2, 13.2, { font: 'text', color: who === 'gus' ? 'card' : 'ink' }); }, { card: 0, seed: 73 })), x, y - 66);
   };
   props.looseCard = function (r, o) {
@@ -152,10 +152,10 @@
     c.save(); c.lineCap = 'round';
     if (fray > 0) c.setLineDash([9 - fray * 5, 2 + fray * 7]);
     const wob = fray * Math.sin(r.t * 1.3) * 5;
-    for (const [w, s] of [[4.4, PAL.ink], [2.3, tint]]) { c.lineWidth = w; c.strokeStyle = s; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my + wob, ex, ey); c.stroke(); }
+    if (o.part !== 'tag') for (const [w, s] of [[4.4, PAL.ink], [2.3, tint]]) { c.lineWidth = w; c.strokeStyle = s; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my + wob, ex, ey); c.stroke(); }
     c.setLineDash([]);
-    if (o.tag !== false) {
-      const txt = o.text || word; c.font = G.font(o.size || 14, 'fat'); const w = c.measureText(txt).width + 20, h = (o.size || 14) * 1.55, tx = ex, ty = ey - h / 2 - 2;
+    if (o.tag !== false && o.part !== 'line') {
+      const txt = o.text || word; c.font = G.font(o.size || 14, 'fat'); const w = c.measureText(txt).width + 20, h = (o.size || 14) * 1.55, tx = r.d && r.d.def.bare ? ex : clamp(ex, G.STAGE.x + w / 2 + 6, G.STAGE.r - w / 2 - 4), ty = ey - h / 2 - 2;
       c.translate(tx, ty); c.rotate(Math.sin(r.t * 0.08) * 0.035 + fray * Math.sin(r.t * 1.1) * 0.12); if (fray) c.globalAlpha = 1 - fray * 0.45;
       const path = () => { c.beginPath(); c.moveTo(-w / 2 + 6, -h / 2); c.lineTo(w / 2, -h / 2); c.lineTo(w / 2, h / 2); c.lineTo(-w / 2 + 6, h / 2); c.lineTo(-w / 2 - 1, 3); c.lineTo(-w / 2 - 1, -3); c.closePath(); };
       path(); c.lineJoin = 'round'; c.lineWidth = 4.6; c.strokeStyle = PAL.card; c.stroke(); c.fillStyle = tint; c.fill(); c.lineWidth = 1.4; c.strokeStyle = PAL.ink; c.stroke();

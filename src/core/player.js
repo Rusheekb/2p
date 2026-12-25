@@ -92,7 +92,7 @@
       return true;
     }
     become(word) {
-      const def = G.WORDS[word], num = def[this.id];
+      const def = G.WORDS[word], own = this.world.sizes[word], num = (own && own[this.id]) || def[this.id];
       const h = num.grow ? Math.min(this.h, num.h) : num.h;
       if (!this.dress(num.w, h)) return false;
       this.shape = word; this.as = num; this.how = def.how; this.want = num.h;

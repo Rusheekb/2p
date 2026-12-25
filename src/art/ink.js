@@ -243,13 +243,15 @@
     c.drawImage(s.img, s.x, s.y, s.w, s.h); c.restore();
   }
 
-  /* Pictures are kept by name and drawn the first time they are wanted. */
-  let shelf = new Map(), list = null, blank = null;
+  /* Pictures are kept by name and drawn the first time they are wanted. At each new act, whatever nobody has
+     looked at since the act before last is let go: the whole evening at once is more than a tablet will hold. */
+  let shelf = new Map(), list = null, blank = null, act = 0;
   function keep(name, make) {
-    let s = shelf.get(name); if (s) return s;
+    const have = shelf.get(name); if (have) { have.act = act; return have.s; }
     if (list) { if (!list.has(name)) list.set(name, make); return blank || (blank = { img: mk(1, 1), x: 0, y: 0, w: 1, h: 1, S: 1 }); }   // only making a list of what will be needed
-    s = make(); shelf.set(name, s); return s;
+    const s = make(); shelf.set(name, { s, act }); return s;
   }
+  function tidy() { act++; for (const [name, o] of shelf) if (o.act < act - 1) shelf.delete(name); }
   /* Run some drawing code without drawing, and return the pictures it would have needed. */
   function wanted(f) { list = new Map(); try { f(); } catch (e) { /* it needed a real picture: it will be made when it is wanted */ } const l = [...list]; list = null; return l; }
 
@@ -257,5 +259,5 @@
   G.font = (size, which, style) => `${style ? style + ' ' : ''}${size}px ${FONTS[which || 'text']}`;
 
   G.PAL = PAL; G.P = P;
-  G.ink = { Ink, bake, put, keep, noise, outline, box, mixc, col, paper, mk, wanted, clear() { shelf = new Map(); }, get scale() { return scale; }, set scale(v) { scale = v; } };
+  G.ink = { Ink, bake, put, keep, noise, outline, box, mixc, col, paper, mk, wanted, tidy, names: () => [...shelf.keys()], clear() { shelf = new Map(); }, get scale() { return scale; }, set scale(v) { scale = v; } };
 })(globalThis.G = globalThis.G || {});

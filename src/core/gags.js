@@ -20,7 +20,7 @@
     soup: { a: 'edie', first: 'You’re the SOUP.', one: 'TUREEN', second: 'You’re a FLY.', two: 'FLY' },
     kettle: { a: 'gus', first: 'You’re a KETTLE.', one: 'KETTLE', second: 'Says the POT.', two: 'POT' },
     ham: { a: 'gus', first: 'You’re a HAM.', one: 'HAM', second: 'You’re a good EGG.', two: 'EGG' },
-    school: { a: 'gus', first: 'You’re a ROAD.', one: 'ROAD', second: 'You’re a CHICKEN.', two: 'CHICKEN' },
+    school: { a: 'gus', first: 'You’re a ROAD.', one: 'ROAD', second: 'You’re a CHICKEN.', two: 'CHICKEN', quiet: true },
     dish: { a: 'edie', first: 'You’re a DISH.', one: 'DISH', second: 'You’re a SPOON.', two: 'SPOON' },
   };
   /* What Gus forgot. Edie's player chooses it in the wings after act 1. */

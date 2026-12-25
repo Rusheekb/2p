@@ -73,7 +73,7 @@
       const p = e.who && w[e.who];
       switch (e.kind) {
         case 'turn': if (p && !e.gag) { this.burst(p.cx, p.cy, Math.max(p.w, p.h) * 0.62 + 12, 'straw'); this.puff(p.cx, p.feet, 5, 1); } else if (p) this.burst(p.cx, p.feet - 45, 64, 'straw'); break;
-        case 'release': case 'hush': case 'lost': if (e.word && e.held && p) { const L = this.live[e.who].call; if (L) this.note('tag', { who: e.who, word: e.word, x: p.mate.cx, y: p.mate.y - 12, vx: 0, vy: -1, g: 0.2, a: 0, spin: 0.05 * p.face, life: 34 }); } break;
+        case 'release': case 'hush': case 'lost': if (e.word && e.held && p) { const L = this.live[e.who].call; if (L) this.note('tag', { who: e.who, word: d.printed(e.word), x: p.mate.cx, y: p.mate.y - 12, vx: 0, vy: -1, g: 0.2, a: 0, spin: 0.05 * p.face, life: 34 }); } break;
         case 'beeps': this.note('beeps', { x: clamp(e.x || 480, 240, 720), y: clamp((e.y || 240) - 60, 130, 260), life: 112 }); break;
         case 'dots': if (p) this.note('dots', { x: p.mouth.x + p.face * 14, y: p.y - 6, vx: 0, vy: -0.25, life: 50 }); break;
         case 'land': if (p && e.v > 4.6) { this.puff(p.cx, p.feet, Math.min(8, 2 + e.v * 0.6 | 0), e.shape === 'ANVIL' ? 1.6 : 0.8); } break;
@@ -102,7 +102,7 @@
     blank() { const c = this.c; c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); }
     /* ---- one frame ---- */
     draw(d, a, dt) {
-      const c = this.c; this.d = d; this.a = a; this.dt = dt; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then;
+      const c = this.c; this.d = d; this.a = a; this.dt = dt; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then; G.people.dress = d.def.dress;
       c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
       if (d.def.bare) { this.bare(d, dt); return; } this.near = null; this.rush = d.change && d.change.whip ? this.rushing(d.change, w) : null;
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
@@ -156,9 +156,9 @@
       if (!ch) { this.cloth(set, d, 0); this.pit(set); this.items(w, 'back'); this.solids(w, true); this.items(w, 'mid'); this.tape(d); this.people(w, dt); this.items(w, 'front'); this.effects(); for (const t of w.things) if (t.over) t.over(this); if (set.front) set.front(this); return; }
       const t = ch.t + this.a, out = ease.in(clamp(t / 30, 0, 1)), u = clamp((t - 22) / 44, 0, 1), down = 1 - ease.back(u) * 1;
       this.cloth(set, d, 0);
-      if (!ch.sameSet && ch.set && G.SETS[ch.set] && out < 1) { c.save(); c.translate(0, -out * 430); this.cloth(G.SETS[ch.set], d, 0); c.restore(); }
+      if (!ch.sameSet && ch.set && G.SETS[ch.set] && out < 1) { this.world = ch.from; c.save(); c.translate(0, -out * 430); this.cloth(G.SETS[ch.set], d, 0); c.restore(); this.world = w; }
       this.pit();
-      if (out < 1) { this.world = ch.from; c.save(); c.translate(0, -out * 430); this.items(ch.from, 'back'); this.solids(ch.from, false); this.items(ch.from, 'mid'); c.restore(); this.world = w; }
+      if (out < 1) { this.world = ch.from; c.save(); c.translate(0, -out * 430); this.items(ch.from, 'back'); this.solids(ch.from, false); this.items(ch.from, 'mid'); this.items(ch.from, 'front'); c.restore(); this.world = w; }
       c.save(); c.translate(0, -down * 430); if (u > 0) { this.items(w, 'back'); this.solids(w, false); this.items(w, 'mid'); } c.restore();
       this.shut(w, clamp((t - 58) / 15, 0, 1));
       this.bustle(d, ch, clamp((t - 6) / 58, 0, 1), dt);
@@ -267,11 +267,11 @@
     /* ---- held words ---- */
     strings(d) {
       const w = d.world;
-      for (const p of w.players) {
+      for (const part of ['line', 'tag']) for (const p of w.players) {
         const call = p.call, q = p.mate; if (!call || p.away || q.away) continue;
         const a = this.pos(p), b = this.pos(q), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.puppet(p.id).hand({ cx: a.x, feet: a.y, face: p.face });
         const top = b.y - q.h, fly = call.state === 'fly' ? (call.t + this.a) / G.TIMES.FLY : 1;
-        G.props.string(this, p.id, hand.x, hand.y, b.x, top - 3, call.word, { fly, fray: clamp(call.quiet / G.TIMES.QUIET, 0, 1), taut: clamp((call.on || 0) / 20, 0, 1), text: d.printed ? d.printed(call.word) : call.word });
+        G.props.string(this, p.id, hand.x, hand.y, b.x, top - 3, call.word, { part, fly, fray: clamp(call.quiet / G.TIMES.QUIET, 0, 1), taut: clamp((call.on || 0) / 20, 0, 1), text: d.printed ? d.printed(call.word) : call.word });
       }
     }
 
@@ -322,20 +322,21 @@
 
     /* ---- words on the screen ---- */
     words(d) {
-      const w = d.world, used = [];
+      const w = d.world, used = d.def.bare || d.gag ? [] : w.players.filter(p => !p.away && !p.unseen && !p.shape).map(p => { const q = this.pos(p); return { face: p.id, x: q.x - 13, y: q.y - p.h + 2, w: 26, h: 25 }; });      // nobody talks across anybody's face
       const list = d.lines.slice().sort((p, q) => q.t - p.t);
       for (let i = list.length - 1; i >= 0; i--) {
         const n = list[i], p = w[n.who]; let x, y, side = 0;
         const at = typeof n.at === 'function' ? n.at() : n.at || (d.voices && d.voices[n.who]) || null;
         if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h - (p.sunk || 0)) + tag, o = this.seenAt(q.x, q.y - h - 4); x = o.x; y = o.y; if (p.away) y = S.floor; else if (p.mate.ground === p && !p.mate.away && !p.mate.unseen) side = x > S.W / 2 ? -1 : 1; } else { x = 480; y = 200; }
         let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
-        for (let k = 0; k < 4; k++) { const bx = clamp(x + side * (bw / 2 + 18), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
+        for (let k = 0; k < 4; k++) { const bx = clamp(x + side * (bw / 2 + 18), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => u.face !== n.who && bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
         used.push(Object.assign(G.props.balloon(this, n, x, y, up, side), { who: n.who }));
       }
-      this.boxes = used;
+      this.boxes = used.filter(u => !u.face);
     }
     /* A lit key goes over its owner's head; if somebody is talking there, above the talk, and if there is no room, at their feet. */
     prompts(d) {
+      let first = null;
       for (const p of d.world.players) {
         if (!d.lit[p.id] || p.away) continue;
         if (d.def.keysAt) { const k = d.def.keysAt[p.id]; G.props.prompt(this, p.id, k.x, k.y); continue; }              // a scene may have a place for them
@@ -344,7 +345,8 @@
         let y = top; const hit = over(y);
         if (ridden || top < S.y + 60) y = clamp(q.y + 24, S.y + 66, this.near ? 516 : S.floor + 24);        // somebody is standing where it would go, or it is too high up
         else if (hit.length) { const own = hit.every(b => b.who === p.id), above = Math.min(...hit.map(b => b.y)) - 24; y = own && above > S.y + 62 && !over(above).length ? above : Math.min(q.y + 24, this.near ? 516 : S.floor + 24); }
-        G.props.prompt(this, p.id, q.x, y);
+        if (first && Math.abs(first.x - x) < first.w + w + 4 && Math.abs(first.y - y) < 30) y = first.y + (y < first.y && first.y - 32 > S.y + 40 ? -32 : 32);      // two of them side by side
+        first = { x, y, w }; G.props.prompt(this, p.id, q.x, y);
       }
     }
     missCue(d) {
