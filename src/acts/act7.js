@@ -186,9 +186,9 @@
     build(w) { pit(w, 5); w.hush = true; w.edie.place(612, F, 1); w.gus.place(704, F, -1); w.tone = w.add(new Tone({ layer: 'front' })); },
     *play(d, w) {
       const E = w.edie, U = w.gus, T = w.tone; d.cards(null, null); d.still(true); yield 30;
-      yield* d.talk([['edie', 'Eleven o’clock.'], ['gus', 'On the dot.'], 16, ['edie', 'What did you get?', { mood: 'sad' }]]);
+      yield* d.talk([['edie', 'Eleven o’clock.'], ['gus', 'On the dot.'], 16]); d.speak('edie', 'What did you get?', { mood: 'sad', life: 1e6 }); yield 96;          // and there it stands, until one of them tries to answer
       T.live = true; d.glow('edie', 'C'); d.glow('gus', 'C'); d.hint('Every time, that noise.', 'There’s a gap between the beeps.', 'Both: press CALL in the quiet between two beeps. One word goes through each time.');
-      yield () => T.ended; d.dim(); d.hint(); d.band(null); w.quiet = 1; yield 150;
+      yield () => T.ringing; d.hush(); E.mood = 'plain'; yield () => T.ended; d.dim(); d.hint(); d.band(null); w.quiet = 1; yield 150;
       T.fade = 1; E.mood = U.mood = 'sad'; yield 30;
       yield* d.talk([['edie', 'I thought you were talking to somebody.', { mood: 'sad' }], ['gus', 'I thought YOU were.', { mood: 'sad' }], 30]);
       /* and the rest of it in their own time */
