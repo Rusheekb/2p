@@ -1,0 +1,133 @@
+# Building an act
+
+How to add an act to *Call Me a Taxi* without touching the engine. Read `DESIGN.md` for the rules every scene keeps, `SCRIPT.md` for what happens, and `src/acts/act1.js` with `src/acts/act1.art.js` for a finished one. When this file and act 1 disagree, act 1 is right.
+
+## 1. What an act is made of
+
+| File | What it holds | Who loads it |
+|---|---|---|
+| `src/acts/actN.js` | The scenes: what stands where, who says what, what counts as done | The page and the tests. **Never touches art**: no `G.ink`, `G.props`, `G.people`, `G.scenery` at load time or in the rules |
+| `src/acts/actN.art.js` | Painted cloths in `G.SETS`, and `G.artN`, the drawings its things use | The page only |
+| `tests/acts/actN.bots.js` | Two pretend players for every scene | Tests and the camera |
+| `tests/acts/actN.test.js` | One line: `require('../sit')('actN', require('./actN.bots'));` plus any tests of your own | `node --test` |
+
+Things that draw themselves call into the art file: `draw(r) { G.art2.china(r, this); }`. `index.html` already lists every act's files.
+
+**Code style.** Plain classic scripts, each wrapped in `(function (G) { 'use strict'; … })(globalThis.G = globalThis.G || {});`. No modules, no build step, no libraries. The page opens from `file://`. The rules are deterministic: no `Date`, no `Math.random` (use `w.rng` in rules, `k.rng` in drawings). Comments are short, dry and say why. No comment says who or what wrote the code.
+
+## 2. The stage
+
+World units are 960 × 540. `G.STAGE = { x: 96, y: 40, w: 768, h: 384, r: 864, floor: 424, tile: 24 }`. The players see x 96 to 864 and y 40 to 424. The name board covers the top middle down to about y 46. **There is no camera.** The scenery may move; the stage never does.
+
+| | Edie (left keys, marigold) | Gus (right keys, teal) |
+|---|---|---|
+| Body | 22 × 52 | 34 × 84 |
+| Runs | 3.45 a tick, stops at once | 2.7 a tick, takes a moment |
+| Jumps | 98 up from the floor; safe gap 160, best 190 | a hop, 19 up; safe gap 64, best 82 |
+| Weighs | 1 | 2 |
+| Steps up | 7 | 9 (and heaves himself on to about 28 out of a hop) |
+
+- Edie stands on Gus's hat: +84. From there she reaches ledges about 182 up. With lamp-Gus under her, 196 + 98.
+- Gus reaches a tassel hung 108 above the boards he stands on. He holds it down with ↑.
+- A fall costs 66 ticks under the stage, then the last firm place. If the partner bows within 60 ticks, it costs nothing.
+- Under the stage (`y > w.killY`) is the only way to "die". To send somebody back for another reason: `w.fall(p, 'china')`.
+
+**The words** (numbers in `src/core/words.js`): what a call turns the *partner* into.
+
+| Word | Gus becomes | Edie becomes |
+|---|---|---|
+| TAXI | 108 × 54, drives 6.2; crosses gaps under 100 by not noticing them | 46 × 26 toy, 5.2; fits a 30-high tunnel; honks |
+| LAMP | 34 × 196, cannot move, leans his light | 22 × 58, cannot move, reach 290 |
+| ANVIL | 68 × 44, weight 8, breaks thin floors on a landing faster than 4.2 (or in three clangs), flattens people, ignores wind | 32 × 21, weight 2, ignores wind |
+| FEATHER | 92 × 18, falls 0.95 a tick, steers 2.3, two puffs (↑), wind moves it; its top holds Edie, but it sinks faster with her on it | 42 × 12, falls 0.72, steers 2.7 |
+| MOON | 84 × 84, climbs to y 104 and stays there, moves 2.1, ↑ shines (`p.lean` 0 to 1) | 34 × 34, the same but tiny |
+
+A held word lasts exactly as long as the key. The word flies for 6 ticks. **Two calls that start within 30 ticks of each other burst: beep, beep, beep**, and both are mute for 24 ticks. The beeps mean "you both spoke at once" and nothing else, ever. Velvet between the caller's mouth and the partner eats a word in 20 ticks. A new word: `G.word(NAME, { how, does, tint, gus: {…}, edie: {…} })`; a new way of moving: `G.Player.prototype.<how> = function (pad, hit) {…}` in your own act file; its costume: `G.costumes.NAME = { draw(c, who, p, st) {…} }` in your art file; its card picture falls out of the costume, or set `G.CARDART.NAME = (r, mate, c) => {…}`.
+
+## 3. A scene
+
+```js
+G.scene({
+  id: '2.1', act: 2, title: 'Attic Room', set: 'house', music: 'rooms', board: 'ROOMS TO LET',
+  bill: { title: 'Rooms to Let', sub: 'No cats. No cooking.' },   // only on the first scene of an act: puts it in the menu
+  dark: 0, foot: 1,                                               // how dark it starts; how bright the footlights are
+  build(w, d) { /* what stands where; place both players */ },
+  *play(d, w) { /* the scene, as a script that waits for the players; when it ends, the next scene opens */ },
+  heard(d, e) { /* optional: every event, in the rules */ },
+  seen(view, e) { /* optional: every event, for drawing only */ },
+  after(view, d) { /* optional: draw on top of everything */ },
+});
+```
+
+Other fields: `cut: true` (no scene change, straight in), `cards: false` (no word cards on the pillars), `young: true` (they are seven), `dress: 'name'` (puppets from `G.DRESS`), `save: false`, `penny: 0..1` (drained of colour), `tone` (colour of the dark).
+
+**In `*play`:** `yield 30` waits half a second, `yield () => test` waits until it is true, `yield* d.talk([...])` waits for the lines. The world keeps running the whole time.
+
+### What the director can do
+- **Cards and keys:** `d.cards(edieWord, gusWord)`; `d.glow(who, 'C' | 'J' | 'B' | 'LR', 'note')` lights a key over somebody's head, `d.dim()` puts them all out. Use a lit key for a *first time*, never as a crutch.
+- **Talk:** `yield* d.talk([['gus', 'Same hat.'], 20, ['edie', 'DO you.', { mood: 'smug' }]])` stops for it (the players can still move). `d.chat([...])` talks over play; a new chat replaces the old; `d.hush()` ends it. `d.speak(who, text, { life, mood, at: { x, y }, big, up })` is one line. `d.heckle(who, text)` is a voice from the House. Moods: plain glad laugh shout worry sad shut smug. A WORD IN CAPITALS is set in fat type.
+- **Staging:** `d.still(true)` takes the keys away (for a second or two, no more); `yield* d.walk(who, x)`; `d.face(1, -1)`; `p.pose = 'offer'` (sit shrug wave shoes proud limp laugh offer phone reach stiff hide).
+- **House and noises:** `d.laugh(0.3 … 1)`, `d.clap(…)`, `d.emit('cough' | 'rimshot' | 'drumroll')`, `d.sfx('name', { x })`, `d.freeze(5)`, `d.emit('jolt', { size: 4 })`, `d.band(piece, { level })`. List every `sfx` name you invent in your report, with a few words on how it should sound.
+- **Light:** `d.light.darkTo`, `footTo`, `spotsTo`, `pennyTo`.
+- **Hints:** `d.hint('a nudge', 'a clearer nudge', 'the answer')` starts the clock again (55, 95, 140 seconds); `d.hint()` clears it. **Every stretch of play has one.** The third says exactly which player presses what.
+- **The end of a scene:** `d.marks(edieX, gusX, edieY, gusY)` then `yield* d.closing('couch')`. Marks 138 to 146 apart, the right-hand one at or left of x 800, with 120 clear above them.
+- **The rest:** `d.pop('card text')`, `yield* d.secret('gus', { ask, lead, list, foot })`, `yield* d.write({ ask, list, max })`, `yield* d.card('notice', { title, text })`, `yield* d.number(2, 'Rooms to Let', 'No cats.')`, `yield* d.curtainDown()`, `d.regular('landlady')` (hatman, landlady, mother, nine, teacher), `d.fork(function* () {…})` for things that go on in the background, `d.until(test, limitTicks)`, `G.times(n)` ("three times").
+- **Memory of the evening:** `d.memo` (word, told, front, special, regulars, notes, half) and `w.stats` (falls, covers, dropped, bows, calls, honks, beeps, gags, perfect), carried from scene to scene.
+
+### What the world can build
+- `w.floor(y, [[x0, x1], …])` with holes between; `w.walls()`; `w.solid(x, y, w, h, o)`; `w.ledge(x, y, w)` (stand on it, jump up through it); `w.ramp(x0, y0, x1, y1)`.
+- Solid options: `skin` (stage board thin brick stone velvet lit iron grate crate none, or add your own to `G.scenery.SKIN` in the art file), `thin: 3` (breaks), `hush: true` (velvet), `glow: true, on: false` (there only in the light, and 62 ticks after), `slip: 0..1`, `belt: speed`, `hung: true` (on strings), `only: 'edie'`, `oneway`, `tag: 'brief'` (never a safe place to come back to), `ent` (told of landings with `slam(w, p, v)`).
+- `w.moveSolid(s, dx, dy)` carries whoever is on it. `w.drop(s)` removes it. `w.on(s)`, `w.load(s)` (weight, counting hats).
+- `w.winds.push({ on, x, y, w, h, fx, fy, lee(p, w) {…} })`: moving air; `lee` returns true for somebody sheltered.
+- `w.sky` (where moons hang), `w.returnTo = p => ({ x, feet })`, `w.onFall = p => …`, `w.hush = true` (calls cannot burst), `w.sees(x, y)`, `w.hears(p, q)`.
+- Anything else is a thing: `w.add({ layer: 'mid', step(w) {}, late(w) {}, bow(w, p) {}, draw(r) {}, over(r) {}, glow(r) {}, light(r) {} })`. Layers: `back`, `mid`, `front`, `top`. `glow` is drawn over the dark. `light` returns pools of light: `{ x, y, r }`.
+- Ready-made: `G.Card` (a word lying about; `swap: true` changes it for yours), `G.Hands` (bow to lay your card down; `spot(w, p)` says where that is allowed), `G.Tassel` (`only: 'gus'` at floor − 108, or `only: 'edie'` at floor − 72), `G.Plate`, `G.Mover` (doors, lifts: set `.to` to 0 or 1), `G.Switch`, `G.Sign`, `G.Prop`, `G.Extra` (somebody else on the stage: `x, feet, to, speed, face, mood`).
+
+## 4. Drawing
+
+It all looks like a toy theatre: engraved black line, hatched shade, a wash of colour slightly out of register, a white cut edge. Bright, warm, readable. Pictures are drawn once and kept.
+
+```js
+const { P, PAL, STAGE: S } = G, { keep, bake, put } = G.ink, X = G.scenery;
+A.kettle = (r, o) => put(r.c, keep('act2/kettle', () => bake(-20, -36, 40, 38, k => {
+  k.shape('M-14 0Q-18 -22 0 -24Q18 -22 14 0Z', { tint: 'iron', tone: 'round', gap: 1.6, hw: 0.8, w: 1.4 });
+}, { card: 1.4, seed: 7 })), o.x, o.y);
+```
+
+- `bake(x, y, w, h, k => …, { card, seed, grain })`: the box must contain the whole drawing or it is cut off. `keep(name, …)`: one name per picture, so put anything that changes it into the name.
+- `k.shape(outline, { tint, tone, gap, hw, angle, w, dark, cross })`, `k.line(outline, width)`, `k.solid(outline, colour, alpha)`, `k.hatch`, `k.dots`, `k.text(s, x, y, size, { font, color })`, `k.at(x, y, () => …, scale, turn)`. Path strings know only **M L H V Q C Z**. Shapes: `P.rect circle oval poly open arc star scallop`. Tones: `r l t b br round column even soft`.
+- Colours: `ink card shade crimson carmine rose wine gamboge straw honey emerald sap bottle prussian sky teal mist night sienna umber sand flesh blush slate iron pearl plum`. **Teal belongs to Gus and marigold (gamboge) to Edie.** Do not paint a large prop in either.
+- Fonts: `display`, `fat`, `text`, `gothic`.
+- A set: `G.SETS.house = { cloth() { return X.cloth('house', (k, c) => {…}); }, back(r, d) {}, front(r) {}, glow(r) {} }`. Helpers: `X.sky`, `X.cloud`, `X.terrace`, `X.shop`, `X.windowPane`. Cloths are paler than the actors, so actors always stand out. Leave the area behind the action calm.
+- In a drawing `r.c` is the canvas, `r.t` the time in ticks, `r.world`, `r.d`, `r.pos(thing)` a smooth position. Move a picture with `put(c, picture, x, y, { turn, sx, sy, alpha })`; never re-bake it every frame.
+- Effects: `r.puff(x, y, n, size)`, `r.burst(x, y, radius, tint)`, `r.shards(x, y, n, size)`, `r.jolt(n)`; from the rules, `d.emit('puff', { x, y, n })` and `d.emit('burst', { x, y, r })`.
+- Text people must read is at least 15 units high. No flashing faster than three times a second.
+
+## 5. Rules of thumb
+
+1. **Nobody can do it alone**, and each player has something to *decide*, not just a key to hold.
+2. Both players are moving within ten seconds of the curtain. No stretch longer than about 20 seconds without something to do.
+3. A scene is one idea: shown once safely, asked once properly, twisted once. 60 to 120 seconds for two people who have not seen it.
+4. **It can never get stuck.** After any order of actions, either player falling at any moment, the scene can still be finished. Doors that shut behind one person, cards out of reach, and lifts that leave are the usual traps.
+5. Failing is funny, quick and near. Never send anybody further back than the last idea.
+6. The joke is in the picture first and the line second. Lines are short: under about 45 letters, under about 8 words if they come during play. Nobody explains a joke.
+7. A required moment never needs more than two keys held at once on one keyboard side: one direction or jump, plus CALL.
+8. Timing windows are generous: never under 20 ticks for something the players had to agree on.
+9. Everything the script needs the players to see is between x 110 and 850, y 60 and 420.
+
+## 6. Pretend players
+
+`tests/acts/actN.bots.js` exports `{ '2.1': { *edie(me, w, d) {…}, *gus(me, w, d) {…} }, … }`. Each yields the keys it is holding, once a tick: `yield R | J`. `K` has habits to borrow: `K.to(me, x)`, `K.run(me, w, x)` (jumps holes), `K.wait(n, keys)`, `K.until(test, keys, limit)`, `K.tap(key)`, `K.mount(me, w, gus)`, `K.toward(me, x)`. Taking marks, answering closing jokes and pressing through cards is done for you; pressing a lit key in the middle of play is not.
+
+- `node --test tests/acts/act2.test.js` sits through every scene with both, then with each of them missing. `TELL=1` prints how long each took.
+- `node tools/film.js 2.1 out.png` acts the scene out in the real page and takes eight pictures. `node tools/film.js 2.1 out.png 60,400,say:china` picks the moments; `--big` looks closely. Then **look at the pictures**. Most faults are only visible there: words over faces, a prop cut off, somebody standing a foot above a table, a joke hidden behind a balloon.
+- Write cheat bots too: what if she never calls, he rides, they both stand on the lift?
+
+## 7. Before you call it done
+
+- [ ] Every scene finishes with both, and with neither alone.
+- [ ] Every scene filmed and looked at: start, middle, each new idea, each joke, the end. No page errors.
+- [ ] Every stretch has three hints, and the third is right.
+- [ ] Tried to break it: fall at the worst moment, let go early, call at the same time, walk away, stand in the door.
+- [ ] Lines match `SCRIPT.md` word for word, or the report says what changed and why.
+- [ ] No edits outside your act's four files. Engine problems go in the report, with the smallest fix you can suggest.

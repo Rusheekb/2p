@@ -23,7 +23,8 @@
       }
       if (this.idle) return;
       for (const p of w.players) {
-        const near = !p.shape && !p.away && !p.still && (!this.only || this.only === p.id) && this.near(p), was = this['at' + p.id]; this['at' + p.id] = near;
+        const here = !p.away && this.near(p), near = here && !p.shape && !p.still && (!this.only || this.only === p.id), was = this['at' + p.id]; this['at' + p.id] = near;
+        if (this.by === p.id) { if (here) continue; this.by = null; }                    // whoever laid it has to walk away before it is theirs again
         if (near && !p.card) { this.take(w, p); return; }
         if (near && !was && this.swap && !p.call) { const mine = p.card; p.card = this.word; this.word = mine; w.emit('pickup', { who: p.id, word: p.card, swap: true }); if (this.taken) this.taken(w, p); }
       }
@@ -38,14 +39,14 @@
       if (!p.card || p.call || p.shape) return;
       const at = this.spot ? this.spot(w, p) : null;       // a tray, a table: somewhere that wants a card
       if (this.spot && !at) return;
-      const c = new Card(Object.assign({ x: p.cx + p.face * 4, feet: p.feet, word: p.card, idle: 40 }, at || {}));
+      const c = new Card(Object.assign({ x: p.cx + p.face * 4, feet: p.feet, word: p.card, idle: 12, by: p.id }, at || {}));
       w.emit('laid', { who: p.id, word: p.card }); p.card = null; w.add(c);
       if (this.laid) this.laid(w, p, c);
     }
   }
 
-  /* A red rope with a tassel, hung where only Gus can reach. He holds it down with his "up" key.
-     y is about 108 above the boards he stands on. */
+  /* A rope with a tassel, held down with the "up" key. A red one hangs where only Gus can reach, about 108
+     above the boards he stands on; a yellow one, with only: 'edie', about 72. */
   class Tassel {
     constructor(o) { Object.assign(this, { x: 0, y: G.STAGE.floor - 108, only: 'gus', pull: 0, held: false, layer: 'mid', span: 22, top: G.STAGE.y }, o); }
     reach(p) { return !p.away && !p.shape && !p.flat && p.ground && (!this.only || p.id === this.only) && Math.abs(p.cx - this.x) < this.span && p.y - 34 < this.y && p.y > this.y - 6; }

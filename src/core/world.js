@@ -68,7 +68,10 @@
       const first = edie.ground === gus ? gus : edie, second = first.mate;
       const rides = second.ground === first && !second.away;
       first.step(this.raw[first.id]);
-      if (rides && second.ground === first && !second.away) G.phys.carry(this, second, first.mx, first.my, first);
+      if (rides && second.ground === first && !second.away) {
+        const gap = first.y - second.feet;                 // landing on something that is moving can leave a sliver of air: close it
+        G.phys.carry(this, second, first.mx, Math.abs(gap - first.my) < 3 ? gap : first.my, first);
+      }
       second.step(this.raw[second.id]);
       for (const t of this.things) if (t.late) t.late(this);
       for (const e of this.events) this.count(e);

@@ -1,7 +1,7 @@
 /* The grey test room: every word, both sizes, low gaps, lifts and slopes, before any scenery is painted. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert');
-const G = require('./load').core();
+const load = require('./load'), G = load.core(); load('core/things');
 const { L, R, J, B, C } = G.BTN;
 const FLOOR = G.STAGE.floor;
 
@@ -91,14 +91,27 @@ test('Edie as an anvil is not heavy enough', () => {
   assert.equal(heard(w, 'smash', 60, 0, C).length, 0);
 });
 
-test('a feather falls slowly and takes a passenger', () => {
-  const w = room(); w.edie.card = 'FEATHER';
-  w.gus.place(420, 150); w.edie.place(420, 150 - 84);
-  run(w, 8, C, 0);
-  assert.equal(w.gus.shape, 'FEATHER');
-  const y = w.gus.y; run(w, 60, C, 0);
-  assert.ok(w.gus.y - y < 62, 'fell ' + (w.gus.y - y).toFixed(0) + ' in a second');
-  assert.equal(w.edie.ground, w.gus, 'with Edie aboard');
+test('a feather falls slowly, and faster with a passenger', () => {
+  const drop = aboard => {
+    const w = room(); w.edie.card = 'FEATHER'; w.gus.place(420, 150); if (aboard) w.edie.place(420, 150 - 84); else w.edie.place(700, 424);
+    run(w, 8, C, 0); assert.equal(w.gus.shape, 'FEATHER'); const y = w.gus.y; run(w, 60, C, 0);
+    if (aboard) assert.equal(w.edie.ground, w.gus, 'with Edie aboard'); return w.gus.y - y;
+  };
+  const alone = drop(false), two = drop(true);
+  assert.ok(alone < 62, 'fell ' + alone.toFixed(0) + ' in a second');
+  assert.ok(two > alone * 1.6, 'a feather is not a lift: ' + two.toFixed(0));
+});
+
+test('a card that is laid down stays down until its owner has walked away', () => {
+  const w = room(); w.edie.card = 'TAXI'; w.add(new G.Hands()); w.edie.place(300, 424); w.gus.place(700, 424); run(w, 6, 0, 0);
+  run(w, 2, B, 0); run(w, 240, 0, 0); assert.equal(w.edie.card, null, 'she has it again without moving');
+  run(w, 40, R, 0); run(w, 60, L, 0); assert.equal(w.edie.card, 'TAXI', 'she cannot have it back');
+});
+
+test('hopping together helps her jump, but only a little', () => {
+  const top = hop => { const w = room(); w.gus.place(420, 424); w.edie.place(420, 340); run(w, 6, 0, 0); let y = 999; for (let i = 0; i < 70; i++) { w.step(J, hop && i < 4 ? J : 0); y = Math.min(y, w.edie.feet); } return 424 - y; };
+  const alone = top(false), both = top(true);
+  assert.ok(alone > 175 && alone < 188, 'from his hat: ' + alone.toFixed(0)); assert.ok(both < 216, 'with a hop: ' + both.toFixed(0));
 });
 
 test('a moon climbs to its height and stays', () => {

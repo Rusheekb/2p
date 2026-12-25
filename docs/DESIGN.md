@@ -21,15 +21,15 @@ This file says what the game is and why. `SCRIPT.md` is the evening itself, scen
 
 | What the research says | What the game does |
 |---|---|
-| Talk is how pairs bond. Silence is the failure signal. | The rule makes you ask. "Call me a feather. Not yet. NOW. Let go!" |
-| Controls that act on your *partner's* side cut frustration in lab studies; a rope between players buys talk but not trust. | CALL is the only power in the game, and it only works on the other person. |
-| Split the information, split the execution, finish on timing (Split Fiction). | One steers the shape, the other decides when it stops being one. Every scene ends on a joke the two time together. |
+| Pairs who talk more feel closer. A silent pair is usually a stuck one. | The rule makes you ask. "Call me a feather. Not yet. NOW. Let go!" |
+| Controls that act on your *partner's* side cut frustration in the one lab study that tried it; a rope between players buys talk but not trust. | CALL is the only power in the game, and it only works on the other person. |
+| Split the information, split the execution, finish on timing (Split Fiction). | One steers the shape, the other decides when it stops being one. Most scenes end on a joke the two time together. |
 | Keep one verb. Change what it acts on. Let the finale turn it round. | CALL from the first second to the last. All evening, both at once is wrong. The last input is both at once. |
 | The famous *Brothers* ending breaks with two players, because the payoff is in one person's hands. | The payoff is between the players. The last puzzle has no key. Somebody on the sofa has to say "You ring. I'll pick up." |
 | Players keep what they do and lose what plays behind them. | Every story beat has an input. Nothing longer than 20 seconds without one. |
-| Pairs quit over cameras, aiming, clocks, blame, lost progress and being the passenger. | One fixed screen. No aiming. No clocks that end a game. Falls cost two seconds and get a laugh. Every scene saves. |
+| Pairs struggle with cameras, aiming, clocks, blame, lost progress and being the passenger. | One fixed screen. No aiming. No clocks that end a game. Falls cost two seconds and get a laugh. Every scene saves. |
 | People retell accidents, rescues and the weaker partner's proud moment. | "He was the soup. I let go too early." |
-| Games never open slowly enough to lose a pair at the doorstep. | The title screen is the first joke, and takes one key each. |
+| A slow opening loses the less keen of the two at the doorstep. | The title screen is the first joke, and takes one key each. |
 
 ## 3. The people
 

@@ -59,6 +59,7 @@
     /* Whose feet will this top hold? Gus's hat holds Edie. Edie holds nobody, except as a toy or an anvil. */
     carries(who) {
       if (this.away || this.flat) return false;
+      if (this.shape === 'MOON') return !!this.world.moonride;             // nobody gets a lift from the moon unless the scene says so
       return this.shape ? !!this.as.top : this.id === 'gus' && who.id === 'edie' && !this.world.young;
     }
 
@@ -217,8 +218,9 @@
       this.vx = approach(this.vx, dir * n.run, dir ? n.acc : 0.03);
       if (this.ground) this.puffs = 2;
       if ((hit & J) && this.puffs > 0) { this.puffs--; this.act = 20; if (this.ground) this.leave(); this.vy = -n.puff; this.world.emit('flutter', { who: this.id }); }
-      if (this.vy > n.max) this.vy = approach(this.vy, n.max, 0.55);      // it catches the air
-      else this.vy = Math.min(this.vy + n.g, n.max);
+      const k = this.mate.ground === this ? 3 : 1, max = n.max * k;       // it is a feather, not a lift
+      if (this.vy > max) this.vy = approach(this.vy, max, 0.55);          // it catches the air
+      else this.vy = Math.min(this.vy + n.g * k, max);
     }
     /* A moon climbs to its own height and hangs there. Holding "jump" shines, and the sea comes up to look. */
     float(pad) {
@@ -239,7 +241,7 @@
       if (g) {
         const p = g instanceof Player;
         this.vx += p ? g.mx : g.dx;
-        this.vy += Math.min(0, p ? g.my : g.dy);
+        this.vy += p ? Math.max(-0.9, Math.min(0, g.my)) : Math.min(0, g.dy);        // hopping together helps, but only a little
         if (g.isLine) this.comeClear();
       }
       this.ground = null;
