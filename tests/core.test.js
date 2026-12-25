@@ -102,6 +102,12 @@ test('a feather falls slowly, and faster with a passenger', () => {
   assert.ok(two > alone * 1.6, 'a feather is not a lift: ' + two.toFixed(0));
 });
 
+test('a hung cloth stops words but not people', () => {
+  const w = room(w => { w.floor(FLOOR, [[96, 864]]); w.solid(400, 100, 14, FLOOR - 100, { cloth: true }); }, 340, 700);
+  assert.equal(heard(w, 'turn', 40, C, 0).length, 0, 'the word got through'); assert.equal(w.gus.shape, null);
+  run(w, 40, R, 0); assert.ok(w.edie.cx > 440, 'she walked past it'); run(w, 60, C, 0); assert.equal(w.gus.shape, 'TAXI');
+});
+
 test('a card that is laid down stays down until its owner has walked away', () => {
   const w = room(); w.edie.card = 'TAXI'; w.add(new G.Hands()); w.edie.place(300, 424); w.gus.place(700, 424); run(w, 6, 0, 0);
   run(w, 2, B, 0); run(w, 240, 0, 0); assert.equal(w.edie.card, null, 'she has it again without moving');
@@ -121,10 +127,12 @@ test('a moon climbs to its height and stays', () => {
 });
 
 test('velvet swallows words, after a moment', () => {
-  const w = room(w => { w.floor(FLOOR, [[96, 864]]); w.solid(320, 40, 20, 384, { hush: true }); });
-  run(w, 20, C, 0); assert.equal(w.gus.shape, 'TAXI', 'it lasts a third of a second');
+  let v; const w = room(w => { w.floor(FLOOR, [[96, 864]]); v = w.solid(320, 40, 20, 384, { hush: true, on: false }); });
+  run(w, 12, C, 0); v.on = true;
+  run(w, 14, C, 0); assert.equal(w.gus.shape, 'TAXI', 'it lasts a third of a second');
   assert.equal(heard(w, 'hush', 20, C, 0).length, 1);
   assert.equal(w.gus.shape, null);
+  run(w, 6, 0, 0); assert.equal(heard(w, 'turn', 60, i => (i % 12 < 9 ? C : 0), 0).length, 0, 'a new word never lands through it');
 });
 
 test('no room, no change: a cab will not fit, and a toy cab cannot turn back in a tunnel', () => {

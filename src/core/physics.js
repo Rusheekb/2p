@@ -15,6 +15,7 @@
      oneway  only holds you from above
      only    holds one player ('edie' or 'gus'); the other passes through
      hush    velvet: words do not pass through it
+     cloth   velvet that only hangs there: people walk past it, words still do not
      thin    how many hard landings it takes to break
      glow    only there while light falls on it, and for a moment after
      hung    drawn on two strings from the flies */
@@ -25,13 +26,14 @@
       this.oneway = !!o.oneway;
       this.on = o.on !== false;
       this.only = o.only || null;
-      this.hush = !!o.hush;
+      this.cloth = !!o.cloth;
+      this.hush = !!o.hush || this.cloth;
       this.thin = o.thin || 0;
       this.glow = !!o.glow; this.lit = o.lit || 0;
       this.slip = o.slip || 0;
       this.belt = o.belt || 0;
       this.hung = !!o.hung;
-      this.skin = o.skin || (o.hush ? 'velvet' : 'board');
+      this.skin = o.skin || (this.hush ? 'velvet' : 'board');
       this.tag = o.tag || '';
       this.ent = o.ent || null;
       this.seed = o.seed === undefined ? this.id : o.seed;
@@ -39,7 +41,7 @@
     }
     get r() { return this.x + this.w; }
     get b() { return this.y + this.h; }
-    holds(a) { return this.on && (!this.only || this.only === a.id); }
+    holds(a) { return this.on && !this.cloth && (!this.only || this.only === a.id); }
   }
 
   /* A slope. It holds you from above, by the middle of your feet. */

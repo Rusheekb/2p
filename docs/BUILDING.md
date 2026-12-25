@@ -23,11 +23,14 @@ World units are 960 × 540. `G.STAGE = { x: 96, y: 40, w: 768, h: 384, r: 864, f
 |---|---|---|
 | Body | 22 × 52 | 34 × 84 |
 | Runs | 3.45 a tick, stops at once | 2.7 a tick, takes a moment |
-| Jumps | 98 up from the floor; safe gap 160, best 190 | a hop, 19 up; safe gap 64, best 82 |
+| Jumps | 98 up from the floor; plan gaps of 160 for her | a hop, 19 up; plan gaps of 64 for him |
 | Weighs | 1 | 2 |
 | Steps up | 7 | 9 (and heaves himself on to about 28 out of a hop) |
 
-- Edie stands on Gus's hat: +84. From there she reaches ledges about 182 up. With lamp-Gus under her, 196 + 98.
+- **Edie, widest gap:** 206 on the level, 220 to a floor 40 lower, 236 to one 90 lower. **Up:** 98 to a one-way ledge, 111 on to a solid corner. Off his hat: 182 and 195, and up to 234 if he hops as she jumps. Off lamp-Gus: 294 and 307. Off the roof of a moving cab she clears 440 to 550.
+- **Gus, widest gap:** 88, so a pothole is 96 or more. Stairs for him are at most 28 high and at least 40 deep, or he sticks. A cab spans 108 and falls into 112.
+- **To stop Edie:** a wall of 120, 240 where Gus can stand beside it, or a gap of 250. No gap is a wall while Gus can be a TAXI under her, so give nobody a word that has no job in the scene.
+- **Storeys 128 apart leave 116 of headroom:** she cannot stand on his hat there (136), and he cannot be a lamp (196).
 - Gus reaches a tassel hung 108 above the boards he stands on. He holds it down with ↑.
 - A fall costs 66 ticks under the stage, then the last firm place. If the partner bows within 60 ticks, it costs nothing.
 - Under the stage (`y > w.killY`) is the only way to "die". To send somebody back for another reason: `w.fall(p, 'china')`.
@@ -42,7 +45,7 @@ World units are 960 × 540. `G.STAGE = { x: 96, y: 40, w: 768, h: 384, r: 864, f
 | FEATHER | 92 × 18, falls 0.95 a tick, steers 2.3, two puffs (↑), wind moves it; its top holds Edie, but it sinks faster with her on it | 42 × 12, falls 0.72, steers 2.7 |
 | MOON | 84 × 84, climbs to y 104 and stays there, moves 2.1, ↑ shines (`p.lean` 0 to 1) | 34 × 34, the same but tiny |
 
-A held word lasts exactly as long as the key. The word flies for 6 ticks. **Two calls that start within 30 ticks of each other burst: beep, beep, beep**, and both are mute for 24 ticks. The beeps mean "you both spoke at once" and nothing else, ever. Velvet between the caller's mouth and the partner eats a word in 20 ticks. A new word: `G.word(NAME, { how, does, tint, gus: {…}, edie: {…} })`; a new way of moving: `G.Player.prototype.<how> = function (pad, hit) {…}` in your own act file; its costume: `G.costumes.NAME = { draw(c, who, p, st) {…} }` in your art file; its card picture falls out of the costume, or set `G.CARDART.NAME = (r, mate, c) => {…}`.
+A held word lasts exactly as long as the key. The word flies for 6 ticks. **Two calls that start within 30 ticks of each other burst: beep, beep, beep**, and both are mute for 24 ticks. The beeps mean "you both spoke at once" and nothing else, ever. Velvet between the caller's mouth and the partner: a new word never gets through, and one already held is lost after 20 ticks. A new word: `G.word(NAME, { how, does, tint, gus: {…}, edie: {…} })`; a new way of moving: `G.Player.prototype.<how> = function (pad, hit) {…}` in your own act file; its costume: `G.costumes.NAME = { draw(c, who, p, st) {…} }` in your art file; its card picture falls out of the costume, or set `G.CARDART.NAME = (r, mate, c) => {…}`.
 
 ## 3. A scene
 
@@ -59,7 +62,7 @@ G.scene({
 });
 ```
 
-Other fields: `cut: true` (no scene change, straight in), `cards: false` (no word cards on the pillars), `young: true` (they are seven), `dress: 'name'` (puppets from `G.DRESS`), `save: false`, `penny: 0..1` (drained of colour), `tone` (colour of the dark).
+Other fields: `cut: true` (no scene change, straight in), `cards: false` (no word cards on the pillars), `young: true` (they are seven), `dress: 'name'` (other puppets for the two of them: `G.DRESS.name = who => puppet`, where a puppet has `update(p, dt, view)`, `draw(c, x, y, p)` and `hand(p)` like `Puppet` in `src/art/people.js`), `save: false`, `penny: 0..1` (drained of colour), `tone` (colour of the dark).
 
 **In `*play`:** `yield 30` waits half a second, `yield () => test` waits until it is true, `yield* d.talk([...])` waits for the lines. The world keeps running the whole time.
 
@@ -76,10 +79,10 @@ Other fields: `cut: true` (no scene change, straight in), `cards: false` (no wor
 
 ### What the world can build
 - `w.floor(y, [[x0, x1], …])` with holes between; `w.walls()`; `w.solid(x, y, w, h, o)`; `w.ledge(x, y, w)` (stand on it, jump up through it); `w.ramp(x0, y0, x1, y1)`.
-- Solid options: `skin` (stage board thin brick stone velvet lit iron grate crate none, or add your own to `G.scenery.SKIN` in the art file), `thin: 3` (breaks), `hush: true` (velvet), `glow: true, on: false` (there only in the light, and 62 ticks after), `slip: 0..1`, `belt: speed`, `hung: true` (on strings), `only: 'edie'`, `oneway`, `tag: 'brief'` (never a safe place to come back to), `ent` (told of landings with `slam(w, p, v)`).
+- Solid options: `skin` (stage board thin brick stone velvet lit iron grate crate none, or add your own to `G.scenery.SKIN` in the art file), `thin: 3` (breaks), `hush: true` (velvet: stops people and words), `cloth: true` (velvet that only hangs there: people walk past it, words still do not), `glow: true, on: false` (there only in the light, and 80 ticks after), `slip: 0..1`, `belt: speed`, `hung: true` (on strings), `only: 'edie'`, `oneway`, `tag: 'brief'` (never a safe place to come back to), `ent` (told of landings with `slam(w, p, v)`).
 - `w.moveSolid(s, dx, dy)` carries whoever is on it. `w.drop(s)` removes it. `w.on(s)`, `w.load(s)` (weight, counting hats).
-- `w.winds.push({ on, x, y, w, h, fx, fy, lee(p, w) {…} })`: moving air; `lee` returns true for somebody sheltered.
-- `w.sky` (where moons hang), `w.returnTo = p => ({ x, feet })`, `w.onFall = p => …`, `w.hush = true` (calls cannot burst), `w.sees(x, y)`, `w.hears(p, q)`.
+- `w.winds.push({ on, x, y, w, h, fx, fy, lee(p, w) {…} })`: moving air; `lee` returns true for somebody sheltered. Wind never pushes anybody faster than 4.
+- `w.sky` (where moons hang), `w.moonride = true` (a moon normally carries nobody), `w.returnTo = p => ({ x, feet })`, `w.onFall = p => …`, `w.hush = true` (calls cannot burst), `w.sees(x, y)`, `w.hears(p, q)`.
 - Anything else is a thing: `w.add({ layer: 'mid', step(w) {}, late(w) {}, bow(w, p) {}, draw(r) {}, over(r) {}, glow(r) {}, light(r) {} })`. Layers: `back`, `mid`, `front`, `top`. `glow` is drawn over the dark. `light` returns pools of light: `{ x, y, r }`.
 - Ready-made: `G.Card` (a word lying about; `swap: true` changes it for yours), `G.Hands` (bow to lay your card down; `spot(w, p)` says where that is allowed), `G.Tassel` (`only: 'gus'` at floor − 108, or `only: 'edie'` at floor − 72), `G.Plate`, `G.Mover` (doors, lifts: set `.to` to 0 or 1), `G.Switch`, `G.Sign`, `G.Prop`, `G.Extra` (somebody else on the stage: `x, feet, to, speed, face, mood`).
 

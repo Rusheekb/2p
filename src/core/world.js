@@ -108,6 +108,7 @@
       if (p.card !== c.word) { this.end(p, q, 'swapped'); return; }
       if (c.state === 'fly') { if (c.t >= FLY) c.state = 'wait'; else return; }
       if (c.state === 'wait') {
+        if (!this.hears(p, q)) { this.end(p, q, 'hush'); return; }      // it never gets through the velvet at all
         /* Too big for the spot? It hangs about until there is room. */
         if (q.stuck && q.shape === c.word) q.stuck = false;              // still in the costume: it only needed winding up again
         else if (q.flat || (q.shape && !q.revert()) || !q.become(c.word)) { if (!c.told) { c.told = true; this.emit('noroom', { who: q.id, word: c.word }); } return; }
@@ -146,7 +147,7 @@
       for (const l of this.lamps) if (l.on !== false) this.beams.push(l);
       for (const s of this.solids) if (s.glow) {
         const lit = this.beams.length && this.sees(s.x + s.w / 2, s.y + 4);
-        if (lit) s.lit = 62; else if (s.lit > 0) s.lit--;
+        if (lit) s.lit = 80; else if (s.lit > 0) s.lit--;
         s.on = s.lit > 0;
       }
       for (const p of this.players) if (p.ground && p.ground.glow && !p.ground.on) p.ground = null;

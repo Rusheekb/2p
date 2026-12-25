@@ -98,12 +98,11 @@
       let said = 0;
       yield () => {
         if (E.shape === 'LAMP' && U.shape === 'TAXI' && E.ground === U) {
-          if (!said) { said = 1; d.chat([['edie', 'Then drive where I’m looking.']]); }
-          else if (said === 1 && U.cx > 330) { said = 2; d.chat([['gus', 'Where are we going?'], ['edie', 'Left a bit.'], ['gus', 'There IS no left.'], ['edie', 'Then don’t.']]); }
+          if (!said) { said = 1; d.chat([['edie', 'Then drive where I’m looking.'], ['gus', 'Where are we going?'], ['edie', 'Left a bit.'], ['gus', 'There IS no left.'], ['edie', 'Then don’t.']]); }
         }
         return both(w, over);
       };
-      d.hint(); yield 24; d.hush();
+      d.hint(); yield 24; yield () => !d.jobs.some(j => j.chat);              // let them finish it on the far side
       d.marks(652, 796); yield* d.closing('bird');
     },
   });
@@ -119,9 +118,11 @@
       w.lever = w.add(new G.Switch({ x: 742, y: F - 58, w: 26, h: 36, lamp: true, hit(w_) { w_.lit = true; } }));
       w.edie.place(166, F, 1); w.gus.place(118, F, 1);
     },
+    /* She has no word of her own in this one, and is told so the first time she tries. */
+    heard(d, e) { if (e.kind === 'dots' && e.who === 'edie' && !d.dotted && !d.sheet && !d.gag) { d.dotted = true; d.chat([['gus', 'I’ll do the talking.', { mood: 'smug' }]]); } },
     *play(d, w) {
       const E = w.edie;
-      d.cards('TAXI', 'LAMP'); yield 30;
+      d.cards(null, 'LAMP'); yield 30;
       yield* d.talk([['edie', 'I’ll go. You’d fall through.'], ['gus', 'I have never fallen through anything.', { mood: 'smug' }]]);
       d.emit('cough', {}); yield 34;
       d.hint('There’s a rope only he can reach. She could stand on the plate.', 'Light. Look. Let go. Jump. LIGHT.', 'Gus: hold ↑ under the rope while Edie rides the plate. Then hold CALL so she sees a board. Let go: she has one second. Call again while she’s in the air.');

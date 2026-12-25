@@ -60,14 +60,14 @@ module.exports = {
       yield* K.until(() => me.shape);
       while (!w.opened) {
         const at = w.gus.cx > 572 ? 707 : w.gus.cx, d = at - me.cx, honk = w.paw.state === 'out' && w.tick % 24 === 0 ? J : 0;
-        yield honk | (me.stuck ? 0 : Math.abs(d) < 12 + Math.abs(me.vx) * 8 ? (me.vx > 0.4 ? L : me.vx < -0.4 ? R : 0) : d > 0 ? R : L);
+        yield honk | (me.stuck ? (d > 0 ? R : L) : Math.abs(d) < 12 + Math.abs(me.vx) * 8 ? (me.vx > 0.4 ? L : me.vx < -0.4 ? R : 0) : d > 0 ? R : L);
       }
       yield* K.wait(9999);
     },
     *gus(me, w) {
       const e = w.edie; yield* K.wait(4, C);
-      for (const [x0, x1] of [[252, 324], [402, 474], [548, 612]]) { const x = (x0 + x1) / 2; while (Math.abs(me.cx - x) > 5) yield (w.tick % 26 < 22 ? C : 0) | K.toward(me, x, 4); yield* K.until(() => e.cx > x0 + 8, () => (e.stuck && w.tick % 26 >= 22 ? 0 : C)); yield* K.wait(30, C); }
-      yield* K.until(() => w.opened, () => (e.stuck && w.tick % 26 >= 22 ? 0 : C)); yield* K.to(me, 690); yield* K.wait(9999);
+      for (const [x0, x1] of [[252, 324], [402, 474], [548, 612]]) { const x = (x0 + x1) / 2; while (Math.abs(me.cx - x) > 5) yield (me.call || w.tick % 26 < 22 ? C : 0) | K.toward(me, x, 4); yield* K.until(() => e.cx > x0 + 8, () => (!me.call && w.tick % 26 >= 22 ? 0 : C)); yield* K.wait(30, C); }
+      yield* K.until(() => w.opened, () => (!me.call && w.tick % 26 >= 22 ? 0 : C)); yield* K.to(me, 690); yield* K.wait(9999);
     },
   },
 };

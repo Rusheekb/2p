@@ -184,6 +184,10 @@
     /* A cab: slow to get going, slow to stop, and it keeps rolling. */
     roll(pad, hit) {
       const n = this.as, dir = (pad & R ? 1 : 0) - (pad & L ? 1 : 0);
+      if (this.stuck) {                       // wound down: she can only creep back to where she can be heard
+        const d = (this.pad & R ? 1 : 0) - (this.pad & L ? 1 : 0);
+        this.vx = Math.abs(this.vx) > 0.4 ? approach(this.vx, 0, 0.14) : approach(this.vx, d * 0.4, 0.05); this.fallBy(n.g, n.max); return;
+      }
       if (dir) this.face = dir;
       if (this.ground) {
         if (dir) this.vx = approach(this.vx, dir * n.run, sign(this.vx) === -dir ? n.brake : n.acc);
@@ -196,7 +200,7 @@
     /* A lamp stays where it is put, and leans its light. */
     stand(pad, hit) {
       const n = this.as, dir = (pad & R ? 1 : 0) - (pad & L ? 1 : 0);
-      this.vx = approach(this.vx, 0, this.ground ? 0.42 : 0.02);
+      this.vx = approach(this.vx, 0, this.ground ? 0.42 : 0.25);              // called in mid-air she stops, and drops straight down
       this.lean = approach(this.lean, dir, dir ? 0.055 : 0.02);
       if (dir) this.face = dir;
       if (hit & J) { this.act = 18; this.world.emit('flicker', { who: this.id }); }
@@ -254,7 +258,7 @@
       const blow = w.wind(this);
       if (blow) {
         const k = this.num.wind;
-        if (blow.x) this.vx += blow.x * k;
+        if (blow.x) { const s = sign(blow.x); if (this.vx * s < 4) this.vx = s * Math.min(4, this.vx * s + Math.abs(blow.x) * k); }   // blown along, never fired out of a gun
         if (blow.y) { this.vy += blow.y * k; if (this.vy < 0 && this.ground && blow.y < 0) this.leave(); }
       }
       /* sideways, stepping up anything low enough */
