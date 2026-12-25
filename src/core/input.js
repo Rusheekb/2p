@@ -27,7 +27,7 @@
       this.lock = [false, false];
       this.prevRaw = [0, 0];
       this.used = ['keys', 'keys'];   // what each seat touched last, for prompts
-      this.listeners = [];            // fn(kind, detail) returns true if it dealt with it
+      this.listeners = [];            // fn(kind, detail) returns true if it dealt with it, 'page' to leave it to the browser
       this.capture = null;            // set while a key is being rebound
       this.lastPads = {};
       this.robot = null;              // tests put two players here
@@ -49,7 +49,7 @@
 
     onKey(e, on) {
       const t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && e.code !== 'Escape') return;       // it is for the box, not for the stage
       if (e.ctrlKey || e.metaKey || e.altKey) { if (!on) this.down.delete(e.code); return; }
       const mine = this.owner(e.code);
       if (on && this.capture) {
@@ -57,8 +57,9 @@
         if (!e.repeat) { const f = this.capture; this.capture = null; f(NEVER.test(e.code) ? null : e.code); }
         return;
       }
-      if (on && !e.repeat && this.tell('key', { code: e.code, key: e.key, event: e, seat: mine ? mine.seat : -1, act: mine ? mine.act : null })) { e.preventDefault(); return; }
-      if (mine || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+      const dealt = on && !e.repeat && this.tell('key', { code: e.code, key: e.key, event: e, seat: mine ? mine.seat : -1, act: mine ? mine.act : null });
+      if (dealt) { if (dealt !== 'page') e.preventDefault(); return; }                              // 'page': let the browser press the button
+      if (on && (mine || e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
       if (on) {
         if (!e.repeat) {
           this.down.add(e.code);

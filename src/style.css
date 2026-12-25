@@ -12,6 +12,8 @@ body { background: var(--dark); color: var(--card); font: 19px/1.4 "IM Fell Engl
 button, select, input { font: inherit; color: inherit; }
 #menu { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(18, 12, 10, .55); color: var(--card); cursor: pointer; opacity: .55; transition: opacity .2s; }
 #menu:hover, #menu:focus-visible { opacity: 1; }
+.resting:not(.touching) #menu:not(:focus-visible) { opacity: 0; }
+.resting #house { cursor: none; }
 :focus-visible { outline: 3px solid var(--straw); outline-offset: 2px; }
 #stage:focus-visible { outline: none; }
 

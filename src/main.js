@@ -40,7 +40,7 @@
     fresh() { this.saved.evening = null; this.d = new G.Director({ help: this.d.help }); this.d.game = this; this.save(); this.go(1); }
 
     heard(kind, e) {
-      if (kind === 'key') { G.audio.start(); if (this.ui.writing) return true; if (e.code === 'Escape' || e.code === 'KeyP' && !this.ui.open) { this.ui.toggle(); return true; } if (e.code === 'KeyH' && !this.ui.open) { this.d.ask(); return true; } return this.ui.open; }
+      if (kind === 'key') { G.audio.start(); if (this.ui.writing) return true; if (e.code === 'Escape' || e.code === 'KeyP' && !this.ui.open) { this.ui.toggle(); return true; } if (e.code === 'KeyH' && !this.ui.open) { this.d.ask(); return true; } return this.ui.open ? 'page' : false; }
       if (kind === 'start') { this.ui.toggle(); return true; }
       if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m); }
       if (kind === 'padlost' && !this.ui.open) this.ui.toggle(true);

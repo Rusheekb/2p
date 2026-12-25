@@ -9,9 +9,14 @@
       this.game = game; this.open = false;
       this.root = document.getElementById('door'); this.panel = document.getElementById('panel');
       document.getElementById('menu').addEventListener('click', () => this.toggle());
-      this.touch();
+      this.touch(); this.rest();
     }
-    toggle(on) { this.open = on === undefined ? !this.open : on; this.root.hidden = !this.open; document.getElementById('menu').setAttribute('aria-expanded', this.open); this.game.pause(this.open); if (this.open) this.main(); else { G.input.letGo(); document.getElementById('stage').focus(); } }
+    /* Nobody has moved the mouse for a while: the arrow and the menu button get out of the way of the picture. */
+    rest() {
+      let t = 0; const wake = () => { document.body.classList.remove('resting'); clearTimeout(t); t = setTimeout(() => { if (!this.open && !this.writing && this.game.d.index > 0) document.body.classList.add('resting'); }, 3500); };
+      for (const k of ['pointermove', 'pointerdown', 'focusin']) window.addEventListener(k, wake, { passive: true }); wake();
+    }
+    toggle(on) { this.open = on === undefined ? !this.open : on; this.root.hidden = !this.open; for (const id of ['house', 'touch']) document.getElementById(id).inert = this.open; document.getElementById('menu').setAttribute('aria-expanded', this.open); this.game.pause(this.open); if (this.open) this.main(); else { G.input.letGo(); document.getElementById('stage').focus(); } }
     show(title, ...kids) { this.panel.replaceChildren(el('h2', {}, title), ...kids.flat()); const f = this.panel.querySelector('button, input, select'); if (f) f.focus(); this.root.scrollTop = 0; }
     main() {
       const g = this.game, d = g.d, def = d.def || {};
