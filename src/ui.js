@@ -67,6 +67,7 @@
       const seat = i => el('fieldset', {}, el('legend', {}, i ? 'Gus' : 'Edie'),
         tick('Words last a moment longer', () => s.linger[i], v => { s.linger[i] = v ? 18 : 0; }, 'When this player lets go of CALL.'),
         tick('CALL is press-on, press-off', () => G.input.latch[i], v => { G.input.latch[i] = v; }, 'No holding. Also helps if a keyboard drops keys.'),
+        G.input.pads[i] === null ? null : el('div', { class: 'stack' }, el('button', { onclick: () => { G.input.putDown(i); this.settings(); } }, 'Put the gamepad down')),
         el('div', { class: 'keys' }, G.ACTIONS.map(([a, name]) => el('button', { onclick: e => { const b = e.currentTarget; b.textContent = 'press a key'; G.input.capture = code => { if (code) G.input.bind(i, a, code); g.save(); this.settings(); }; }, title: name }, el('small', {}, name), ' ', G.keyName(G.input.keys[i][a][0])))));
       this.show('Settings and keys',
         el('fieldset', {}, el('legend', {}, 'Sound'), slider('Everything', 'all'), slider('The band', 'music'), slider('Effects', 'sfx'), slider('Voices', 'voice')),

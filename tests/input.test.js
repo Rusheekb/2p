@@ -41,3 +41,11 @@ test('in the menu the cross and the stick go up and down, and only a button pres
   assert.equal(held(12)[1], J, 'on the stage it jumps'); assert.deepEqual(now(), [[0, true]], 'up'); held(12, 0); assert.deepEqual(now(), [[J, false]], 'and a button all the same'); held(); held(13); assert.deepEqual(now(), [[B, false]], 'down'); held();
   pad.axes = [0, -1]; assert.equal(i.read()[1], 0, 'the stick does not jump'); assert.deepEqual(now(), [[0, true]]); i.read(); assert.deepEqual(now(), [], 'once');
 });
+test('only a button sits a gamepad down; a stick that leans by itself does not, and it can be put down again', () => {
+  const i = new G.Input(), { L, R, C } = G.BTN, pad = { index: 0, connected: true, axes: [0, 0], buttons: [] }, heard = []; i.nav = { getGamepads: () => [pad] }; i.listeners.push((kind, e) => { if (kind === 'padjoin') heard.push(e.seat); });
+  const push = n => { pad.buttons = []; if (n !== undefined) pad.buttons[n] = { pressed: true, value: 1 }; return i.read(); };
+  for (const axes of [[0.45, 0], [-1, 0], [0, 0.8], [0, -1]]) { pad.axes = axes; push(); push(); assert.deepEqual(i.pads, [null, null], axes.join()); }
+  pad.axes = [0.45, 0]; press(i, 'ArrowLeft'); assert.deepEqual(i.read(), [0, L], 'the arrows are still his'); let_go(i, 'ArrowLeft');
+  assert.deepEqual(push(2), [0, R | C]); assert.deepEqual(heard, [1]); push(); press(i, 'ArrowLeft'); assert.deepEqual(i.read(), [L, R], 'now both halves are hers'); let_go(i, 'ArrowLeft');
+  i.putDown(1); assert.deepEqual(i.pads, [null, null]); assert.equal(i.label(1, 'L'), '←'); push(); assert.deepEqual(push(), [0, 0], 'and it stays down'); pad.axes = [0, 0]; assert.deepEqual(push(14), [0, L]); assert.deepEqual(heard, [1, 1], 'until somebody presses something');
+});

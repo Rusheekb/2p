@@ -48,12 +48,13 @@
       yield 10; d.glow('edie', 'L', 'home'); d.glow('gus', 'L', 'home'); d.hint('Home is that way. ←', 'Walk together. They only talk when they’re together.', 'Both walk left, as far as the lamp on the corner.');
       d.fork(function* () { yield () => { for (const p of w.players) if (from[p.id] - p.cx > 60) d.lit[p.id] = null; return !d.lit.edie && !d.lit.gus; }; });
 
-      /* Whoever is in front may not walk out of the picture. */
+      /* Whoever is in front may not walk out of the picture. And nobody walks on past the lamp, one on either side of it: there is something to be said there. */
       d.fork(function* () {
         let held = 0, said = false;
         while (!s.part) {
           const gap = E.cx - U.cx, far = Math.abs(gap) - 760; let on = null;
           if (far > 0) for (const p of w.players) if (p.vx * (p.cx - p.mate.cx) > 0) { p.x -= Math.sign(p.vx) * far; p.vx = 0; on = p.id; }
+          for (const p of w.players) if (!p.still && p.vx < 0 && p.cx < CORNER + OUT[p.id] * 30) { p.x -= p.vx; p.vx = 0; }
           held = on ? held + 1 : 0; if (held > 50 && !said) { said = true; d.chat([[on, 'Are you coming?'], [other(on), 'I’m WALKING.']]); }
           yield 1;
         }
@@ -136,7 +137,7 @@
     id: '8.2', act: 8, title: 'Two Windows', bare: true, cards: false, music: null, cut: true, keysAt: KEYS,
     build(w, d) { indoors(w); d.tele = home(); d.voices = AT; },
     *play(d, w) {
-      const s = d.tele, C_ = who => d.hit(who, C); let bursts = 0, shy = 0; d.voices = AT; tend(d); d.memo.nights = 0;
+      const s = d.tele, C_ = who => d.hit(who, C), lift = who => { s.off[who] = true; d.sfx('receiver', { who }); }; let bursts = 0, shy = 0; d.voices = AT; tend(d); d.memo.nights = 0;
       d.hint('', 'One rings. One waits.', 'Edie: press CALL, once. Gus: hands in your pockets until it rings.');
       yield 120; s.clock = HOUR; d.sfx('strike', { n: 11, gap: 0.62 }); yield 20;
 
@@ -146,14 +147,14 @@
         yield () => { const e = C_('edie'), g = C_('gus'); who = e && g ? 'both' : e ? 'edie' : g ? 'gus' : null; return who || ++n > 480; };
         if (!who) { yield* this.night(d, s, SHY[Math.min(shy++, SHY.length - 1)]); continue; }
 
-        /* Somebody has picked it up. The light goes across the town, and takes its time. */
-        const first = who === 'both' ? 'edie' : who, last = other(first); let second = who === 'both', at = 0;
-        s.off[first] = true; if (second) s.off[last] = true; d.sfx('receiver', { who: first }); yield 24; d.sfx('dialling', { who: first }); d.sfx('crossing');
+        /* Somebody has picked it up. The light goes across the town, and takes its time. The other one may pick theirs up at any moment: two people who press at the same time are never quite at the same time. */
+        const first = who === 'both' ? 'edie' : who, last = other(first); let second = false, at = 0; const too = () => { if (!second) { second = true; lift(last); } };
+        lift(first); if (who === 'both') too(); for (let i = 0; i < 24; i++) { yield 1; if (C_(last)) too(); } d.sfx('dialling', { who: first }); d.sfx('crossing');
         s.light = { by: first, at: 0, back: 0 };
-        yield () => { at += 1 / 150; s.light.at = at; if (!second && C_(last)) second = true; return second || at >= 2; };
+        yield () => { at += 1 / 150; s.light.at = at; if (C_(last)) too(); return second || at >= 2; };
 
         if (second) {
-          s.off[last] = true; d.sfx('receiver', { who: last }); const a0 = at, meet = at + (2 - at) / 2, ticks = Math.max(18, Math.round((2 - at) * 32));
+          const a0 = at, meet = at + (2 - at) / 2, ticks = Math.max(18, Math.round((2 - at) * 32));
           for (let i = 1; i <= ticks; i++) { s.light.at = a0 + (meet - a0) * i / ticks; s.light.back = (2 - meet) * i / ticks; yield 1; }
           s.light = null; w.stats.beeps++; d.emit('beeps', { x: 480 + (meet - 1) * (first === 'edie' ? 1 : -1) * 200, y: 372 }); yield 116; d.sfx('engaged', { on: true }); yield 70; d.sfx('engaged', { on: false });
           s.off.edie = s.off.gus = false; d.sfx('hangup'); yield 34; bursts++; s.blame = last;

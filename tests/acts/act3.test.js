@@ -85,3 +85,7 @@ test('3.4 two ships that have passed stay past each other', () => {
   let at = null; const r = go('3.4', null, null, (t, d) => { if (d.gag && d.gag.state === 'done') at = [d.world.edie.cx, d.world.gus.cx]; });
   assert.ok(Math.abs(r.w.edie.cx - at[1]) < 2 && Math.abs(r.w.gus.cx - at[0]) < 2, [at, r.w.edie.cx, r.w.gus.cx].join());
 });
+test('3.3 if she hangs over the bowl and does nothing, her key lights; it was always his that did that', () => {
+  let on = 0, off = 0, r0 = 0; const hang = function* (me, w) { while (!me.shape) yield 0; for (let i = 0; i < 700; i++) yield K.toward(me, w.bowl.x, 8); for (;;) yield J | K.toward(me, w.bowl.x, 8); };
+  go('3.3', hang, null, (t, d, w) => { if (w.nudge.key === 'J') on++; if (w.edie.lean > 0.6 && w.nudge.key) off++; if (w.keyed && !r0) r0 = t; }); assert.ok(on > 200 && !off && r0, [on, off, r0].join());
+});

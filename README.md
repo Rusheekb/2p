@@ -28,7 +28,7 @@ You need two people and a computer. Download or clone this folder and open `inde
 
 `Esc` opens the menu.
 
-- **Gamepads.** One or two. Press anything on a pad to sit down with it: stick or cross to walk, A to jump, down to bow, any other button or trigger to CALL. With one pad, whoever is on the keyboard can use either half.
+- **Gamepads.** One or two. Press any button on a pad to sit down with it: stick or cross to walk, A to jump, down to bow, any other button or trigger to CALL. With one pad, whoever is on the keyboard can use either half. The settings can put a pad down again.
 - **Touch.** On a tablet, buttons appear in the bottom corners, one set each. It works on a phone, but you will be very close together.
 - **Stopping and starting.** It saves after every scene. The running order, in the menu, starts any act you have already reached.
 - **Stuck?** The prompter puts up a card if you have been at it for a while: first a nudge, then a clue, then what to do. The menu has "Ask the prompter for a hint", and "Skip this scene. Nobody will mention it."

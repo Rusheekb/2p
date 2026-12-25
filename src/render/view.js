@@ -348,6 +348,10 @@
           const fits = s => (s < 0 ? x - bw - gap - 6 > S.x : x + bw + gap + 6 < S.r), was = this.sides.get(n), off = n.side || ((p.mate.away ? x > S.W / 2 : p.mate.cx > p.cx) ? -1 : 1);
           side = was && fits(was) ? was : fits(off) ? off : -off;
         }
+        if (at && !side && y > S.floor + 20) {          // from the stalls: to one side of whoever stands in front, not up over their heads on a long string
+          const top = y - 13 - up - bh, free = l => l > S.x + 6 && l + bw < S.r - 6 && !used.some(u => l < u.x + u.w + 4 && l + bw > u.x - 4 && top < u.y + u.h + 4 && top + bh > u.y - 4);
+          if (!free(x - bw / 2)) for (let dx = 10; dx < bw / 2 + 60 && !side; dx += 10) for (const s of [1, -1]) if (!side && free(x + s * dx - bw / 2)) side = s * dx / (bw / 2 + gap);
+        }
         let bx, by; for (let k = 0; k < 5; k++) { bx = clamp(x + side * (bw / 2 + gap), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2; by = Math.max(y - 13 - up, S.y + 42 + bh) - bh; const hit = k < 4 && used.find(u => u.face !== n.who && bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; if (p && !side && !p.away) side = hit.x + hit.w / 2 > x ? -1 : 1; else y = hit.y + hit.h + bh + 24; } }
         if (side && !(at && (at.push || at.side))) this.sides.set(n, side);
         if (d.gag && p && !at && !p.away) {          // the joke is the thing to look at, so the words keep off it

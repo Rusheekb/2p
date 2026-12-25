@@ -240,7 +240,7 @@ Hints: *Velvet between you and the moon, and he can't hear you.* / *Say it again
 ### 3.3 A Very Small Tide
 A quay. A gate with a big lock, and the key in a goldfish bowl on a high shelf, tied to a cork, an inch below the rim. **He** has MOON; she has nothing.
 *She is the moon. She is very small. She floats over the bowl and shines (hold W). Long drum roll. The water comes up one inch. It is enough.* The cork comes over the rim, once; he reaches up (↑) and takes the key. Then he lets her down, walks to the gate, and they both go through it. For the drum roll a picture is let down beside them: the rim, the water and the fish, MUCH ENLARGED. It stays until the water has gone down again.
-*Tried:* the key is his alone, at tassel height (floor − 108), and only comes away while she is within 40 of the bowl with `lean` over .9, after 90 ticks of drum roll. If she shines anywhere else, the goldfish turns to look.
+*Tried:* the key is his alone, at tassel height (floor − 108), and only comes away while she is within 40 of the bowl with `lean` over .9, after 90 ticks of drum roll. If she shines anywhere else, the goldfish turns to look. If she hangs over the bowl for two seconds and does nothing, a key lights at her elbow, as it did at his: `[W: E]` *pull*.
 
 - **G: You're a MOON!** *(He looks at her. He opens his mouth.)* E: Don't.
 - G: Is that all of it? / E: That's all of it.
@@ -537,7 +537,7 @@ Hints, picture by picture (nobody wants to wait in the middle of this, so they c
 *It has been on the programme all night.*
 
 ### 8.1 Stage Door
-A side street, wet. His taxi, with the meter running. No tricks: only walking. The picture draws back as they part, as far as it can; past that, whoever is in front is held, and after a second of pushing: Are you coming? / I'm WALKING.
+A side street, wet. His taxi, with the meter running. No tricks: only walking. The picture draws back as they part, as far as it can; past that, whoever is in front is held, and after a second of pushing: Are you coming? / I'm WALKING. Nobody gets past the lamp on the corner until they part. She stops on one side of it and he on the other, however briskly they walk.
 - G: Can I drop you? / E: You've dropped me NINE times. *(the true number; if none:* You haven't dropped me yet. I'll walk. *or, if she is sitting on his hat,* Keep walking.*)*
 - G: What time's your train? / E: Eleven. / G: Ah.
 - If one of them is riding on the other's hat when they get to the lamp: This is my stop. *(And gets down.)*
@@ -552,7 +552,7 @@ Hints: *Home is that way. ←* / *Walk together. They only talk when they're tog
 The title screen again: two telephones, two lamps, a town between them. She is still wearing the hat. A clock strikes eleven. **No prompt. No lit keys. Nothing.**
 - *Both ring:* two lights leave, meet in the middle. Beep, beep, beep. *The next night. Eleven o'clock.* Then: *Thursday.* Then: *They'd kept this up for thirteen years.* Then: *Another Thursday.* Then: *Both in. Both engaged.*
 - *Nobody rings* (480 ticks): *Nobody rang. Both were in.* / *Nobody rang. Both were still in.* / *Both of them looked at the telephone.* / *It is only a telephone.*
-- *One rings and the other lets it alone:* the light crosses the whole town, 300 ticks. If the other starts a press before it lands: beep, beep, beep.
+- *One rings and the other lets it alone:* the light crosses the whole town, 300 ticks. If the other presses before it lands: beep, beep, beep. *From the very first tick: two people who press at the same time are never quite at the same time.*
 - It lands. And then a sound the game has never made: **a telephone rings.** That lamp lights. Now they may press.
 - "Hello?" / The one who rang: "(NAME). It's only me." and the line that has been waiting since the interval. Then `[CALL]` for the other: "(NAME)." and theirs.
 - On the third night of beeps a third window lights up between their two. MRS PICKLES: Somebody's always talking to somebody. It goes out again, and the clock stops half-way, as if thinking. After the fifth, Miss Cue's glove comes up, points at one window, and puts a finger to its lips.

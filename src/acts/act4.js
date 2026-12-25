@@ -368,7 +368,7 @@
       q.talk = 30; yield* d.talk([['nine', 'Soup.', { at: NINE }], 24]); q.talk = 60; yield* d.talk([['nine', 'By CANDLELIGHT.', { at: NINE }]]); q.glass = 0; d.cards('SOUP', 'CANDLE'); d.still(false); q.state = 'eat'; q.still = 0;
       const help = () => d.hint('One of you is dinner. One of you is lighting.', 'Soup first, then the candle. Not in the same breath.', 'Edie: hold CALL. Gus: wait a second, then hold CALL. Nobody let go. Lean away from the draught. Steam at the fly.');
       /* The window, somebody at the edge of the table with a cold, and the window again. The key for it is lit the first time, and after that only when it has gone wrong. */
-      const BLOWS = [[2, 1], [5, -1], [7, 1]], AUNT = { x: 760, y: TOP - 96 }; let blown = 0, flew = false, had = 0, slip = 0; help();
+      const BLOWS = [[2, 1], [5, -1], [7, 1]], AUNT = { x: 794, y: TOP - 96 }; let blown = 0, flew = false, had = 0, slip = 0; help();
       yield () => {
         /* one key at a time, and never in the same breath */
         const e = E.call, g = U.call, ready = c => !c || c.t >= 45;

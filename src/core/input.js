@@ -93,13 +93,14 @@
         if (b(13) || ay > 0.75) m |= B.B;
         if (b(1) || b(2) || b(3) || b(4) || b(5) || b(6) || b(7)) m |= B.C;
         const was = this.lastPads[pad.index] || { m: 0, start: false };
-        const start = !!b(9), up = b(12) || ay < -0.75, a = !!b(0);
+        const start = !!b(9), up = b(12) || ay < -0.75, a = !!b(0), any = [0, 1, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15].some(b);
         if (start && !was.start) this.tell('start', { pad: pad.index });
-        this.lastPads[pad.index] = { m, start, up, a };
+        this.lastPads[pad.index] = { m, start, up, a, any };
         /* For the menu: there the cross only goes up and down, and a button presses. */
         const hit = { m: m & ~was.m & ~B.J | (a && !was.a ? B.J : 0), up: up && !was.up }, news = hit.m || hit.up;
         let seat = this.pads.indexOf(pad.index);
-        if (seat < 0 && m && !was.m && claim !== false) {
+        /* Only a button sits down. A worn stick leans by itself, and would take a chair that nobody asked for. */
+        if (seat < 0 && any && !was.any && claim !== false) {
           seat = this.pads[1] === null ? 1 : this.pads[0] === null ? 0 : -1;
           if (seat >= 0) { this.pads[seat] = pad.index; this.tell('padjoin', { seat, pad: pad.index }); }
         }
@@ -108,6 +109,8 @@
       }
       return raw;
     }
+    /* Somebody would rather have the keys. */
+    putDown(seat) { this.pads[seat] = null; this.used[seat] = 'keys'; }
     swapSeats() { this.pads.reverse(); this.keys.reverse(); this.used.reverse(); }
 
     /* Called once per tick. Quick taps are never lost, even at low frame rates. */

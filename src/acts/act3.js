@@ -232,10 +232,11 @@
       yield () => E.shape;
       d.dim(); d.speak('gus', 'You’re a MOON!', { big: true, mood: 'glad', life: 104 }); d.laugh(0.6, 'You’re a MOON!'); yield 84;
       U.mood = 'shout'; yield 38; U.mood = 'plain'; yield* d.say('edie', 'Don’t.', chin(E, { mood: 'shut' }));
-      let asked = false, said = false; const small = () => { if (said) return; said = true; d.chat([12, ['gus', 'It’s a very small tide.', below(U, bowl)], ['edie', 'Is it enough?', chin(E, null, bowl)]]); };
+      let asked = false, said = false, hung = 0; const small = () => { if (said) return; said = true; d.chat([12, ['gus', 'It’s a very small tide.', below(U, bowl)], ['edie', 'Is it enough?', chin(E, null, bowl)]]); };
       yield () => {
         if (!asked && !talking(d) && E.shape && E.lean > 0.85) { asked = true; d.chat([['gus', 'Is that all of it?', below(U, bowl, { life: 84 })], ['edie', 'That’s all of it.', chin(E, { over: true }, bowl)]]); }
         bowl.ready = asked && !talking(d) || bowl.roll > 0; if (bowl.spill > 0.5) small();
+        hung = E.shape && Math.abs(E.cx - bowl.x) < 40 && E.lean < 0.5 ? hung + 1 : 0; w.nudge.show(hung > 120 ? 'J' : null, 'pull');          // so far it has always been his key that did that
         return w.keyed;
       };
       /* however quick he was, the question gets asked */

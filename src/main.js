@@ -47,6 +47,7 @@
         if (ui.writing && !ui.open && !document.getElementById('write').contains(document.activeElement)) ui.writing.focus(); return ui.open || ui.writing ? 'page' : false; }
       if (kind === 'start') { this.ui.toggle(); return true; }
       if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m, e.up); }
+      if (kind === 'padjoin' && this.d.index > 0) this.d.pop(G.input.pads.includes(null) ? `${e.seat ? 'Gus' : 'Edie'} has the gamepad. All the keys are ${e.seat ? 'Edie' : 'Gus'}’s now.` : 'One each. Mind the wires.', 240);
       if (kind === 'padlost' && !this.ui.open) this.ui.toggle(true);
       return false;
     }
