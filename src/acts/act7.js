@@ -387,6 +387,98 @@
     },
   });
 
+  /* 5. The sea. He went up through the roof, so he is standing on a cloud.
+     Two walls want the water higher, and after the first of them somebody helps. */
+  const SHORE = [190, 1600], MOLE = [560, 1040], CLOUD = 190;
+  class Voyage extends Pan {
+    slide(w, dx, dy) {
+      super.slide(w, dx, dy); const s = w.sea; s.shore = s.shore.map(x => x - dx); s.mx -= dx; s.way = this.x;
+      for (const q of [...w.bath.walls, ...w.bath.ducks]) q.x -= dx;
+    }
+  }
+  /* The wind does as it is told, for once. It never takes the moon away from the bath. */
+  class Derek {
+    constructor(o) { Object.assign(this, { layer: 'mid', due: false, on: false, age: 0, out: 0, wound: 0, gale: 0, turn: 0, dir: 1, t: 0, long: 100, gusts: 0 }, o); }
+    enter(w) { w.blow = this; this.air = { on: false, x: -9999, y: -999, w: 29999, h: 9999, fx: 1, lee: p => p.shape !== 'MOON' || p.cx > w.bath.x + 44 }; w.winds.push(this.air); }
+    step(w) {
+      this.turn += this.on ? 0.34 : this.wound * 0.26; this.gale = approach(this.gale, this.on ? 1 : 0, 0.05); this.wound = approach(this.wound, this.due ? 1 : 0, 0.03); this.air.on = this.on;
+      if (!this.due) { this.on = false; return; }
+      this.out = approach(this.out, 1, 0.022); if (this.age++ === 6) w.emit('crank', { x: 140 });
+      if (this.age === 44) { this.on = true; this.t = 0; w.emit('gust', { x: 140 }); }
+      if (this.on && ++this.t >= this.long) { this.t = 0; this.gusts++; }
+    }
+    draw(r) { G.art7.derek(r, this); }
+  }
+  ride('7.53', 'A Following Wind', {
+    set: 'sea', deal: ['MOON', null], beds: { sea: 0.4, wind: 0.1 }, seen: (view, e) => G.art3.seen(view, e),
+    build(w) {
+      const { Sea, Near, Bath, Nudge } = G.act3, Q = F - 80;
+      const back = w.add(new G.Prop()); back.draw = r => G.art7.rollers(r);
+      edges(w); w.sky = 136; w.add(new Sea({ shore: SHORE.slice() })); w.way = { rocks: [], get at() { return w.pan.x; } };
+      w.solid(40, Q, SHORE[0] - 40, 140, { skin: 'quay' }); w.road = [w.solid(SHORE[1], Q, 420, 140, { skin: 'quay' })]; for (const x of MOLE) w.solid(x, 330, 24, 160, { skin: 'wall' });
+      const cloud = w.ledge(40, CLOUD, SHORE[1] + 40, { skin: 'none' }), puff = w.add(new G.Prop()); puff.draw = r => G.art7.cloud(r, cloud);
+      const signs = w.add(new G.Prop()); signs.draw = r => G.art7.deepEnd(r);
+      w.add(new Derek()); w.add(new Nudge());
+      const b = w.add(new Bath({ x: 330, walls: [{ x: -300, w: SHORE[0] + 300, top: -999 }, ...MOLE.map(x => ({ x, w: 24, top: 330 })), { x: SHORE[1], w: 900, top: -999 }] })), slope = () => (w.sea.lift(b.x + 4) - w.sea.lift(b.x - 4)) / 8 * 0.05;
+      b.drive = (w_, k) => approach(b.vx, w.blow.on ? 4.2 + k * 0.4 : k * 2.9, w.blow.on ? 0.1 : k ? 0.09 : 0.03) - slope();
+      w.add(new Near()); w.add(new Voyage({ w: SHORE[1] - 520 })); again(w, w.road); w.gus.place(250, CLOUD, 1);
+    },
+    *play(d, w) {
+      const E = w.edie, U = w.gus, tub = w.bath, x = () => tub.x + w.pan.x; yield 8;
+      if (U.shape !== 'MOON') d.glow('edie', 'C', 'hold');
+      const last = 'Edie: hold CALL and paddle right. Gus: float along over the bath, and hold ↑ to lift her over the walls.'; d.hint('That’s the sea. It still likes him.', 'Paddle. And shine at the walls.', last);
+      yield () => U.shape === 'MOON'; d.dim(); first(d, () => true, 'edie', 'LR', 'paddle'); first(d, () => MOLE[0] - x() < 190, 'gus', 'J', 'pull');
+      d.fork(function* () {
+        yield () => x() > MOLE[0] + 50; w.blow.due = true; d.hint('That’s a following wind.', 'It isn’t going to stop. Nor are you.', last); yield () => w.blow.on; yield 14;
+        d.speak('edie', 'Who’s doing that?', { life: 96, up: -58, at: () => ({ x: tub.x, y: tub.at }) }); yield 84;
+        d.speak('gus', 'Derek. He’s missed his bus.', { life: 140, up: U.shape ? -54 : 0, at: () => ({ x: U.cx, y: U.shape ? U.feet : U.y }) }); w.told = d.tick;
+      });
+      yield () => x() > SHORE[1] - 38; w.blow.due = false; tub.cork(w, 3.4, -10.4); d.dim(); d.hint('And that’s dry land.', 'Bring him down on it.', 'Edie: let go of CALL when Gus is over the quay. Both run right.');
+      yield () => away(w) && w.told && d.tick - w.told > 80; d.hint(); d.hush();
+    },
+  });
+
+  /* 6. A restaurant and a stable, without stopping.
+     The table goes through the wall, by way of a hatch. Everybody at it has been waiting since act four. */
+  const TOP = F - 62, HATCH = 820, SEATS = [['colonel', 340], ['widow', 440], ['poet', 540], ['aunt', 640], ['nine', 750]], BELL = 898, BALES = 1240;
+  class Table {
+    constructor(o) { Object.assign(this, { layer: 'back', t: 0, rung: 0, open: 0, bowls: SEATS.map(([who, x]) => ({ who, x, at: 0 })) }, o); }
+    enter(w) { w.table = this; }
+    step(w) {
+      const e = w.edie, x = e.cx + w.pan.x, soup = e.shape === 'SOUP', up = e.feet < TOP + 6 && x < BELL + 20; this.t++;
+      if (soup && e.as.run < 4) e.as = Object.assign({}, e.as, { run: 4.4, acc: 0.12, turn: 0.2 });                         // somebody has been at it with the polish
+      for (const q of this.bowls) if (!q.at && soup && up && Math.abs(x - q.x) < 22) { q.at = this.t; w.emit('ladled', { who: q.who, x: e.cx }); w.emit('sfx', { name: 'plop', x: e.cx, pitch: [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3][this.bowls.indexOf(q)] }); }
+      if (soup && e.plate) e.plate.full = Math.max(0.2, 1 - this.bowls.filter(q => q.at).length / 6);
+      if (!this.rung && up && x > BELL - 30) { this.rung = this.t; w.emit('sfx', { name: 'ding', x: e.cx }); w.emit('sfx', { name: 'swingdoor', x: e.cx }); w.drop(w.gate); }
+      this.open = approach(this.open, this.rung ? 1 : 0, 0.07);
+    }
+    draw(r) { G.art7.table(r, this); }
+  }
+  ride('7.54', 'Prompt Service', {
+    set: 'rest7', deal: ['SHEEP', 'SOUP'], seen: (view, e) => G.art7.served(view, e),
+    build(w) {
+      const o = { skin: 'none' }; edges(w); w.steady = true;
+      w.sizes.SHEEP = { gus: Object.assign({}, G.WORDS.SHEEP.gus, { w: 58, h: 45, run: 3.4, jump: Math.sqrt(2 * G.FEEL.GRAV * 118) }) };          // let out at the seams
+      w.road = [w.solid(40, F, HATCH - 28, 60, { skin: 'tiles' }), w.solid(HATCH + 12, F, 920, 60, { skin: 'straw' })];
+      w.ledge(262, TOP, BELL + 14 - 262, Object.assign({ only: 'edie' }, o)); w.solid(HATCH, -600, 24, F - 98 + 600, o); w.gate = w.solid(HATCH, TOP + 2, 24, 60, Object.assign({ tag: 'door' }, o)); w.bales = w.solid(BALES, F - 90, 96, 90, o);
+      w.add(new Pan({ w: 1720 - S.r })); w.add(new Table()); again(w, w.road);
+      const hatch = w.add(new G.Prop({ layer: 'front' })); hatch.draw = r => G.art7.hatch(r, w.table);
+      w.bed = w.add(new G.Prop({ layer: 'mid', one: 0 })); w.bed.draw = r => G.art7.sleeper(r, w.bed);
+      w.edie.place(300, TOP, 1); w.gus.place(190, F, 1);
+    },
+    *play(d, w) {
+      const E = w.edie, U = w.gus, T = w.table, X = p => p.cx + w.pan.x, seat = SEATS[4][1]; yield 8;
+      if (E.shape !== 'SOUP') d.glow('gus', 'C', 'hold');
+      d.hint('That hole in the wall is for dishes.', 'She’s a dish. You only have to say so.', 'Gus: hold CALL and don’t let go. Edie: slide right, all along the table and through the hatch.');
+      yield () => E.shape === 'SOUP' || T.rung; d.dim(); first(d, () => true, 'edie', 'LR', 'slide');
+      d.fork(function* () { yield () => T.bowls[4].at && T.rung; yield 14; d.speak('nine', '…Prompt.', { life: 120, at: () => ({ x: seat - w.pan.x, y: TOP - 146 }) }); });
+      yield () => T.rung; d.dim(); d.hint('That’s a stable. Somebody’s trying to sleep.', 'He can’t jump. A sheep can.', 'Gus: let go, and walk right. Edie: jump the bales and hold CALL. Gus: trot right and hop (↑).');
+      d.fork(function* () { yield () => X(U) > BALES - 210 && !E.shape && !U.shape; yield 14; if (U.shape) return; d.glow('edie', 'C', 'hold'); yield () => U.shape === 'SHEEP' || X(U) > BALES + 96; d.lit.edie = null; first(d, () => true, 'gus', 'J', 'hop'); });
+      d.fork(function* () { yield () => U.shape === 'SHEEP' && X(U) > BALES - 6 && U.feet < F - 78; w.bed.one = d.tick; d.sfx('hay', { x: U.cx }); yield 12; d.speak('shepherd', '…One.', { life: 120, at: () => ({ x: BALES + 30 - w.pan.x, y: F - 128 }) }); });
+      yield () => away(w) && X(U) > BALES + 96 && !(w.bed.one && d.tick - w.bed.one < 90); d.hint(); d.hush(); d.dim();
+    },
+  });
+
   /* 7. The street again, and it is wider. */
   ride('7.55', 'That Was a Jump', {
     set: 'street7', deal: ['TAXI', null],
@@ -435,5 +527,5 @@
       d.marks(622, 764, KERB, KERB); yield* d.closing('dish'); yield 20;
     },
   });
-  G.act7 = { TALK, LINE, Dud, Tone, Bridge, Pan, Wash, Paw, Lift, both, ride, up, edges, again, away, first, FLOOR, HOLE, GUT, KERB };
+  G.act7 = { TALK, LINE, Dud, Tone, Bridge, Pan, Wash, Paw, Lift, both, ride, up, edges, again, away, first, FLOOR, HOLE, GUT, KERB, SHORE, MOLE, CLOUD, TOP, HATCH, SEATS, BELL, BALES };
 })(globalThis.G = globalThis.G || {});

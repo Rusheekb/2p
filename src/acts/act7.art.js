@@ -104,7 +104,7 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
   const slots = c => { c.font = G.font(SIZE, 'fat'); const w = LINE.map(t => c.measureText(t).width), all = w.reduce((a, b) => a + b, 0) + 13 * (LINE.length - 1); let x = 480 - all / 2; return { all, at: w.map(n => { const q = x + n / 2; x += n + 13; return q; }), w }; };
   A.tone = () => {};
   G.act7.Tone.prototype.glow = function (r) {
-    const c = r.c, o = this, w = r.world, L = slots(c); if (o.fade) o.gone = clamp((o.gone || 0) + 0.02, 0, 1); const alpha = 1 - (o.gone || 0); if (alpha <= 0) { o.gone = 1; return; }
+    const c = r.c, o = this, w = r.world, L = slots(c); if (o.fade) o.thin = clamp((o.thin || 0) + 0.02 * r.dt, 0, 1); const alpha = 1 - (o.thin || 0); if (alpha <= 0) return;
     if (!o.live) return; c.save(); c.globalAlpha = alpha;
     const mouth = who => { const q = r.pos(w[who]); return { x: q.x + w[who].face * 10, y: q.y - w[who].h * 0.74 }; };
     /* the line between them */
@@ -148,7 +148,7 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
 
   /* ==== the ride ====
      A moving panorama: long strips of painted cloth, wound from one roller to the other by somebody with strong arms. */
-  const { FLOOR, HOLE, GUT, KERB } = G.act7, WALL = 740;
+  const { FLOOR, HOLE, GUT, KERB, SHORE, CLOUD, TOP: DINE, HATCH, SEATS, BELL, BALES } = G.act7, WALL = 740;
   const gone = (r, axis) => { const p = r.world.pan; return p ? p[axis || 'x'] - (p[axis === 'y' ? 'dy' : 'dx'] || 0) * (1 - r.a) : 0; };
   const strip = (name, w, y, h, draw, o) => () => keep('strip/' + name, () => bake(0, y, w, h, (k, c) => { k.wob = 0.5; draw(k, c); }, Object.assign({ card: 0, seed: 200 + name.length, grain: 0.5 }, o)));
   const wind = (r, art, w, k, o) => { for (let x = S.x - (((gone(r) * k) % w) + w) % w; x < S.r + 4; x += w) put(r.c, art(), x, 0, o); };
@@ -332,6 +332,128 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
     c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 3.6; c.beginPath(); c.moveTo(x + 30 + tug * 0.3, S.y); c.lineTo(x + 30, F + 34); c.stroke(); c.strokeStyle = PAL.sand; c.lineWidth = 2.2; c.stroke(); c.strokeStyle = PAL.umber; c.lineWidth = 0.9; for (let i = -1; i < 44; i++) { const yy = S.y + i * 9 - (((o.pull * 1.3) % 9) + 9) % 9; c.beginPath(); c.moveTo(x + 28.6, yy); c.lineTo(x + 31.6, yy + 3.4); c.stroke(); } c.restore();
     put(c, keep('act7/liftback', () => bake(-52, -106, 104, 118, k => { k.line('M-46 0V-96M46 0V-96', 3); k.shape(P.rect(-50, -104, 100, 9), { tint: 'gamboge', tone: 'b', gap: 1.6, hw: 0.8, w: 1.4 }); for (let i = 0; i < 6; i++) k.line(`M${-46 + i * 15.3} -95L${-30.6 + i * 15.3} -70M${-30.6 + i * 15.3} -95L${-46 + i * 15.3} -70`, 1); k.shape(P.rect(-50, 0, 100, 10), { tint: 'gamboge', tone: 'b', gap: 1.6, hw: 0.8, w: 1.5 }); k.text('ONE PERSON', 0, 7.8, 8.4, { font: 'gothic' }); }, { card: 1.4, seed: 241 })), x, y, { turn: o.heavy ? Math.sin(r.t * 0.9) * 0.012 : 0 });
   };
+
+  /* ---- 5. the same sea, going past ---- */
+  const scenery = (name, x, y, w, h, draw, o) => () => keep('act7/' + name, () => bake(x, y, w, h, draw, Object.assign({ seed: 250 + name.length }, o)));
+  const cloud7 = scenery('cloud7', 30, CLOUD - 12, SHORE[1] + 66, 54, k => {
+    const q = k.rng, end = SHORE[1] + 84; let x = 40, d = `M40 ${CLOUD + 8}`; while (x < end) { const w = q.range(28, 48); d += `Q${x + w / 2} ${CLOUD - q.range(3, 8)} ${x + w} ${CLOUD + 1}`; x += w; }
+    d += `Q${x + 12} ${CLOUD + 6} ${x} ${CLOUD + 14}`; while (x > 44) { const w = q.range(36, 66); d += `Q${x - w / 2} ${CLOUD + q.range(26, 38)} ${x - w} ${CLOUD + 14}`; x -= w; }
+    k.shape(d + 'Z', { tint: '#eceaf3', tone: 'b', dark: 0.9, gap: 2.2, hw: 0.9, angle: 0, w: 1.5, hc: 'night' }); for (let a = 56; a < end - 20; a += q.range(26, 44)) k.line(`M${a} ${CLOUD + q.range(9, 15)}Q${a + 9} ${CLOUD + q.range(4, 8)} ${a + 20} ${CLOUD + q.range(9, 13)}`, 0.9, { color: 'slate' });
+  });
+  A.cloud = (r, s) => {
+    const c = r.c, x0 = -gone(r); s.dent = approach(s.dent || 0, r.world.gus.ground === s ? 1 : 0, 0.12 * r.dt); const y = s.dent * 3 + Math.sin(r.t * 0.025) * 0.8;
+    c.save(); c.strokeStyle = 'rgba(27,20,16,0.45)'; c.lineWidth = 0.9; for (let x = 120; x < SHORE[1] + 80; x += 210) { const q = x + x0; if (q < S.x || q > S.r) continue; c.beginPath(); c.moveTo(q, S.y); c.lineTo(q, CLOUD + 2 + y); c.stroke(); } c.restore();
+    put(c, cloud7(), x0, y);
+  };
+  const deep = t => keep('act7/buoy/' + t, () => bake(-52, -68, 104, 88, k => {
+    k.shape('M-22 0Q-24 14 0 16Q24 14 22 0Z', { tint: 'crimson', tone: 'b', gap: 1.8, hw: 0.8, w: 1.4 }); k.shape('M-18 0L-7 -34H7L18 0Z', { tint: 'card', tone: 'r', gap: 1.8, hw: 0.7, w: 1.4 }); k.shape('M-14 -12L-10.6 -23H10.6L14 -12Z', { tint: 'crimson', w: 1 });
+    k.shape(P.rect(-48, -62, 96, 27, 2), { tint: 'card', w: 1.6 }); k.line(P.rect(-45, -59, 90, 21, 1), 0.8); k.text(t, 0, -42.6, 17, { font: 'gothic', color: 'prussian' });
+  }, { seed: 256 }));
+  A.deepEnd = r => { const c = r.c, sea = r.world.sea; [['DEEP END', 800], ['DEEPER END', 1300]].forEach(([t, x0], i) => { const x = x0 - gone(r); if (x > S.x - 60 && x < S.r + 60) put(c, deep(t), x, sea.at(x) - 2, { turn: Math.sin(r.t * 0.04 + i * 2) * 0.09 }); }); };
+  /* All he has is what the bus company left him. */
+  const raft = scenery('raft', -58, -132, 132, 148, k => {
+    k.line('M-41 0V-128', 5, { even: true }); k.line('M-41 0V-128', 2.4, { color: 'pearl', even: true });
+    k.shape(P.rect(-55, -128, 30, 32, 2), { tint: 'crimson', w: 1.5 }); k.text('BUS', -40, -114.6, 11.4, { font: 'gothic', color: 'card' }); k.text('STOP', -40, -102.6, 11.4, { font: 'gothic', color: 'card' });
+    k.shape(P.rect(-56, -92, 32, 25, 1), { tint: 'card', w: 1.3 }); k.text('LAST', -40, -82, 9.6, { font: 'gothic' }); k.text('GONE', -40, -72, 9.6, { font: 'gothic', color: 'crimson' });
+    for (let i = 0; i < 7; i++) k.shape(P.rect(-52 + i * 17.4, -6 + (i % 2) * 0.8, 16.6, 13, 5), { tint: i % 3 ? 'sienna' : 'umber', tone: 'b', gap: 1.6, hw: 0.8, w: 1.3 }); k.line('M-50 -1Q8 2 68 -1', 2.2, { color: 'sand' });
+    k.shape(P.rect(-30, -24, 23, 18, 2), { tint: 'honey', tone: 'br', gap: 1.6, hw: 0.8, w: 1.2 }); k.line('M-24 -24Q-24 -29 -18.5 -29Q-13 -29 -13 -24', 1.6); k.line('M-30 -15H-7', 1);          // and his sandwiches
+  });
+  A.derek = (r, o) => {
+    if (o.out < 0.01) return; const c = r.c, x = S.x + lerp(-92, 78, ease.out(o.out)), y = r.world.sea.at(x) - 3 + Math.sin(r.t * 0.05) * 1.6;
+    G.art3.blow(r, o); c.save(); c.translate(x, y); c.rotate(Math.sin(r.t * 0.04 + 1) * 0.022 - o.gale * 0.03); put(c, raft(), 0, 0); G.art3.derek(r, { x: 6, feet: -5, face: 1, to: null, turn: o.turn, t: o.age, puffed: 0 }); c.restore();
+  };
+  A.rollers = r => rollers(r);
+
+  /* ---- 6. two more sets, joined at the hatch ---- */
+  const flock = 'M0 -15Q9 -6 5 3Q12 1 9 9Q4 12 1 7V15H-1V7Q-4 12 -9 9Q-12 1 -5 3Q-9 -6 0 -15Z';
+  const frame = (k, x, y, w, h, t) => { k.line(`M${x + 8} ${y}L${x + w / 2} ${y - 16}L${x + w - 8} ${y}`, 0.9); k.shape(P.rect(x, y, w, h, 1), { tint: 'honey', tone: 'br', gap: 1.7, hw: 0.8, w: 1.4 }); k.shape(P.rect(x + 6, y + 6, w - 12, h - 12), { tint: t, tone: 'br', dark: 0.4, gap: 2, hw: 0.6, w: 1 }); };
+  const both7 = scenery('both7', 36, S.y - 6, 1730, F - S.y + 10, (k, c) => {
+    /* the good wallpaper */
+    k.shape(P.rect(30, S.y - 10, HATCH - 22, F - S.y + 18), { tint: '#96505a', w: 0, blots: 26 }); for (let x = 66, q = 0; x < HATCH; x += 40, q++) for (let y = 66 + (q % 2) * 25; y < F - 90; y += 50) k.at(x, y, () => k.solid(flock, '#b06a70', 0.85));
+    k.shape(P.rect(30, S.y + 40, HATCH - 24, 6), { tint: 'honey', tone: 'b', gap: 1.4, hw: 0.8, w: 1.2 }); k.shape(P.rect(30, F - 84, HATCH - 24, 90), { tint: 'umber', tone: 'b', dark: 0.7, gap: 2.2, hw: 0.8, w: 1.5 }); k.shape(P.rect(30, F - 88, HATCH - 24, 7), { tint: 'honey', w: 1.2 }); for (let x = 48; x < HATCH - 40; x += 62) k.line(P.rect(x, F - 72, 48, 62), 1);
+    frame(k, 96, 108, 76, 92, 'bottle'); k.at(134, 158, () => { k.shape('M-22 34Q-20 14 0 12Q20 14 22 34Z', { tint: 'ink', w: 1 }); k.shape('M-13 -4Q-14 -22 0 -22Q14 -22 13 -4Q12 12 0 14Q-12 12 -13 -4Z', { tint: 'blush', w: 1.2 }); k.shape('M-17 4Q-8 -3 0 2Q8 -3 17 4Q8 11 0 6Q-8 11 -17 4Z', { tint: 'card', w: 1.1 }); for (const x of [-5, 5]) k.solid(P.circle(x, -7, 1.6), 'ink'); }); k.shape(P.rect(98, 204, 72, 14, 1), { tint: 'card', w: 1 }); k.text('THE MANAGEMENT', 134, 214.4, 8.4, { font: 'gothic' });
+    frame(k, 372, 112, 98, 62, 'sky'); k.at(421, 143, () => { k.shape('M-26 0Q-10 -17 16 -8Q24 -4 26 2Q14 15 -8 11Q-20 8 -26 0Z', { tint: 'pearl', tone: 'b', gap: 1.6, hw: 0.7, w: 1.3 }); k.shape('M-24 0L-38 -10V11Z', { tint: 'pearl', w: 1.2 }); k.solid(P.circle(15, -2, 2), 'ink'); k.line('M7 -9Q2 0 7 9', 1); }); k.shape(P.rect(394, 178, 54, 13, 1), { tint: 'card', w: 1 }); k.text('OFF', 421, 188, 9.6, { font: 'gothic', color: 'crimson' });
+    k.shape(P.rect(548, 98, 104, 108, 2), { tint: 'sand', w: 1.6 }); k.shape(P.rect(555, 105, 90, 94), { tint: 'iron', tone: 'br', gap: 2.4, hw: 0.6, w: 1.1 }); k.text('TODAY', 600, 125, 15, { font: 'gothic', color: 'card' }); k.text('Soup', 600, 146, 19, { font: 'text', color: 'card' }); k.text('TOMORROW', 600, 166, 13, { font: 'gothic', color: 'card' }); k.text('Soup', 600, 188, 19, { font: 'text', color: 'card' });
+    k.shape(P.rect(706, 104, 104, 46, 2), { tint: 'card', w: 1.7 }); k.line(P.rect(710, 108, 96, 38, 1), 0.9, { color: 'crimson' }); k.text('DISHES', 752, 126, 18, { font: 'fat', sx: 0.9 }); k.text('ONLY', 752, 142, 14, { font: 'gothic' }); k.shape('M786 122H794V116L804 127L794 138V132H786Z', { tint: 'crimson', w: 1 });
+    for (const x of [286, 506, 690]) { k.shape(`M${x - 5} 176H${x + 5}V152H${x - 5}Z`, { tint: 'gamboge', w: 1.1 }); k.line(`M${x} 158Q${x + 14} 156 ${x + 13} 142`, 2.2); k.shape(`M${x + 5} 141Q${x + 2} 124 ${x + 13} 118Q${x + 24} 124 ${x + 21} 141Z`, { tint: 'straw', tone: 'b', dark: 0.3, gap: 1.8, hw: 0.6, w: 1.2 }); }
+    /* and a stable */
+    const X0 = HATCH + 20, X1 = 1770; k.shape(P.rect(X0, S.y - 10, X1 - X0, F - S.y + 18), { tint: '#a97e57', w: 0, blots: 30 }); for (let x = X0 + 6; x < X1; x += 29) { k.line(`M${x} ${S.y - 6}V${F + 4}`, 1.1, { even: true }); for (let i = 0; i < 4; i++) { const y = k.rng.range(S.y + 10, F - 20); k.line(`M${x + 6} ${y}q7 ${k.rng.range(-5, 5)} 15 0`, 0.7, { alpha: 0.7 }); } }
+    for (const x of [1120, 1420]) k.shape(P.rect(x, S.y - 10, 20, F - S.y + 18), { tint: 'umber', tone: 'r', gap: 1.9, hw: 0.9, w: 1.6 }); k.shape(P.rect(X0, 92, X1 - X0, 17), { tint: 'umber', tone: 'b', gap: 1.9, hw: 0.9, w: 1.6 }); for (const x of [1120, 1420]) for (const s2 of [-1, 1]) k.shape(P.poly([x + 10 + s2 * 10, 150], [x + 10 + s2 * 52, 108], [x + 10 + s2 * 64, 108], [x + 10 + s2 * 10, 164]), { tint: 'umber', w: 1.3 });
+    for (let i = 0; i < 90; i++) { const x = k.rng.range(X0 + 6, 1410), y = 92 + k.rng.range(-3, 2); k.line(`M${x} ${y}q${k.rng.range(-8, 8)} ${k.rng.range(6, 16)} ${k.rng.range(-12, 12)} ${k.rng.range(16, 34)}`, 1.1, { color: i % 3 ? 'honey' : 'gamboge' }); }
+    /* the rack, and what is in it */
+    k.shape(P.rect(886, 172, 150, 30, 2), { tint: 'card', w: 1.7 }); k.text('STABLE DIET', 961, 194, 20, { font: 'gothic' }); for (let i = 0; i < 110; i++) { const x = k.rng.range(890, 1032); k.line(`M${x} 268q${k.rng.range(-8, 8)} -26 ${k.rng.range(-14, 14)} ${k.rng.range(-52, -34)}`, 1.3, { color: ['honey', 'gamboge', 'sand'][i % 3] }); }
+    k.shape(P.rect(882, 262, 158, 8), { tint: 'umber', w: 1.3 }); for (let x = 888; x < 1040; x += 15) k.line(`M${x} 228V264`, 2.4); k.line('M882 230H1040', 2.6);
+    /* two who live here. They have seen a nativity from the back. */
+    for (const [x, t, ox] of [[1180, 'sienna', 1], [1366, 'slate', 0]]) {
+      k.shape(P.rect(x - 46, 210, 92, 214), { tint: 'ink', w: 1.2 });
+      k.at(x, 282, () => { const m = { tint: t, tone: 'r', gap: 1.9, hw: 0.9, w: 1.6 }; if (ox) { k.shape('M-20 -24Q-42 -26 -42 -46Q-34 -36 -16 -36Z', { tint: 'card', tone: 'b', gap: 1.5, hw: 0.7, w: 1.3 }); k.shape('M20 -24Q42 -26 42 -46Q34 -36 16 -36Z', { tint: 'card', tone: 'b', gap: 1.5, hw: 0.7, w: 1.3 }); } for (const e of [-1, 1]) k.shape(ox ? `M${e * 18} -20Q${e * 38} -22 ${e * 38} -10Q${e * 28} -6 ${e * 18} -10Z` : `M${e * 8} -30Q${e * 14} -70 ${e * 24} -64Q${e * 28} -44 ${e * 18} -26Z`, m); k.shape('M-22 -24Q-20 -40 0 -40Q20 -40 22 -24L17 18Q16 38 0 38Q-16 38 -17 18Z', m); k.shape('M-18 14Q0 6 18 14Q20 40 0 40Q-20 40 -18 14Z', { tint: 'card', tone: 'b', gap: 1.7, hw: 0.7, w: 1.4 }); for (const e of [-1, 1]) { k.solid(P.oval(e * 7, 24, 2.4, 3.2), 'ink'); k.shape(P.oval(e * 11, -12, 4.6, 5.2), { tint: 'card', w: 1.1 }); k.solid(P.circle(e * 11 - 1.6, -11, 2.3), 'ink'); k.line(`M${e * 6} -18Q${e * 12} -${ox ? 20 : 23} ${e * 17} -16`, 1.6); } k.line('M-7 33Q2 37 9 32', 1.4); });
+      k.shape(P.rect(x - 48, 316, 96, 110), { tint: 'sand', tone: 'r', gap: 2.2, hw: 0.8, w: 1.6 }); k.line(`M${x - 44} 320L${x + 44} 420M${x + 44} 320L${x - 44} 420`, 2.4); k.shape(P.rect(x - 50, 312, 100, 9), { tint: 'umber', w: 1.4 });
+    }
+    k.line('M1270 109V148', 1.1); k.shape(P.star(1270, 168, 26, 10, 5), { tint: 'gamboge', tone: 'br', gap: 1.7, hw: 0.8, w: 1.7 }); k.line('M1270 109V143', 1);
+    /* the way out */
+    k.shape(P.rect(1508, 152, 190, 280), { tint: '#2f6078', tone: 't', dark: 0.5, gap: 2.6, hw: 0.7, w: 2 }); for (const [x, y, q] of [[1536, 184, 4], [1590, 170, 3], [1650, 192, 4.4], [1616, 222, 3], [1562, 234, 3.4], [1674, 240, 3]]) k.shape(P.star(x, y, q, 1.4, 5, x), { tint: 'card', w: 0.7 });
+    k.shape(P.rect(1510, 330, 186, 100), { tint: '#8c7f86', w: 1 }); for (let x = 1510; x < 1690; x += 62) { k.shape(P.poly([x, 330], [x, 292], [x + 31, 270], [x + 62, 292], [x + 62, 330]), { tint: ['#a7a2b4', '#b8a6a6', '#8fa5b5'][(x / 62 | 0) % 3], tone: 'r', gap: 2.4, hw: 0.7, w: 1.1 }); k.shape(P.rect(x + 24, 298, 14, 18), { tint: 'straw', w: 0.9 }); }
+    k.shape(P.rect(1470, 148, 40, 282), { tint: 'sand', tone: 'r', gap: 2, hw: 0.9, w: 1.7 }); k.line('M1474 152L1506 288M1506 152L1474 288M1474 292L1506 426', 2); k.shape(P.rect(1698, 148, 40, 282), { tint: 'sand', tone: 'r', gap: 2, hw: 0.9, w: 1.7 }); k.line('M1702 152L1734 288M1734 152L1702 288M1734 292L1702 426', 2);
+    k.line('M1556 108V118M1650 108V118', 1.4); k.shape(P.rect(1540, 116, 126, 30, 2), { tint: 'card', w: 1.7 }); k.text('THIS WAY OUT', 1603, 137, 17, { font: 'gothic' }); void c;
+  }, { card: 0, grain: 0.5 });
+  G.SETS.rest7 = { cloth: () => X.cloth('house7', k => k.solid(P.rect(S.x - 8, S.y - 8, S.w + 16, 460), 'umber'), { haze: 0 }), back(r) { put(r.c, both7(), -gone(r), 0); }, pit: false };
+  X.SKIN.tiles = (k, w, h) => { k.shape(P.rect(0, 0, w, h), { tint: 'card', w: 1.4 }); for (let q = 0; q < 2; q++) for (let x = q * 24; x < w; x += 48) k.shape(P.poly([x + 2 - q * 3, q * 15 + 1], [Math.min(w, x + 26 - q * 3), q * 15 + 1], [Math.min(w, x + 24 - q * 3 - 1), q * 15 + 15], [x - q * 3 - 1, q * 15 + 15]), { tint: 'iron', tone: 'b', gap: 1.8, hw: 0.7, w: 0.7, blots: 2 }); k.line(`M0 0.6H${w}`, 2, { even: true }); };
+  X.SKIN.straw = (k, w, h) => { k.shape(P.rect(0, 0, w, h), { tint: 'sand', tone: 'b', gap: 2.4, hw: 0.7, w: 1.5 }); for (let i = 0; i < w / 3; i++) { const x = k.rng.range(0, w - 12), y = k.rng.range(-3, 26); k.line(`M${x} ${y}l${k.rng.range(6, 15)} ${k.rng.range(-4, 4)}`, 1.1, { color: ['honey', 'umber', 'gamboge'][i % 3] }); } };
+
+  /* One long table, and four people and Table Nine, who have waited all evening. */
+  const cloth7 = scenery('longtable', 254, DINE - 12, 668, 80, k => {
+    let d = `M264 ${DINE + 3}H912L914 ${F - 12}`; for (let i = 0; i < 18; i++) d += `Q${896 - i * 36} ${F + 2} ${878 - i * 36} ${F - 11}`; d += 'Z'; k.shape(d, { tint: 'card', tone: 'b', dark: 0.55, gap: 2.5, hw: 0.8, w: 1.8 });
+    for (let i = 0; i < 18; i++) k.line(`M${282 + i * 36} ${DINE + 8}Q${287 + i * 36} ${DINE + 26} ${282 + i * 36} ${F - 14}`, 1.1); k.line(`M264 ${F - 24}H914`, 2.2, { even: true, color: 'crimson' }); k.line(`M264 ${F - 19}H914`, 0.9, { even: true, color: 'crimson' });
+    k.shape(`M260 ${DINE - 5}H912Q918 ${DINE - 1} 912 ${DINE + 5}H262Q256 ${DINE} 260 ${DINE - 5}Z`, { tint: 'card', tone: 'b', dark: 0.3, gap: 2, hw: 0.6, w: 1.6 });
+  }, { card: 1.4 });
+  const dish7 = full => keep('act7/dish' + full, () => bake(-20, -16, 40, 20, k => { k.shape('M-16 -9Q-14 2 -6 2H6Q14 2 16 -9Z', { tint: 'mist', tone: 'b', gap: 1.4, hw: 0.8, w: 1.4 }); k.shape(P.oval(0, -9, 16, 3.6), { tint: full ? 'crimson' : 'card', w: 1.3 }); if (full) k.solid(P.oval(-4, -9.6, 5, 1), '#f0988c'); }, { card: 1.1, seed: 262 }));
+  const SLEEVE = { colonel: 'wine', widow: 'night', poet: 'emerald', aunt: 'plum' };
+  /* A spoon, held up like a candle, and then not. */
+  function spoon7(c, x, y, a, full) { c.save(); c.translate(x, y); c.rotate(a); c.lineCap = 'round'; for (const [w, t] of [[4.2, PAL.ink], [2, PAL.pearl]]) { c.lineWidth = w; c.strokeStyle = t; c.beginPath(); c.moveTo(0, 6); c.lineTo(0, -17); c.stroke(); } c.fillStyle = full ? PAL.crimson : PAL.pearl; c.strokeStyle = PAL.ink; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, -21, 4, 5.6, 0, 0, TAU); c.fill(); c.stroke(); c.restore(); }
+  A.table = (r, T) => {
+    const c = r.c, w = r.world, e = r.pos(w.edie), dx = gone(r), D = G.art4;
+    c.save(); c.translate(-dx, 0); const ex = e.x + dx, soup = w.edie.shape === 'SOUP';
+    for (const q of T.bowls) {
+      if (q.x - dx < S.x - 110 || q.x - dx > S.r + 110) continue; const age = q.at ? T.t - q.at + r.a : -1, near = clamp(1 - Math.abs(ex - q.x) / 170, 0, 1), i = SEATS.findIndex(s => s[0] === q.who);
+      if (q.who === 'nine') {
+        const k = 0.6, eat = age > 70, say = r.d.lines.some(l => l.who === 'nine'); if (!D.her) continue; c.save(); c.translate(q.x - 480 * k, DINE - G.dining.TOP * k); c.scale(k, k); put(c, D.lady('chair'), 480, G.dining.TOP);
+        D.her(r, { world: w, sink: 0, state: say ? 'think' : age >= 0 ? 'eat' : 'eat', on: true, n: 1, sip: eat ? (T.t * 0.9) % G.dining.SIP : 0, glassUp: say || age >= 0 ? clamp(1 - age / 14, 0, 1) : 1, glass: 0, talk: say ? 1 : 0, soup: true, fly: null, spot: { x: 480 + clamp((ex - q.x) / k, -160, 160), y: 330 } }, 0); c.restore(); continue;
+      }
+      D.chair(c, q.x, F); q.turn = approach(q.turn === undefined ? 1 : q.turn, ex > q.x + 14 ? -1 : 1, 0.16 * r.dt); const s = Math.abs(q.turn) < 0.2 ? (q.turn < 0 ? -0.2 : 0.2) : q.turn;
+      D.diner(r, q.who, q.x, F - 114, { seed: i * 61, flip: s, look: [clamp((ex - q.x) / 60 * -Math.sign(s) * -1, -1, 1), near > 0.2 ? 0.8 : 0.2], mood: age < 0 ? (soup && near > 0.1 ? 'glad' : 'bored') : age < 46 ? 'glad' : 'eat' });
+    }
+    put(c, cloth7(), 0, 0);
+    for (const q of T.bowls) {
+      if (q.x - dx < S.x - 60 || q.x - dx > S.r + 60) continue; const age = q.at ? T.t - q.at + r.a : -1, i = SEATS.findIndex(s => s[0] === q.who); put(c, dish7(q.at ? 1 : 0), q.x + (q.who === 'nine' ? -20 : 0), DINE + 1 - (age >= 0 && age < 12 ? Math.sin(age / 12 * Math.PI) * 7 : 0)); if (q.who === 'nine' || !D.reach) continue;
+      const y0 = F - 84, rap = age < 0 ? Math.max(0, Math.sin(r.t * 0.22 + i * 2)) * 4 : 0;
+      D.reach(c, q.x - 21, y0, q.x - 27, DINE - 6 - (age < 0 ? 4 - rap : 0), SLEEVE[q.who], 7, 1);
+      if (age < 40) { const h = DINE - 8 - rap; spoon7(c, q.x + 28, h, 0.06, false); D.reach(c, q.x + 21, y0, q.x + 28, h, SLEEVE[q.who], 7, -1); }
+      else { const u = (age % 44) / 44, up = u < 0.5 ? ease.inOut(u * 2) : ease.inOut(2 - u * 2), hx = lerp(q.x + 21, q.x + 17, up), hy = lerp(DINE - 16, F - 104, up); spoon7(c, hx, hy, lerp(-2.4, -1.35, up), u < 0.5); D.reach(c, q.x + 21, y0, hx, hy, SLEEVE[q.who], 7, -1); }
+    }
+    /* the bell at the far end */
+    const g = T.rung ? Math.max(0, 1 - (T.t - T.rung) / 40) : 0; put(c, keep('act7/bell', () => bake(-13, -17, 26, 19, k => { k.shape('M-10 -2Q-10 -12 0 -12Q10 -12 10 -2Z', { tint: 'gamboge', tone: 'br', gap: 1.4, hw: 0.8, w: 1.3 }); k.shape(P.rect(-12, -3, 24, 4, 1.4), { tint: 'umber', w: 1 }); k.shape(P.circle(0, -13.4, 2), { tint: 'pearl', w: 0.9 }); }, { card: 1.2, seed: 263 })), BELL, DINE - 4, { turn: Math.sin(r.t * 1.4) * 0.2 * g });
+    c.restore();
+  };
+  /* What is between them: a wall, cut through, and the bottom half of a door. */
+  const wall7 = scenery('hatchwall', HATCH - 8, S.y - 8, 40, F - 98 - S.y + 14, k => {
+    k.shape(P.rect(HATCH, S.y - 14, 24, F - 98 - S.y + 14), { tint: 'sienna', tone: 'r', gap: 2, hw: 0.8, w: 1.6 }); for (let y = S.y + 4, q = 0; y < F - 104; y += 9, q++) { k.line(`M${HATCH} ${y}h24`, 0.9, { even: true }); k.line(`M${HATCH + (q % 2 ? 8 : 16)} ${y}v9`, 0.8, { even: true }); }
+    for (let y = 0; y < 4; y++) k.shape(P.rect(HATCH - 3, F - 132 + y * 8, 30, 7.4, 1), { tint: 'pearl', tone: 'b', gap: 1.3, hw: 0.7, w: 1 }); k.shape(P.rect(HATCH - 5, F - 101, 34, 5, 1.6), { tint: 'umber', w: 1.2 });
+  }, { card: 1.2 });
+  const flap7 = scenery('flap', -4, -62, 32, 66, k => { k.shape(P.rect(0, -58, 24, 58), { tint: 'emerald', tone: 'r', gap: 1.9, hw: 0.8, w: 1.6 }); k.line('M4 -54L20 -30M20 -54L4 -30M4 -27L20 -4M20 -27L4 -4', 1.6); k.shape(P.rect(-1, -60, 26, 5), { tint: 'umber', w: 1.1 }); k.shape(P.circle(18, -34, 2), { tint: 'gamboge', w: 0.8 }); }, { card: 1.2 });
+  A.hatch = (r, T) => { const c = r.c, x = -gone(r); if (HATCH + x < S.x - 60 || HATCH + x > S.r + 60) return; put(c, wall7(), x, 0); const u = ease.out(T.open); if (u < 1) put(c, flap7(), HATCH + x + u * 24, F, { sx: Math.max(0.12, 1 - u) }); else put(c, flap7(), HATCH + x + 24, F, { sx: 0.12 }); };
+  /* Counting has not been working. */
+  const abed = shut => scenery('abed' + (shut ? 1 : 0), -8, -52, 118, 56, k => {
+    k.line('M104 -4Q112 -34 98 -40Q86 -42 88 -32', 3.4); k.line('M104 -4Q112 -34 98 -40Q86 -42 88 -32', 1.5, { color: 'sand' }); for (let i = 0; i < 24; i++) { const x = k.rng.range(-4, 26); k.line(`M${x} -2l${k.rng.range(-6, 6)} ${k.rng.range(-14, -5)}`, 1.2, { color: i % 2 ? 'honey' : 'gamboge' }); }
+    for (const [x, h] of [[88, -21], [94, -18]]) k.shape(`M${x - 5} -3V${h}Q${x - 4} ${h - 6} ${x + 1} ${h - 5}Q${x + 5} ${h - 2} ${x + 5} -3Z`, { tint: 'flesh', w: 1.2 });
+    k.shape('M24 -2Q22 -26 40 -29Q66 -33 86 -18L89 -2Z', { tint: 'teal', tone: 'b', gap: 1.9, hw: 0.8, w: 1.6 }); for (const x of [38, 50, 62, 74]) k.line(`M${x} -28.6Q${x + 3} -16 ${x + 1} -3`, 2.6, { color: 'card' });
+    k.at(16, -17, () => { k.shape('M-17 -4Q-18 -18 0 -18Q17 -18 16 -4L20 12Q10 16 9 4H-9Q-10 16 -20 12Z', { tint: 'card', tone: 'b', gap: 1.6, hw: 0.7, w: 1.4 }); k.line('M-17 -7H16', 3, { color: 'crimson' }); for (const x of [-19, 18]) k.line(`M${x} 6v4`, 1.6, { color: 'crimson' }); k.shape('M-10 0Q-11 -5 0 -5Q11 -5 10 0Q10 11 0 12Q-10 11 -10 0Z', { tint: 'flesh', tone: 'b', dark: 0.4, gap: 1.6, hw: 0.6, w: 1.3 }); k.shape(P.oval(0, 5, 2.8, 2.2), { tint: 'blush', w: 0.9 });
+      for (const x of [-4.4, 4.4]) { if (shut) k.line(`M${x - 2.8} 1Q${x} 3.6 ${x + 2.8} 1`, 1.4); else { k.shape(P.circle(x, 0.4, 3.1), { tint: 'card', w: 1 }); k.solid(P.circle(x, -0.4, 1.4), 'ink'); k.line(`M${x - 3} 4.4Q${x} 5.8 ${x + 3} 4.4`, 0.8); } } k.line(shut ? 'M-3 8.4Q0 10.6 3 8.4' : 'M-3 9H3', 1.2); });
+  }, { card: 1.5 })();
+  A.sleeper = (r, o) => {
+    const c = r.c, x = BALES - gone(r); if (x < S.x - 130 || x > S.r + 30) return; const on = r.world.gus.ground === r.world.bales; o.sag = approach(o.sag || 0, on ? 1 : 0, 0.2 * r.dt); for (const i of [0, 1]) G.art5.bales(r, { n: i, x: x + i * 48, give: o.sag * 0.3, t: 0 });
+    put(c, abed(!!o.one), x - 6, F - 89 + o.sag * 5, { sy: 1 - o.sag * 0.3 }); if (o.one) { const t = r.d.tick - o.one; for (let i = 0; i < 3; i++) { const u = ((t * 0.012 + i / 3) % 1); if (t * 0.012 < i / 3) continue; c.save(); c.globalAlpha = Math.sin(u * Math.PI); c.font = G.font(12 + u * 12, 'fat'); c.fillStyle = PAL.card; c.strokeStyle = PAL.ink; c.lineWidth = 3; c.lineJoin = 'round'; c.textAlign = 'center'; const zx = x + 34 + u * 26 + Math.sin(u * 7) * 5, zy = F - 128 - u * 54; c.strokeText('Z', zx, zy); c.fillText('Z', zx, zy); c.restore(); } }
+  };
+  A.served = (v, e) => { G.art4.seen(v, e); if (e.kind === 'ladled') { v.burst(e.x, DINE - 10, 22, 'crimson'); v.puff(e.x, DINE - 18, 3, 0.7); } };
 
   /* ---- 7. the street, at night this time ---- */
   const night = () => X.cloth('street7', (k, c) => { X.sky(k, c, [[0, '#23506b'], [0.5, '#3f7f92'], [0.82, '#c9a07f'], [1, '#e6b183']], S.y - 6, F); for (let i = 0; i < 46; i++) { const x = k.rng.range(S.x, S.r), y = k.rng.range(S.y + 30, 230); k.shape(P.star(x, y, k.rng.range(2, 4.6), 1.3, 5, k.rng.next()), { tint: 'card', w: 0.7 }); } }, { haze: 0.05 });

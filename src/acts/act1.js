@@ -112,7 +112,7 @@
     id: '1.3', act: 1, title: 'Leap in the Dark', set: 'street', dark: 0.95, foot: 0.08, music: 'street',
     build(w) {
       w.floor(F, [[30, 240], [630, 930]]); w.walls();
-      w.boards = [0, 1, 2, 3, 4].map(i => w.solid(252 + i * 78, 300 - i * 38, 54, 9, { glow: true, on: false, skin: 'board', hung: true }));
+      w.boards = [0, 1, 2, 3, 4].map(i => w.solid(252 + i * 78, 306 - i * 24, 54, 9, { glow: true, on: false, skin: 'board', hung: true }));
       w.lift = w.add(new G.Mover({ x: 182, y: F - 6, w: 56, h: 6, dy: -80, speed: 0.022, skin: 'iron', tag: 'lift', opts: { hung: true } }));
       w.rope = w.add(new G.Tassel({ x: 140, y: F - 108, on(w_, pull, held) { w_.lift.to = held ? 1 : 0; } }));
       w.lever = w.add(new G.Switch({ x: 742, y: F - 58, w: 26, h: 36, lamp: true, hit(w_) { w_.lit = true; } }));

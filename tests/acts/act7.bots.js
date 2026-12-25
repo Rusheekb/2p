@@ -1,6 +1,6 @@
 /* Two pretend players for act 7. */
 'use strict';
-const { G, K, load } = require('../bots'); load('acts/wings'); load('acts/act6');
+const { G, K, load } = require('../bots'); load('acts/wings'); load('acts/act3'); load('acts/act4'); load('acts/act5'); load('acts/act6');          // the ride borrows a sea, a soup and a sheep
 const { L, R, J, C } = K;
 
 const memo = { word: 'PUDDING', special: 'HOT BUCKET', regulars: ['hatman', 'landlady', 'mother', 'nine', 'teacher'] };
@@ -73,6 +73,28 @@ module.exports = {
       while (!low()) { const x = y() < F[2] - 6 ? 260 : 550; if (me.shape === 'ANVIL') yield me.ground && !(me.age % 12) ? J : 0; else yield K.toward(me, x, 8); }
       yield* K.until(() => me.card === 'FEATHER'); yield* K.to(me, 800); yield* K.wait(4);
       for (;;) yield C | (w.edie.feet < me.feet + 60 ? J : 0);
+    },
+  },
+  '7.53': {
+    *edie(me, w) { for (;;) yield w.bath.rider ? say(me) | R : (w.gus.shape && w.gus.cx < w.road[0].x + 40 ? say(me) : 0) | R; },
+    *gus(me, w) { for (;;) yield me.shape && w.bath.rider ? J | K.toward(me, w.bath.x + 12, 8) : R; },
+  },
+  '7.54': {
+    *edie(me, w) {
+      const T = w.table, { TOP, HATCH, BALES } = G.act7, X = p => p.cx + w.pan.x, on = () => Math.abs(me.feet - TOP) < 8;
+      for (;;) {
+        if (!T.rung) yield me.shape ? (on() ? R : me.feet < TOP ? L : 0) : on() ? 0 : X(me) > HATCH - 70 ? L : X(me) < 300 ? R : J;
+        else if (me.shape || X(me) < BALES + 130) yield me.shape ? 0 : R | (X(me) > BALES - 40 && X(me) < BALES + 40 ? J : 0);
+        else yield X(w.gus) > BALES + 110 ? R : X(w.gus) > BALES - 130 ? say(me) : 0;
+      }
+    },
+    *gus(me, w) {
+      const T = w.table, { TOP, HATCH, BALES } = G.act7, X = p => p.cx + w.pan.x; let n = 0;
+      for (;;) {
+        if (!T.rung) yield (w.edie.feet < TOP + 6 ? say(me) : 0) | (me.shape ? 0 : K.toward(me, HATCH - 40 - w.pan.x, 6));
+        else if (X(me) < BALES - 80 || X(me) > BALES + 110) yield R;
+        else yield me.shape || X(me) > BALES ? R | (n++ % 20 < 6 ? J : 0) : 0;
+      }
     },
   },
   '7.55': {
