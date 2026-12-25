@@ -26,7 +26,7 @@ This file says what the game is and why. `SCRIPT.md` is the evening itself, scen
 | Split the information, split the execution, finish on timing (Split Fiction). | One steers the shape, the other decides when it stops being one. Most scenes end on a joke the two time together. |
 | Keep one verb. Change what it acts on. Let the finale turn it round. | CALL from the first second to the last. All evening, both at once is wrong. The last input is both at once. |
 | The famous *Brothers* ending breaks with two players, because the payoff is in one person's hands. | The payoff is between the players. The last puzzle has no key. Somebody on the sofa has to say "You ring. I'll pick up." |
-| Players keep what they do and lose what plays behind them. | Every story beat has an input. Nothing longer than 20 seconds without one (the longest is 15, at the very end). |
+| Players keep what they do and lose what plays behind them. | Every story beat has an input. Nothing longer than 20 seconds without one (the longest is 17, in 8.2). |
 | Pairs struggle with cameras, aiming, clocks, blame, lost progress and being the passenger. | One fixed screen. No aiming. No clocks that end a game. Falls cost two seconds and get a laugh. Every scene saves. |
 | People retell accidents, rescues and the weaker partner's proud moment. | "He was the soup. I let go too early." |
 | A slow opening loses the less keen of the two at the doorstep. | The title screen is the first joke, and takes one key each. |

@@ -67,7 +67,7 @@ As we read them, critics praise story carried by play. LEGO Voyagers has "no wor
 
 *How sure:* sure that reviewers say so: the checks found [16 quotes](research/verification-A.md) about these two games again, word for word.
 
-*In this game:* nobody explains the moral (rule 8), and nothing runs longer than 20 seconds without something to press. (We measured it: the longest is about 15 seconds, at the very end.) The two quietest scenes are in the players' hands as well: in 6.2 they can bow to the last of the audience as it goes home, and in 7.3 the last five lines of the quarrel each wait until the player who has to say it presses the key. A fact that matters is told three ways: by the hands, by a line and by an object (rule 7). In 7.2, *The Pit*, the apology is the puzzle: the longer you hold CALL, the more of the sentence you say, and the longer your partner's plank.
+*In this game:* nobody explains the moral (rule 8), and nothing runs longer than 20 seconds without something to press. (We measured it: the longest is about 17 seconds, in 8.2, after the line has been engaged once more.) The two quietest scenes are in the players' hands as well: in 6.2 they can bow to the last of the audience as it goes home, and in 7.3 the last five lines of the quarrel each wait until the player who has to say it presses the key. A fact that matters is told three ways: by the hands, by a line and by an object (rule 7). In 7.2, *The Pit*, the apology is the puzzle: the longer you hold CALL, the more of the sentence you say, and the longer your partner's plank.
 
 ### 7. Some players resent an ending they cannot refuse
 
