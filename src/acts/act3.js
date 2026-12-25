@@ -9,7 +9,11 @@
   const noise = (w, name, x) => w.emit('sfx', { name, x });
   const seen = (view, e) => G.art3.seen(view, e);
   /* A moon hangs too high for words over its head: they go under its chin; or beside it, if there is somebody coming up underneath: on his left, because his keys are on the right. */
-  const chin = (p, o) => Object.assign({ at() { const up = p.shape === 'MOON' || p.y < 140; this.up = up ? -54 : 0; return { x: p.cx, y: up ? p.feet : p.y - 4 }; } }, o);
+  const chin = (p, o, off) => Object.assign({ at() {
+    const up = p.shape === 'MOON' || p.y < 140; this.up = 0;
+    if (off && p.shape && Math.abs(p.cx - off.x) < 110) return { x: p.cx - p.w / 2 - 4, y: p.cy + 18, side: -1, mouth: { x: p.cx - p.w / 2 + 3, y: p.cy + 4 } };          // beside her, and not across what she is looking at
+    this.up = up ? -54 : 0; return { x: p.cx, y: up ? p.feet : p.y - 4 };
+  } }, o);
   const aside = o => Object.assign({ side: -1 }, o);
   /* Under a shelf with a fish on it, they stand clear of the fish. */
   const below = (p, b, o) => Object.assign({ at() { return { x: p.cx, y: p.y - 4, push: G.art3.below(p, b.x) }; } }, o);
@@ -165,7 +169,7 @@
       const U = w.gus, way = w.way, tub = w.bath, key = w.nudge, help = () => d.hint('Velvet between you and the moon, and he can’t hear you.', 'Say it again in the gap.', 'Gus: stay over the bath and hold ↑ at rocks. Edie: call again as soon as a sail has gone by.');
       d.cards('MOON', null); d.glow('edie', 'C', 'hold'); help();
       yield () => U.shape;
-      d.dim(); way.on = true; let next = 700, stuck = 0, said = {};
+      d.dim(); way.on = true; let next = 700, stuck = 0, deaf = 0, said = {};
       /* said when it is true, once each, and never on top of each other */
       const patter = () => {
         if (talking(d)) return;
@@ -178,6 +182,7 @@
       };
       yield () => {
         stuck = tub.aground ? stuck + 1 : 0; if (w.bumped && !tub.aground) w.freed = true; key.show(tub.aground && !w.freed ? 'J' : null, 'pull');
+        deaf = tub.aground && !U.shape && !w.edie.call ? deaf + 1 : 0; d.lit.edie = deaf > 90 ? { key: 'C', note: 'again' } : null;          // stuck, and no moon
         if (way.at > next) { next += 700; help(); } patter(); return way.at >= way.len;
       };
       way.on = false; key.show(null); d.hint(); d.hush(); d.sfx('shipbell'); yield 70;
@@ -227,9 +232,9 @@
       yield () => E.shape;
       d.dim(); d.speak('gus', 'You’re a MOON!', { big: true, mood: 'glad', life: 104 }); d.laugh(0.6, 'You’re a MOON!'); yield 84;
       U.mood = 'shout'; yield 38; U.mood = 'plain'; yield* d.say('edie', 'Don’t.', chin(E, { mood: 'shut' }));
-      let asked = false, said = false; const small = () => { if (said) return; said = true; d.chat([12, ['gus', 'It’s a very small tide.', below(U, bowl)], ['edie', 'Is it enough?', chin(E)]]); };
+      let asked = false, said = false; const small = () => { if (said) return; said = true; d.chat([12, ['gus', 'It’s a very small tide.', below(U, bowl)], ['edie', 'Is it enough?', chin(E, null, bowl)]]); };
       yield () => {
-        if (!asked && !talking(d) && E.shape && E.lean > 0.85) { asked = true; d.chat([['gus', 'Is that all of it?', below(U, bowl, { life: 84 })], ['edie', 'That’s all of it.', chin(E, { over: true })]]); }
+        if (!asked && !talking(d) && E.shape && E.lean > 0.85) { asked = true; d.chat([['gus', 'Is that all of it?', below(U, bowl, { life: 84 })], ['edie', 'That’s all of it.', chin(E, { over: true }, bowl)]]); }
         bowl.ready = asked && !talking(d) || bowl.roll > 0; if (bowl.spill > 0.5) small();
         return w.keyed;
       };

@@ -161,7 +161,7 @@
 
   /* ---- posing ----
      The pose is worked out afresh every frame from what the body is doing, then eased towards. */
-  const blank = () => ({ l1: 0, l2: 0, a1: 0, a2: 0, bob: 0, tip: 0, nod: 0, sq: 1, d1: 0, d2: 0 });
+  const blank = () => ({ l1: 0, l2: 0, a1: 0, a2: 0, bob: 0, tip: 0, nod: 0, sq: 1, d1: 0, d2: 0, s2: 1 });
   class Puppet {
     constructor(who) { this.who = who; this.j = blank(); this.t = 0; this.walk = 0; this.look = [0.4, 0]; this.blink = 100 + (who === 'edie' ? 0 : 40); this.gait = who === 'edie' ? 0.092 : 0.082; }
 
@@ -215,12 +215,12 @@
       const f = who === 'edie' ? [1, -8.8] : [1.6, -9.6]; pupils(c, who, mood, this.look, 1, f[0], f[1]);
       const lent = p.wears && LENT[who][p.wears]; if (lent) put(c, hatOff(p.wears), lent[0], lent[1], { turn: lent[2] });
       c.restore();
-      put(c, A, at.arm2[0], at.arm2[1], { turn: j.a2 });
+      put(c, A, at.arm2[0], at.arm2[1], { turn: j.a2, sy: j.s2 });
       c.restore();
     }
     /* where the front hand is, for holding strings and cards */
     hand(p) {
-      const at = parts[this.who].at, a = this.j.a2, L = at.armLen;
+      const at = parts[this.who].at, a = this.j.a2, L = at.armLen * this.j.s2;
       return { x: p.cx + p.face * (at.arm2[0] - Math.sin(a) * L), y: p.feet + at.arm2[1] + Math.cos(a) * L };
     }
   }
@@ -235,7 +235,7 @@
     limp(to, q) { to.nod = 0.6; to.tip = 0.12 + Math.sin(q.t * 0.05) * 0.03; to.a1 = 0.15; to.a2 = -0.1; to.l1 = 1.3; to.l2 = 1.2; to.bob = 10; },
     laugh(to, q) { to.bob = Math.sin(q.t * 0.75) * 1.4; to.nod = -0.2; to.a1 = 0.7; to.a2 = -0.8; },
     offer(to) { to.a2 = -1.35; to.tip = 0.06; },
-    phone(to) { to.a2 = -2.75; to.nod = 0.06; },
+    phone(to, q) { to.a2 = -2.75; to.nod = 0.06; if (q.who === 'gus') to.s2 = 0.62; },          // a long arm has to fold to get to an ear
     reach(to) { to.a2 = -3.0; to.a1 = 0.25; to.nod = -0.12; to.bob = -1; },
     stiff(to) { to.a1 = 0; to.a2 = 0; },
     hide(to) { to.a1 = -2.5; to.a2 = -2.6; to.nod = 0.35; to.bob = 4; },

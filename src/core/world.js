@@ -92,11 +92,12 @@
       if (down && !was && !c) this.start(p, q);
       else if (!down && c) this.end(p, q, 'release');
       else if (c) this.hold(p, q, c);
+      p.dead = down && !p.call ? (p.dead || 0) + 1 : 0;          // leaning on a key that is saying nothing
     }
     start(p, q) {
       if (p.away || p.mute || p.flat) return;
       if (this.instead) { this.emit(this.instead, { who: p.id, word: p.card }); return; }
-      if (!p.card || (G.WORDS[p.card].mum && !this.tell)) { this.emit('dots', { who: p.id }); return; }       // nothing to say, or not allowed to say it
+      if (!p.card || (G.WORDS[p.card].mum && !this.tell)) { if (!(this.director && this.director.sheet)) this.emit('dots', { who: p.id }); return; }       // nothing to say, or not allowed to say it. (Putting a card away says nothing)
       const other = q.call;
       p.call = { word: p.card, t: 0, state: 'fly', quiet: 0 };
       this.emit('call', { who: p.id, word: p.card });
@@ -176,12 +177,14 @@
     }
 
     /* ---- accidents ---- */
-    /* Something heavy has landed. Thin floors give way, and so do paper people. */
+    /* Something heavy has landed. Thin floors give way, and so do paper people. Nobody has ever aimed an anvil to the inch:
+       if most of it is over the thin part, that is the part it landed on. */
     slam(p, on, v) {
+      if (on && !on.thin && p.as && p.as.smash) on = this.solids.find(s => s.on && s.thin && s.w >= p.w && Math.abs(s.y - on.y) < 1 && Math.min(p.x + p.w, s.x + s.w) - Math.max(p.x, s.x) > p.w * 0.7) || on;
       if (on && on.thin && p.as && p.as.smash) {
         on.thin -= v > 4.2 ? 3 : 1;
         this.emit(on.thin > 0 ? 'crack' : 'smash', { x: p.cx, y: on.y, solid: on.id });
-        if (on.thin <= 0) { on.on = false; p.ground = null; p.vy = Math.max(3, v * 0.55); }
+        if (on.thin <= 0) { on.on = false; p.ground = null; p.vy = Math.max(3, v * 0.55); const x = clamp(p.x, on.x, on.x + on.w - p.w); if (x !== p.x && G.phys.free(this, p, x, p.y)) p.x = x; }
       }
       const q = p.mate;
       if (!q.away && !q.shape && !q.flat && v > 5 && Math.abs(q.cx - p.cx) < (p.w + q.w) / 2 - 3 && q.feet > p.y && q.y < p.feet) this.flatten(q);

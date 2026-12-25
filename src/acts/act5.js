@@ -221,6 +221,7 @@
     }
     sitDown(w, why) {
       this.sit = SIT; this.sat++; this.why = why; this.streak = 0; this.last = null; this.v *= 0.12; for (const h of [this.f, this.b]) h.y = h.vy = h.over = 0;
+      if (!this.race) this.f.to = this.b.to = Math.min(this.f.to, this.b.to);          // the front comes back for the rest of it
       w.emit('sfx', { name: 'sitdown', x: this.x }); w.emit('puff', { x: this.x, y: F, n: 10, s: 1.2 }); w.emit('sat', { why });
     }
     jump(w, p) {

@@ -86,9 +86,11 @@
     c.restore(); return wide;
   };
   /* A key that wants pressing, over somebody's head: "hold SPACE". */
+  /* A word that was lost has to be said again, and for that they have to let go first. */
+  const noteOf = (r, who, lit) => (lit.key === 'C' && r.d.world[who].dead > 45 ? 'let go' : lit.note);
   props.promptWidth = function (r, who) {
-    const lit = r.d.lit[who], c = r.c, seat = who === 'edie' ? 0 : 1; if (!lit) return 0; let w = 18;
-    if (lit.note) { c.font = G.font(16, 'text', 'italic'); w += c.measureText(lit.note).width + 9; }
+    const lit = r.d.lit[who], c = r.c, seat = who === 'edie' ? 0 : 1; if (!lit) return 0; let w = 18; const note = noteOf(r, who, lit);
+    if (note) { c.font = G.font(16, 'text', 'italic'); w += c.measureText(note).width + 9; }
     c.font = G.font(16.8, 'gothic'); for (const k of lit.key === 'LR' ? ['L', 'R'] : [lit.key]) w += Math.max(26, c.measureText(G.input.label(seat, k)).width + 14) + 4; return w;
   };
   props.prompt = function (r, who, x, y) {
@@ -97,11 +99,11 @@
     const caps = keys.map(k => G.input.label(seat, k)); const S = G.STAGE;
     const half = props.promptWidth(r, who) / 2; x = clamp(x, S.x + half + 4, S.r - half - 4);
     c.save(); c.translate(0, bob);
-    let tw = 0; if (lit.note) { c.font = G.font(16, 'text', 'italic'); tw = c.measureText(lit.note).width + 9; }
+    let tw = 0; const note = noteOf(r, who, lit); if (note) { c.font = G.font(16, 'text', 'italic'); tw = c.measureText(note).width + 9; }
     const widths = caps.map(l => { c.font = G.font(16.8, 'gothic'); return Math.max(26, c.measureText(l).width + 14) + 4; }), all = tw + widths.reduce((a, b) => a + b, 0);
     let px = x - all / 2;
     c.beginPath(); if (c.roundRect) c.roundRect(px - 9, y - 17, all + 18, 34, 17); else c.rect(px - 9, y - 17, all + 18, 34); c.fillStyle = 'rgba(27,20,16,0.82)'; c.fill();
-    if (lit.note) { c.font = G.font(16, 'text', 'italic'); c.fillStyle = PAL.card; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lit.note, px, y + 0.5); px += tw; }
+    if (note) { c.font = G.font(16, 'text', 'italic'); c.fillStyle = PAL.card; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(note, px, y + 0.5); px += tw; }
     caps.forEach((l, i) => { props.keycap(r, px + widths[i] / 2 - 2, y - 1, l, { size: 15, lit: true, down: r.d.held && keys.length === 1 && r.d.held(who, G.BTN[keys[0]]) }); px += widths[i]; });
     c.restore();
   };

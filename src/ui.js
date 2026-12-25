@@ -70,6 +70,7 @@
     key(e, down) {
       this.held = this.held || new Set(); if (down) this.held.add(e.code); else this.held.delete(e.code);
       if (!down || !this.open || G.input.capture) return;
+      const four = document.getElementById('check'); if (four && [...four.children].filter(k => this.held.has(k.dataset.code)).length > 1) { e.preventDefault(); document.activeElement.blur(); return; }          // trying the four keys presses nothing else
       const list = [...this.panel.querySelectorAll('button:not([disabled]), input, select')], i = list.indexOf(document.activeElement), t = document.activeElement && document.activeElement.tagName, typing = t === 'INPUT' || t === 'SELECT';
       if (e.code === 'Tab') { if (e.shiftKey ? i <= 0 : i === list.length - 1) { e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus(); } return; }          // round and round, not out of the door
       if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (t === 'SELECT') return; e.preventDefault(); (list[i + 1] || list[0]).focus(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (t === 'SELECT') return; e.preventDefault(); (list[i - 1] || list[list.length - 1]).focus(); } else if (e.code === 'Space' && !typing) { /* the browser presses the button */ }
@@ -94,11 +95,20 @@
     write(o) {
       const box = document.getElementById('write'), input = el('input', { type: 'text', maxlength: o.max || 24, 'aria-label': o.label || 'Write here', autocomplete: 'off', spellcheck: 'false' }); input.value = o.value || '';
       const done = v => { this.unwrite(); document.getElementById('stage').focus(); o.done(String(v || '').trim().slice(0, o.max || 24)); };
-      this.writing = input;
-      /* Somebody is still leaning on CALL when the card comes up. That is not writing. */
-      input.addEventListener('keydown', e => { if (e.repeat && e.code === 'Enter' || !input.value.trim() && (e.repeat || e.code === 'Space')) e.preventDefault(); });
+      this.writing = input; this.pen = false; this.still = 0; this.kept = '';
+      /* Somebody is still leaning on a key when the card comes up. That is not writing. */
+      input.addEventListener('keydown', e => { if (e.repeat && (e.code === 'Enter' || e.key.length === 1) || e.code === 'Space' && !input.value.trim()) e.preventDefault(); });
       box.replaceChildren(el('p', { class: 'ask' }, o.ask), ...(o.note ? [el('p', { class: 'dim' }, o.note)] : []), el('form', { onsubmit: e => { e.preventDefault(); if (input.value.trim()) done(input.value); } }, input, el('button', { type: 'submit' }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));
-      box.hidden = false; setTimeout(() => input.focus(), 30);
+      box.hidden = false;
+      /* They are running about when the card comes up, and that is not writing either. The pen comes out when their hands have been quiet for half a second. */
+      const wait = n => { if (this.writing !== input || this.pen) return; this.still = G.input.down.size && n < 30 ? 0 : this.still + 1; if (this.still > 3) this.kept = ''; if (this.still > 5 || n > 40) input.focus(); else setTimeout(() => wait(n + 1), 100); };
+      input.addEventListener('focus', () => { this.pen = true; }); wait(0);
+    }
+    /* A key before the pen is out. Nobody runs about with a G, so that is somebody writing already, and the keys just before it began the word. */
+    early(e) {
+      const c = e.key.length === 1 && e.key.trim(); this.still = 0; if (e.code === 'Tab') { this.writing.focus(); return true; }
+      if (c && e.seat < 0) { this.writing.value = /(.)\1/.test(this.kept) ? '' : this.kept; this.writing.focus(); return 'page'; }
+      if (c) this.kept += c; return true;
     }
     /* The card goes away with nothing written on it: they have gone to another scene. */
     unwrite() { if (!this.writing) return; const box = document.getElementById('write'); box.hidden = true; box.replaceChildren(); this.writing = null; G.input.letGo(); }

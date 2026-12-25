@@ -210,10 +210,10 @@
     if (w.soar) { this.ground = null; this.vy = approach(this.vy, clamp((F - w.soar + Math.sin(w.tick * 0.05) * 7 - this.feet) * 0.05, -1.7, 1.7), 0.09); } else this.fallBy(0.6, 13);
   };
   G.scene({
-    id: '7.4', act: 7, title: 'The Word', set: 'pit', board: ' ', music: null, cut: true, penny: 1, empty: 1, stays: 'hatman', dark: 0.8, foot: 0,
+    id: '7.4', act: 7, title: 'The Word', set: 'pit', board: ' ', music: null, cut: true, keysAt: { edie: { x: 540, y: 350 }, gus: { x: 704, y: 306 } }, penny: 1, empty: 1, stays: 'hatman', dark: 0.8, foot: 0,
     build(w) { pit(w, 5); w.instead = null; w.edie.place(612, F, 1); w.gus.place(704, F, -1); },
     *play(d, w) {
-      const E = w.edie, U = w.gus; d.cards('FLYING', null); d.still(true); yield 50;
+      const E = w.edie, U = w.gus; d.memo.told = false; d.memo.peel = 0; d.cards('FLYING', null); d.still(true); yield 50;
       d.glow('gus', 'C'); d.hint('Old habits.', 'There’s one key lit, and it’s his.', 'Gus: press CALL.'); yield () => d.hit('gus', C); d.dim(); d.hint();
       d.speak('gus', 'And now. Call me a…', { life: 190 }); U.pose = 'offer'; yield 92; U.mood = 'worry'; yield 60; U.pose = null; d.hush(); U.mood = 'sad'; yield 50;
       yield* d.talk([['edie', 'I had it. That night.', { mood: 'sad' }], 20, ['gus', 'I know.'], 40]);
@@ -334,8 +334,9 @@
     },
     *play(d, w) {
       const E = w.edie, U = w.gus; yield 10;
+      d.hint('It’s dark in there.', 'She rides on top, and she’s the headlamp.', 'Edie: hold CALL on his roof. Gus: wait a second, hold CALL, then drive. Edie: lean right.');
       if (U.shape !== 'TAXI') { d.glow('edie', 'C', 'hold'); yield () => U.shape === 'TAXI'; d.dim(); yield 46; }
-      if (!E.shape) { d.glow('gus', 'C', 'hold'); d.hint('It’s dark in there.', 'She rides on top, and she’s the headlamp.', 'Edie: hold CALL on his roof. Gus: wait a second, hold CALL, then drive. Edie: lean right.'); }
+      if (!E.shape) d.glow('gus', 'C', 'hold');
       yield () => E.shape === 'LAMP'; d.dim();
       first(d, () => E.shape && U.shape, 'edie', 'LR', 'lean'); d.fork(function* () { yield () => E.lean > 0.7; d.lit.edie = null; });
       d.fork(function* () {
@@ -347,12 +348,18 @@
     },
   });
 
-  /* 3. Down through a boarding house, and 4. up again. He makes the holes; she uses them. */
+  /* 3. Down through a boarding house, and 4. up again. He makes the holes; she uses them.
+     The lift is out of order until he has landed in the cellar: halfway down it would only be a cage. */
   const FLOOR = [340, 468, 596, 724, 852, 980], HOLE = [[190, 330], [190, 330], [480, 620], [480, 620], [480, 620]], WALL = 740;
   class Lift {
-    constructor(o) { Object.assign(this, { layer: 'back', pull: 0, heavy: 0, x: 750 }, o); }
-    enter(w) { this.solid = w.solid(752, FLOOR[5] - 5, 100, 10, { skin: 'none', tag: 'lift' }); this.top = FLOOR[0] - 5; this.low = FLOOR[5] - 5; this.at = this.low; }
+    constructor(o) { Object.assign(this, { layer: 'back', pull: 0, heavy: 0, x: 750, loose: 0 }, o); }
+    enter(w) {
+      this.gate = w.solid(WALL, FLOOR[0] - 900, 10, FLOOR[4] + 912 - FLOOR[0], { skin: 'none' });
+      this.solid = w.solid(752, FLOOR[5] - 5, 100, 10, { skin: 'none', tag: 'lift' }); this.top = FLOOR[0] - 5; this.low = FLOOR[5] - 5; this.at = this.low;
+    }
+    open(w) { w.drop(this.gate); this.loose = 1; w.emit('sfx', { name: 'clatter', x: 770 }); }
     step(w) {
+      if (!this.loose) return; this.loose++;
       const s = this.solid, U = w.gus, on = U.ground === s && !U.shape && !U.away, n = w.load(s); if (on) U.hands = this;
       this.up = on && !!(w.raw.gus & G.BTN.J); this.heavy = this.up && n > 2.5 ? this.heavy + 1 : 0; if (this.heavy === 1) w.emit('sfx', { name: 'creak' });
       this.wait = U.y < S.y + 26; let to = this.at; if (this.up && !this.heavy && !this.wait) to = Math.max(this.top, this.at - 2.1);
@@ -376,9 +383,10 @@
       if (U.shape !== 'ANVIL') { d.glow('edie', 'C', 'hold'); }
       d.hint('What goes down?', 'He should be something heavy. Where the floor is thin.', 'Edie: hold CALL on the thin boards. Gus: hop (↑). Let go when he lands, walk to the next thin floor, and again.');
       d.fork(function* () { yield () => U.shape === 'ANVIL'; d.lit.edie = null; yield 40; if (U.shape && U.ground) first(d, () => true, 'gus', 'J', 'clang'); });
-      yield () => low(U) && U.ground; d.dim(); d.hint(); d.sfx('boiler'); d.emit('jolt', { size: 6 }); w.hot.on = true; w.room.hot = 1; yield 34;
+      yield () => low(U) && U.ground; d.dim(); d.sfx('boiler'); d.emit('jolt', { size: 6 }); w.hot.on = true; w.room.hot = 1;
+      d.hint('He’s down there on his own.', 'She could come down, too.', 'Edie: jump down through the holes he made. Gus: wait for her in the cellar.'); yield 10; w.lift.open(w); yield 24;
       d.cards(null, null); d.chat([['gus', 'I’ve found the cellar.']]);
-      yield () => low(E) && !E.away; yield 40;
+      yield () => (low(E) || (E.ground === U && low(U))) && !E.away; yield 40;          // on his hat is in the cellar, too
       d.cards(null, 'FEATHER');
       d.hint('Hot air goes up.', 'So does a lift, with one person in it. And a feather weighs nothing.', 'Gus: walk to the lift on the right. Hold CALL and pull the rope (↑). Edie: float up through the holes he made.');
       d.glow('gus', 'C', 'hold'); yield () => E.shape === 'FEATHER'; d.dim();

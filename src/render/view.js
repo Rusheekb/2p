@@ -237,7 +237,10 @@
     at(p) { const q = this.pos(p), m = this.business(p); return m.dx || m.dy ? { x: q.x + (m.dx || 0), y: q.y + (m.dy || 0) } : q; }
     /* Whose face there is to be seen, and where. The sea has a face of its own up there. */
     faced(p) { return !p.away && (!p.unseen || p.tub || p.sunk > 0) && (!p.shape || p.shape === 'MOON'); }
-    faceOf(p) { const q = this.pos(p); return p.shape ? { face: p.id, x: q.x - p.w / 2, y: q.y - p.h, w: p.w, h: p.h } : { face: p.id, x: q.x - 13, y: q.y - p.h + 2 + (p.sunk || 0), w: 26, h: 25 }; }
+    faceOf(p) {
+      const q = this.pos(p), k = this.near ? this.near.k : 1, [dx, dy, w, h] = p.shape ? [-p.w / 2, -p.h, p.w, p.h] : [-13, 2 - p.h + (p.sunk || 0), 26, 25], o = this.seenAt(q.x + dx, q.y + dy);
+      return { face: p.id, x: o.x, y: o.y, w: w * k, h: h * k };
+    }
     /* Whoever is holding a word turns to the person they are holding. */
     facing(p) { const dx = p.mate.cx - p.cx; return p.call && !p.shape && !p.pose && !p.reaching && Math.abs(p.vx) < 0.15 && Math.abs(dx) > 16 ? Math.sign(dx) : p.face; }
     person(p, dt) {
@@ -334,7 +337,7 @@
 
     /* ---- words on the screen ---- */
     words(d) {
-      const w = d.world, used = d.def.bare || d.gag ? [] : w.players.filter(p => this.faced(p)).map(p => this.faceOf(p));      // nobody talks across anybody's face
+      const w = d.world, used = d.gag ? [] : w.players.filter(p => this.faced(p)).map(p => this.faceOf(p));      // nobody talks across anybody's face
       const list = d.lines.slice().sort((p, q) => q.t - p.t), hung = [];
       for (let i = list.length - 1; i >= 0; i--) {
         const n = list[i], p = w[n.who], gap = p && p.shape ? Math.max(18, p.w / 2 + 8) : 18; let x, y, side = 0;
@@ -351,7 +354,7 @@
           const q = this.at(p.mate), tall = p.mate.guise ? G.guiseTall(p.mate.guise) : p.mate.h;
           if (by + bh > q.y - tall && by < q.y && bx + bw > q.x - 44 && bx < q.x + 44) { const s = this.apart.get(n) || (x < q.x ? -1 : 1), edge = q.x + s * 44; this.apart.set(n, s); bx = clamp(s < 0 ? edge - bw : edge, S.x + 6, S.r - bw - 6); side = (bx + bw / 2 - x) / (bw / 2 + gap); }
         }
-        const m = p && !at && !p.away && side ? this.at(p) : null, mouth = m && this.seenAt(m.x + side * (p.shape || p.guise ? gap + 2 - (gap > 18 ? 12 : 0) : n.who === 'gus' ? 15 : 12), m.y - (p.shape || p.guise ? p.h * 0.6 : (n.who === 'gus' ? 55 : 29) - (p.sunk || 0))) || (at && at.side ? { x: at.x, y: at.y } : null);
+        const m = p && !at && !p.away && side ? this.at(p) : null, mouth = m && this.seenAt(m.x + side * (p.shape || p.guise ? gap + 2 - (gap > 18 ? 12 : 0) : n.who === 'gus' ? 15 : 12), m.y - (p.shape || p.guise ? p.h * 0.6 : (n.who === 'gus' ? 55 : 29) - (p.sunk || 0))) || (at && (at.mouth || (at.side ? { x: at.x, y: at.y } : null)));
         used.push({ x: bx, y: by, w: bw, h: bh }); hung.push([by, n, x, y, up, side, mouth, gap]);
       }
       this.boxes = hung.sort((p, q) => p[0] - q[0]).map(([, n, ...at]) => Object.assign(G.props.balloon(this, n, ...at), { who: n.who }));      // the high ones first, so that their tails go behind the rest
@@ -364,9 +367,9 @@
         if (d.def.keysAt) { const k = d.def.keysAt[p.id]; G.props.prompt(this, p.id, k.x, k.y); continue; }              // a scene may have a place for them
         const g = this.pos(p), q = this.seenAt(g.x, g.y), head = this.seenAt(g.x, g.y - (p.guise ? G.guiseTall(p.guise) + 4 : p.h - (p.sunk || 0))), top = head.y - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + w + 4, S.r - w - 4);
         const over = y => (this.boxes || []).filter(b => x - w < b.x + b.w + 4 && x + w > b.x - 4 && y - 20 < b.y + b.h && y + 20 > b.y), ridden = p.mate.ground === p && !p.mate.away;
-        const f = !d.def.bare && !p.mate.away && (p.mate.shape || this.faced(p.mate)) ? this.faceOf(p.mate) : null, near = this.low[p.id] ? 12 : 2, hides = this.low[p.id] = !!f && x - w < f.x + f.w + near && x + w > f.x - near && top - 18 < f.y + f.h + near && top + 18 > f.y - near;
+        const f = !p.mate.away && (p.mate.shape || this.faced(p.mate)) ? this.faceOf(p.mate) : null, near = this.low[p.id] ? 12 : 2, hides = this.low[p.id] = !!f && x - w < f.x + f.w + near && x + w > f.x - near && top - 18 < f.y + f.h + near && top + 18 > f.y - near;
         let y = top; const hit = over(y);
-        if (ridden || hides || top < S.y + 60) y = clamp(q.y + 24, S.y + 66, this.near ? 516 : S.floor + 24);        // somebody is standing where it would go, or it is too high up
+        if (ridden || hides || d.def.keysLow || top < S.y + 60) y = clamp(q.y + 24, S.y + 66, this.near ? 516 : S.floor + 24);        // somebody is standing where it would go, or it is too high up
         else if (hit.length) { const own = hit.every(b => b.who === p.id), above = Math.min(...hit.map(b => b.y)) - 24; y = own && above > S.y + 62 && !over(above).length ? above : Math.min(q.y + 24, this.near ? 516 : S.floor + 24); }
         if (first && Math.abs(first.x - x) < first.w + w + 4 && Math.abs(first.y - y) < 30) y = first.y + (y < first.y && first.y - 32 > S.y + 40 ? -32 : 32);      // two of them side by side
         first = { x, y, w }; G.props.prompt(this, p.id, q.x, y);

@@ -43,6 +43,7 @@
     heard(kind, e) {
       if (kind === 'key') {
         G.audio.start(); const ui = this.ui, free = !ui.open && !ui.writing && e.seat < 0; if (e.code === 'Escape' || e.code === 'KeyP' && free) { ui.toggle(); return true; } if (e.code === 'KeyH' && free) { this.d.ask(); return true; }
+        if (ui.writing && !ui.open && !ui.pen) return ui.early(e);
         if (ui.writing && !ui.open && !document.getElementById('write').contains(document.activeElement)) ui.writing.focus(); return ui.open || ui.writing ? 'page' : false; }
       if (kind === 'start') { this.ui.toggle(); return true; }
       if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m); }

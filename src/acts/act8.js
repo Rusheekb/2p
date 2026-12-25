@@ -8,7 +8,7 @@
   const ONES = 'NONE ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE THIRTEEN FOURTEEN FIFTEEN SIXTEEN SEVENTEEN EIGHTEEN NINETEEN'.split(' ');
   const TENS = ['', '', 'TWENTY', 'THIRTY', 'FORTY', 'FIFTY', 'SIXTY', 'SEVENTY', 'EIGHTY', 'NINETY'];
   const spell = n => (n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '') : String(n));
-  const dropped = n => (!n ? 'You haven’t dropped me yet. I’ll walk.' : n === 1 ? 'You’ve dropped me ONCE.' : n === 2 ? 'You’ve dropped me TWICE.' : `You’ve dropped me ${spell(n)} times.`);
+  const dropped = (n, up) => (!n ? `You haven’t dropped me yet. ${up ? 'Keep walking.' : 'I’ll walk.'}` : n === 1 ? 'You’ve dropped me ONCE.' : n === 2 ? 'You’ve dropped me TWICE.' : `You’ve dropped me ${spell(n)} times.`);
   /* What `who` calls the person beside them, from the card they filled in backstage. */
   const called = (d, who) => d.names[who] || (who === 'edie' ? 'GUS' : 'EDIE');
 
@@ -41,21 +41,33 @@
       const k = clamp(676 / (Math.abs(a - b) + 250), 1, 1.42), half = 480 / k; return { k, x: clamp((a + b) / 2 - 50, half, END - half), y: 270 + 56 * (k - 1) / 0.42 };
     },
     *play(d, w) {
-      const E = w.edie, U = w.gus, s = d.way, mid = () => (E.cx + U.cx) / 2, near = n => Math.abs(E.cx - U.cx) < n && E.ground && U.ground && E.ground !== U, from = { edie: E.cx, gus: U.cx };
+      const E = w.edie, U = w.gus, s = d.way, mid = () => (E.cx + U.cx) / 2, near = n => Math.abs(E.cx - U.cx) < n && E.ground && U.ground, from = { edie: E.cx, gus: U.cx };          // on his hat is near enough to talk
       d.fork(function* () { for (;;) { s.t++; s.rain = approach(s.rain, s.rainTo, 0.008); yield 1; } });
       d.fork(function* () { for (;;) { if (d.hit('gus', J) && Math.abs(U.cx - CAB) < 110 && !U.still) d.sfx('honk', { who: 'gus' }); yield 1; } });
       yield* d.card('number', { no: 8, title: this.bill.title, sub: this.bill.sub }, 70); for (let i = 1; i <= 40; i++) { s.open = i / 40; yield 1; }
       yield 10; d.glow('edie', 'L', 'home'); d.glow('gus', 'L', 'home'); d.hint('Home is that way. ←', 'Walk together. They only talk when they’re together.', 'Both walk left, as far as the lamp on the corner.');
       d.fork(function* () { yield () => { for (const p of w.players) if (from[p.id] - p.cx > 60) d.lit[p.id] = null; return !d.lit.edie && !d.lit.gus; }; });
 
+      /* Whoever is in front may not walk out of the picture. */
+      d.fork(function* () {
+        let held = 0, said = false;
+        while (!s.part) {
+          const gap = E.cx - U.cx, far = Math.abs(gap) - 760; let on = null;
+          if (far > 0) for (const p of w.players) if (p.vx * (p.cx - p.mate.cx) > 0) { p.x -= Math.sign(p.vx) * far; p.vx = 0; on = p.id; }
+          held = on ? held + 1 : 0; if (held > 50 && !said) { said = true; d.chat([[on, 'Are you coming?'], [other(on), 'I’m WALKING.']]); }
+          yield 1;
+        }
+      });
       yield () => near(200) && mid() < 1060;
-      yield* d.talk([['gus', 'Can I drop you?'], ['edie', dropped(w.stats.falls.edie)]]);
+      yield* d.talk([['gus', 'Can I drop you?'], ['edie', dropped(w.stats.falls.edie, E.ground === U)]]);
       yield () => near(200) && mid() < 700;
       yield* d.talk([['gus', 'What time’s your train?'], ['edie', 'Eleven.'], 26, ['gus', 'Ah.', { mood: 'sad' }]]);
 
       /* Under the lamp. She has a one-way ticket, and she has been calling it a bookmark. */
       yield () => near(150) && mid() < CORNER + 130;
-      d.hush(); d.dim(); E.still = U.still = true; d.face(E.cx < U.cx ? 1 : -1, E.cx < U.cx ? -1 : 1); s.ticket = 1; E.pose = 'shoes'; d.sfx('paper'); yield 96; E.pose = null; E.still = U.still = false;
+      d.hush(); d.dim(); E.still = U.still = true; const up = w.players.find(p => p.ground === p.mate);
+      if (up) { yield* d.talk([[up.id, 'This is my stop.']]); yield* d.walk(up.id, up.mate.cx + (up.mate.cx > 200 ? -64 : 64)); }          // she has been on his hat all evening
+      d.face(E.cx < U.cx ? 1 : -1, E.cx < U.cx ? -1 : 1); s.ticket = 1; E.pose = 'shoes'; d.sfx('paper'); yield 96; E.pose = null; E.still = U.still = false;
       yield* this.give(d, w, 'edie', 'his pocket');
       E.pose = 'offer'; d.sfx('paper'); for (let i = 1; i <= 26; i++) { s.ticket = 1 + i / 26; yield 1; } E.pose = null; yield 40;
       yield* d.talk([['edie', 'What train?'], 24, ['gus', 'You’ll lose your place.'], ['edie', 'I know where I was.', { mood: 'glad' }], 30]);
@@ -85,8 +97,10 @@
     /* Bow, close to them, to hand something over. */
     *give(d, w, who, note) {
       const p = w[who], q = p.mate, near = () => Math.abs(p.cx - q.cx) < 78 && p.ground && q.ground && p.ground !== q && q.ground !== p; d.hint('BOW does more than bow.', 'Stand close, and bow.', `${who === 'edie' ? 'Edie' : 'Gus'}: stand beside ${who === 'edie' ? 'him' : 'her'}, and press the key for BOW.`);
-      yield () => { const n = near(); d.lit[who] = { key: 'B', note: n ? note : 'closer' }; return n && p.bow > 0; };
-      d.dim(); d.hint(); p.still = q.still = true; p.face = q.cx > p.cx ? 1 : -1; q.face = -p.face; yield 24;
+      yield () => { const n = near(); d.lit[who] = { key: 'B', note: n ? note : p.ground === q || q.ground === p ? 'side by side' : 'closer' }; return n && p.bow > 0; };
+      d.dim(); d.hint(); p.still = q.still = true;
+      if (Math.abs(p.cx - q.cx) < 44) yield* d.walk(who, q.cx + (p.cx < q.cx && q.cx > 110 ? -54 : 54));          // not in front of each other
+      p.face = q.cx > p.cx ? 1 : -1; q.face = -p.face; yield 24;
     },
     draw(view, d, dt) { if (G.art8) G.art8.street(view, d, dt); },
     glass(view, d) { if (G.art8) G.art8.rain(view, d); },
@@ -96,7 +110,7 @@
   /* ---- the telephones ----
      The picture from the very beginning. s.up is how far each receiver is off its hook, s.lit how bright each lamp is. */
   const AT = { edie: { x: 318, y: 316 }, gus: { x: 642, y: 282 } }, KEYS = { edie: { x: 232, y: 452 }, gus: { x: 728, y: 452 } };
-  const BY = { edie: { x: 298, y: 318 }, gus: { x: 672, y: 286 } };          // a little further out, so as not to talk over the poster
+  const BY = { edie: { x: 388, y: 318, side: -1, mouth: { x: 300, y: 336 } }, gus: { x: 574, y: 286, side: 1, mouth: { x: 664, y: 306 } } };          // on their own side of the poster
   const HOUR = 660, LAMPS = 15;                                    // eleven o'clock, in minutes; and how many of the town's windows are ever lit
   const home = () => ({ t: 0, off: { edie: false, gus: false }, up: { edie: 0, gus: 0 }, lit: { edie: 0, gus: 0 }, litTo: { edie: 0, gus: 0 }, ring: { edie: 0, gus: 0 }, light: null, clock: HOUR - 2, day: 0, cap: '', say: '', capA: 0, third: 0, thirdTo: 0, town: LAMPS, stars: 3, face: 1, glove: null, card: 0, word: { edie: 0, gus: 0 }, join: 0 });
   function tend(d) {
@@ -259,7 +273,7 @@
   /* ---- the bill ----
      In front of the curtain, with the two of them free to walk about and take as many bows as they like. */
   G.scene({
-    id: '8.4', act: 8, title: 'The bill', music: 'credits', cards: false, save: false, last: true, cut: true, board: 'TUCK & BOLSTER',
+    id: '8.4', act: 8, title: 'The bill', music: 'credits', cards: false, save: false, last: true, cut: true, board: 'TUCK & BOLSTER', keysLow: true,
     build(w) { w.left = 104; w.right = 856; w.floor(452, [[96, 864]]); w.walls(); w.edie.place(172, 452, 1); w.gus.place(790, 452, -1); for (const p of w.players) p.unseen = true; w.edie.bare = w.gus.bare = true; w.edie.wears = 'gus'; w.gus.wears = 'edie'; },
     heard(d, e) { if (e.kind === 'bow') { d.clap(0.8); d.sfx('cheer'); } },
     *play(d, w) {
@@ -268,7 +282,12 @@
       yield () => { for (const p of w.players) if (p.bow > 0 && !took[p.id]) { took[p.id] = true; d.lit[p.id] = null; } return (took.edie && took.gus) || ++n > 1500; };
       d.dim(); d.clap(1); d.laugh(0.6); yield 90; yield* d.talk([['edie', 'Nice hat.'], ['gus', 'Same hat.']]);
       for (let page = 0; page < 2; page++) {
-        n = 0; yield () => { if (++n === (page ? 260 : 120)) { d.glow('edie', 'C'); d.glow('gus', 'C'); } return n > 60 && (d.hit('edie', C) || d.hit('gus', C)) || n > 2400; };
+        /* turned when both of them have read it */
+        const read = { edie: false, gus: false }; n = 0;
+        yield () => {
+          n++; for (const who of WHO) { if (n === 110) d.glow(who, 'C', page ? 'good night' : 'next'); if (n > 110 && !read[who] && d.hit(who, C)) { read[who] = true; d.lit[who] = null; d.sfx('flick', { who }); } }
+          return (read.edie && read.gus) || n > (page ? 3600 : 2400);
+        };
         d.dim(); d.emit('page', {}); for (let i = 1; i <= 24; i++) { s.drop = 1 - i / 24; yield 1; } if (page) break;
         s.page = 1; for (let i = 1; i <= 34; i++) { s.drop = i / 34; yield 1; }
       }

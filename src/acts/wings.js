@@ -99,9 +99,9 @@
     set(w) { for (const p of w.players) p.mute = 1e9; w.gus.collar = true; },
     *play(d, w) {
       d.exit = 0; d.collar = 1; yield 60; yield* d.talk([['edie', 'Your collar’s up.'], ['gus', 'Is it.']]);
-      w.gus.still = true; w.gus.face = -1; d.glow('edie', 'B', 'over there');
-      yield () => { const near = Math.abs(w.edie.cx - w.gus.cx) < 62; d.lit.edie = near ? { key: 'B', note: '' } : null; return near && w.edie.bow > 0; };
-      d.dim(); w.edie.still = true; d.sfx('cloth'); yield 26; d.collar = 0; yield 40;
+      w.gus.still = true; w.gus.face = -1; d.hint('He won’t do it himself.', 'It takes the other one. Go to him, and bow.', 'Edie: stand beside him, and press the key for BOW (S).');
+      yield () => { const near = Math.abs(w.edie.cx - w.gus.cx) < 62; d.lit.edie = { key: 'B', note: near ? 'his collar' : 'closer' }; return near && w.edie.bow > 0; };
+      d.dim(); d.hint(); w.edie.still = true; d.sfx('cloth'); yield 26; d.collar = 0; yield 40;
       yield* d.talk([['gus', 'Table six.'], ['edie', 'Don’t.'], 16]);
       yield* off(d, w, '…Beginners, please. Sorry. I’d lost my place.');
     },

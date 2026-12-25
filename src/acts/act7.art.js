@@ -115,7 +115,7 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
       const m = mouth(who); LINE.slice(0, n).forEach((t, i) => { const u = i === n - 1 ? ease.inOut(a) : 1, x = lerp(m.x, L.at[i], u), q = lerp(m.y, y, u) - Math.sin(u * Math.PI) * 30; c.font = G.font(SIZE * lerp(0.6, 1, u), 'fat'); c.textAlign = 'center'; c.textBaseline = 'middle'; if (u < 1) { c.lineWidth = 5; c.strokeStyle = PAL.card; c.strokeText(t, x, q); } c.fillStyle = PAL.ink; c.fillText(t, x, q + 1.4); });
     }
     /* a word that met the noise */
-    for (const x of o.lost) { const m = mouth(x.who), t = x.t + r.a, u = clamp(t / 9, 0, 1); c.save(); c.font = G.font(17, 'fat'); c.textAlign = 'center'; c.textBaseline = 'middle'; if (t < 9) { c.fillStyle = PAL.card; c.fillText(x.word, lerp(m.x, HERE.x, u), lerp(m.y, HERE.y, u)); } else { const v = t - 9; c.globalAlpha = alpha * clamp(1 - v / 28, 0, 1); [...x.word].forEach((l, i) => { const k = (i - x.word.length / 2) * 1.1 + (x.who === 'edie' ? -1.6 : 1.6); c.save(); c.translate(HERE.x + k * v, HERE.y + 20 - 2.2 * v + 0.16 * v * v); c.rotate(k * v * 0.06); c.fillStyle = PAL.card; c.fillText(l, 0, 0); c.restore(); }); } c.restore(); }
+    for (const x of o.lost) { const m = mouth(x.who), t = x.t + r.a, u = clamp(t / 9, 0, 1); c.save(); c.font = G.font(17, 'fat'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 4.5; c.strokeStyle = PAL.ink; if (t < 9) { const X = lerp(m.x, HERE.x, u), Y = lerp(m.y, HERE.y, u); c.strokeText(x.word, X, Y); c.fillStyle = PAL.card; c.fillText(x.word, X, Y); } else { const v = t - 9; c.globalAlpha = alpha * clamp(1 - v / 28, 0, 1); [...x.word].forEach((l, i) => { const k = (i - x.word.length / 2) * 1.1 + (x.who === 'edie' ? -1.6 : 1.6); c.save(); c.translate(HERE.x + k * v, HERE.y + 20 - 2.2 * v + 0.16 * v * v); c.rotate(k * v * 0.06); c.strokeText(l, 0, 0); c.fillStyle = PAL.card; c.fillText(l, 0, 0); c.restore(); }); } c.restore(); }
     if (o.on) { const t = o.t + r.a, k = t < 6 ? ease.back(t / 6) : t > 31 ? 1 - (t - 31) / 6 : 1 + Math.sin(t * 0.9) * 0.02; if (k > 0) G.props.beep(r, HERE.x, HERE.y, Math.max(0.01, k * 1.24), Math.sin(o.turn * 2.4) * 0.07); }
     c.restore();
   };
@@ -312,7 +312,7 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
     const c = r.c, w = r.world, gy = gone(r, 'y'), t = r.t;
     for (let y = -(((gy) % 128) + 128) % 128 + S.y - 128; y < F + 34; y += 128) put(c, well(), 0, y);
     FLOOR.forEach((q, i) => {
-      const y = q - gy; if (y < S.y - 14 || y - TOP > F + 40) return; put(c, storey(i), 0, y);
+      const y = q - gy; if (y < S.y - 14 || y - TOP > F + 40) return; put(c, storey(i), 0, y); if (i < 5) shut(r, y, w.lift.loose, i);
       if (i && i < 5) {                                              // a door, and what comes out of it
         const x = DOORX(i), t0 = r.d.tick - (o.teaAt || 0) + r.a, open = o.tea === i ? clamp(Math.min(t0, 130 - t0) / 14, 0, 1) : 0;
         put(c, keep('act7/doorway', () => bake(-24, -84, 48, 86, k => { k.shape(P.rect(-21, -82, 42, 82), { tint: 'card', w: 1.3 }); k.shape(P.rect(-17, -78, 34, 78), { tint: 'ink', w: 1 }); }, { card: 0, seed: 237 })), x, y);
@@ -324,6 +324,15 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
     /* hot air, going up through somebody else's evening */
     if (o.hot) { c.save(); c.lineCap = 'round'; for (let i = 1; i < 6; i++) { const x = (HOLE[i - 1][0] + HOLE[i - 1][1]) / 2, y = FLOOR[i] - gy; for (let q = 0; q < 5; q++) { const u = ((t * 0.012 + q / 5) % 1), yy = y - 6 - u * 116, xx = x - 44 + q * 22; c.globalAlpha = 0.6 * Math.sin(u * Math.PI); c.strokeStyle = PAL.card; c.lineWidth = 3; c.beginPath(); c.moveTo(xx, yy); c.bezierCurveTo(xx + 9, yy - 8, xx - 9, yy - 16, xx, yy - 26); c.stroke(); } } c.restore(); }
     void w;
+  };
+  /* A gate on every floor, and what it says there. When the house jumps, the gates go up and the notices hang by a corner. */
+  const shut = (r, y, loose, i) => {
+    const c = r.c, u = clamp((loose - i * 2) / 12, 0, 1), up = ease.back(u), swing = loose ? 0.95 * u + Math.sin(loose * 0.16) * 0.5 * Math.exp(-loose * 0.02) * u : 0;
+    put(c, keep('act7/notice', () => bake(-8, -8, 86, 44, k => { k.shape(P.rect(-5, -5, 78, 33, 2), { tint: 'card', tone: 'b', gap: 1.8, hw: 0.7, w: 1.3 }); k.text('OUT OF', 34, 9.6, 12.5, { font: 'gothic', color: 'crimson' }); k.text('ORDER', 34, 23, 12.5, { font: 'gothic', color: 'crimson' }); k.shape(P.circle(0, 0, 1.9), { tint: 'gamboge', w: 0.7 }); }, { card: 1, seed: 244 })), 768, y - 84, { turn: swing });          // it hangs from the nail
+   
+    c.save(); c.translate(WALL + 5, y - TOP + 12); c.scale(1, lerp(1, 0.16, up)); put(c, keep('act7/gate', () => bake(-9, -2, 18, TOP - 10, k => {
+      const h = TOP - 14; for (const x of [-6, 6]) k.line(`M${x} 0V${h}`, 2, { even: true, color: 'umber' }); for (let q = 0; q < h - 8; q += 14) k.line(`M-6 ${q}L6 ${q + 14}M6 ${q}L-6 ${q + 14}`, 1.5, { even: true, color: 'gamboge' });
+    }, { card: 1, seed: 243 })), 0, 0); c.restore();
   };
   const smoke2 = (c, x, y, t) => { c.save(); c.strokeStyle = PAL.card; c.lineWidth = 1.6; c.lineCap = 'round'; for (const q of [-3, 3]) { const s = Math.sin(t * 0.1 + q); c.globalAlpha = 0.7; c.beginPath(); c.moveTo(x + q, y); c.quadraticCurveTo(x + q + 4 * s, y - 7, x + q, y - 13); c.stroke(); } c.restore(); };
   const boiler = (r, x, y, hot) => { const c = r.c, b = hot ? Math.sin(r.t * 0.6) * 1.4 : 0; put(c, keep('act7/boiler', () => bake(-54, -112, 108, 114, k => { k.shape('M-10 -84V-112H10V-84Z', { tint: 'iron', tone: 'r', gap: 1.7, hw: 0.9, w: 1.4 }); k.shape('M-44 -6V-58Q-44 -88 0 -88Q44 -88 44 -58V-6Z', { tint: 'sienna', tone: 'column', gap: 2.2, hw: 1, angle: 0.25, w: 1.8 }); k.line('M-44 -58H44M-44 -20H44', 1.6); for (let i = -4; i <= 4; i++) k.shape(P.circle(i * 10, -58, 1.8), { tint: 'pearl', w: 0.7 }); for (const q of [-36, 28]) k.shape(P.rect(q, -7, 9, 8), { tint: 'iron', w: 1.1 }); k.shape(P.circle(24, -72, 8), { tint: 'card', w: 1.2 }); k.line('M24 -72L29 -77', 1.4); k.shape(P.rect(-20, -48, 34, 24, 3), { tint: 'gamboge', w: 1.5 }); k.shape('M-14 -26Q-16 -36 -9 -38Q-8 -44 -2 -44Q0 -38 5 -40Q9 -34 7 -26Z', { tint: 'crimson', w: 1 }); }, { seed: 240 })), x, y, { sx: 1 + b * 0.012, sy: 1 - b * 0.012 }); if (hot) { smoke(r, x - 34, y - 70, 3); smoke(r, x + 34, y - 70, 5); } };

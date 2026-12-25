@@ -53,7 +53,7 @@ module.exports = {
   },
   '8.4': {
     *edie(me, w, d) { yield* K.until(() => lit(me, d, 'B')); yield* K.to(me, 420); yield* K.tap(B); for (;;) { if (lit(me, d, 'C')) yield* K.tap(C); yield 0; } },
-    *gus(me, w, d) { yield* K.until(() => lit(me, d, 'B')); yield* K.to(me, 520); yield* K.tap(B); yield* K.wait(9999); },
+    *gus(me, w, d) { yield* K.until(() => lit(me, d, 'B')); yield* K.to(me, 520); yield* K.tap(B); for (;;) { if (lit(me, d, 'C')) { yield* K.wait(40); yield* K.tap(C); } yield 0; } },
   },
   '8.5': { *edie() { yield* K.wait(9999); }, *gus() { yield* K.wait(9999); } },
 };

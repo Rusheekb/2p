@@ -130,7 +130,7 @@
   /* A string to somebody overhead goes across his face, unless he is put back in front of it. */
   A.face = (r, who) => { const p = r.world[who], call = p.mate.call; if ((p.shape === 'MOON' || p.shape === 'LAMP') && !p.away && call && call.state === 'on' && p.cy < p.mate.y) r.person(p, 0); };
   /* How far to one side somebody's words have to go to stand clear of whatever is at x. */
-  A.below = (p, x) => { const n = p.world.director.lines.find(q => q.who === p.id), h = n ? G.props.layout(view.c, n.text, 15.6 * view.textScale, 236).w / 2 + 74 : 62; return (p.cx < x - 16 ? Math.min(p.cx, x - h) : Math.max(p.cx, x + h)) - p.cx; };
+  A.below = (p, x) => { const n = p.world.director.lines.find(q => q.who === p.id), h = n ? G.props.layout(view.c, n.text, 15.6 * view.textScale, 236).w / 2 + 74 : 62; return (p.cx < x - 16 ? Math.min(p.cx, x - h) : Math.max(p.cx, x + h + 30)) - p.cx; };          // on the right there is a cork, and its key
   /* Keys at his elbow: there is no room over his head. */
   A.nudge = (r, n) => {
     const p = r.world[n.who]; if (p.away) return; const c = r.c, q = r.pos(p), seat = n.who === 'edie' ? 0 : 1, R = p.shape === 'MOON' ? p.w / 2 : 26, y = q.y - (p.shape === 'MOON' ? R + 11 : 50), ks = n.key === 'LR' ? ['L', 'R'] : [n.key], side = q.x > 700 ? -1 : 1;

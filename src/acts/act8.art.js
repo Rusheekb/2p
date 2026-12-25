@@ -142,7 +142,7 @@
   };
   A.windows = (r, d, dt) => {
     const c = r.c, w = d.world, s = d.tele; if (!s) return; const j = r.shake || 0; c.save(); if (j) c.translate(Math.sin(r.t * 2.1) * j * 0.6, Math.cos(r.t * 2.7) * j * 0.6);
-    const town_ = s.town / G.act8.LAMPS; middle(r, d); G.art0.wire(r, 0.42 * (0.3 + 0.7 * town_));
+    const town_ = s.town / G.act8.LAMPS; middle(r, d); G.art0.wire(r, 0.42 * (0.3 + 0.7 * town_)); if (d.tour) A.tour(r, d);
     for (const who of WHO) {
       const p = w[who], q = G.PHONES[who], on = clamp(s.lit[who], 0, 1), h = receiver(r, who, p, s), end = who === 'edie' ? 1 : -1;
       G.art0.corner(r, who, q.x, q.y, { up: s.up[who] > 0.02 ? 1 : 0, lit: on, dim: 0.5 + 0.2 * town_, shake: s.ring[who], held: true, ear: { x: h.x + end * 40 * (1 - h.k) * Math.cos(h.turn), y: h.y + end * 40 * (1 - h.k) * Math.sin(h.turn), turn: h.turn } });
@@ -155,7 +155,7 @@
       const { by, at: u, back } = s.light, to = by === 'edie' ? 'gus' : 'edie', go = (who, v) => { const p = v <= 1 ? G.art0.along(who, v) : G.art0.along(who === 'edie' ? 'gus' : 'edie', 2 - v); G.art0.spark(r, who, p.x, p.y, 1); };
       for (let i = 5; i > 0; i--) { const v = u - i * 0.03; if (v > 0) { const p = v <= 1 ? G.art0.along(by, v) : G.art0.along(to, 2 - v); G.art0.spark(r, by, p.x, p.y, 0.32 - i * 0.05); } } go(by, u); if (back > 0) go(to, back);
     }
-    if (d.tour) A.tour(r, d); if (s.card > 0) cards(r, d); c.restore();
+    if (s.card > 0) cards(r, d); c.restore();
   };
 
   /* ---- the poster, and the two dials on it ---- */
