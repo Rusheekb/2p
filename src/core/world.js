@@ -117,7 +117,7 @@
       if (c.state === 'wait') {
         if (!this.hears(p, q)) { this.end(p, q, 'hush'); return; }      // it never gets through the velvet at all
         /* Too big for the spot? It hangs about until there is room. */
-        if (q.stuck && q.shape === c.word) q.stuck = false;              // still in the costume: it only needed winding up again
+        if (q.stuck && q.shape === c.word) { q.stuck = false; q.linger = 0; }              // still in the costume: it only needed winding up again
         else if (q.flat || (q.shape && !q.revert()) || !q.become(c.word)) { if (!c.told) { c.told = true; this.emit('noroom', { who: q.id, word: c.word }); } return; }
         c.state = 'on'; c.on = 0; q.falling = 0;
         this.emit('turn', { who: q.id, word: c.word, by: p.id });

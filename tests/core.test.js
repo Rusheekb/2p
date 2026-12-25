@@ -161,6 +161,10 @@ test('no room, no change: a cab will not fit, and a toy cab cannot turn back in 
   assert.equal(w.edie.shape, null, 'and turns back on the far side, at ' + w.edie.cx);
 });
 
+test('said again while it lingers, in a tunnel: the toy cab drives on', () => {
+  const w = room(w => { w.floor(FLOOR, [[96, 864]]); w.solid(320, FLOOR - 230, 560, 200); }, 200, 150); w.edie.card = null; w.gus.card = 'TAXI'; w.help.linger = [18, 18];
+  run(w, 60, R, C); assert.ok(w.edie.cx > 400 && w.edie.shape === 'TAXI', 'she is in the tunnel'); run(w, 5, 0, 0); run(w, 60, 0, C); assert.ok(!w.edie.stuck, 'and not stuck there'); const x = w.edie.cx; run(w, 80, L, C); assert.ok(w.edie.cx < x - 60, 'she drives');
+});
 test('a fall costs a couple of seconds, and a bow covers it', () => {
   const w = room(w => w.floor(FLOOR, [[96, 300], [400, 864]]));
   w.edie.place(240, FLOOR); w.gus.place(500, FLOOR); run(w, 20, 0, 0);
