@@ -199,14 +199,14 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
     pots(r, o) { put(r.c, keep('act7/pots', () => bake(-30, -78, 60, 80, k => { stack(k, -25, 50, 44); for (const x of [-15, 0, 15]) k.shape(P.poly([x - 5, -46], [x - 4, -64], [x + 4, -64], [x + 5, -46]), { tint: 'honey', tone: 'r', gap: 1.5, hw: 0.7, w: 1.1 }); }, { seed: 207 })), o.x, o.y); smoke(r, o.x - 15, o.y - 68, 1); smoke(r, o.x + 15, o.y - 68, 2); },
     /* a sweep, who has seen most things but not this */
     sweep(r, o) {
-      const c = r.c, d = o.x - r.pos(r.world.gus).x; o.up = approach(o.up || 0, d < 250 && d > -220 ? 1 : 0.12, 0.045); const y = o.y - 40 + (1 - ease.out(o.up)) * 44;
+      const c = r.c, d = o.x - r.pos(r.world.gus).x; o.up = approach(o.up || 0, d < 250 && d > -220 ? 1 : 0.12, 0.045 * r.dt); const y = o.y - 40 + (1 - ease.out(o.up)) * 44;
       c.save(); c.beginPath(); c.rect(o.x - 50, o.y - 190, 100, 146); c.clip();
       put(c, keep('act7/sweep', () => bake(-24, -88, 48, 92, k => { k.line('M13 0V-66', 2.4); for (let i = 0; i < 13; i++) { const a = -i / 12 * Math.PI; k.line(P.open([13, -68], [13 + Math.cos(a) * 12, -68 + Math.sin(a) * 12]), 1.5); } k.shape('M-13 4V-22Q-12 -30 0 -30Q12 -30 13 -22V4Z', { tint: 'iron', tone: 'r', gap: 1.7, hw: 0.9, w: 1.4 }); k.shape(P.circle(0, -40, 11), { tint: 'flesh', tone: 'round', gap: 1.6, hw: 0.8, w: 1.4 }); k.solid(P.oval(5, -35, 4, 3), 'ink', 0.35); k.solid(P.oval(-6, -42, 2.6, 3), 'ink', 0.3); for (const q of [-4, 4]) k.solid(P.circle(q, -42, 1.7), 'ink'); k.shape(P.oval(0, -35, 2.6, 3.4), { tint: 'wine', w: 0.9 }); k.shape('M-12 -46Q-12 -56 0 -56Q12 -56 12 -46Q0 -50 -12 -46Z', { tint: 'umber', tone: 'r', gap: 1.5, hw: 0.8, w: 1.3 }); k.shape(P.circle(13, -16, 4), { tint: 'flesh', w: 1.1 }); }, { seed: 208 })), o.x, y, { sx: d > 0 ? -1 : 1 }); c.restore();
       put(c, keep('act7/stack', () => bake(-24, -50, 48, 52, k => stack(k, -19, 38, 44), { seed: 209 })), o.x, o.y);
     },
     /* a marmalade cat, minding its own business */
     cat(r, o) {
-      const c = r.c, d = o.x - r.pos(r.world.gus).x, fright = d < 130 && d > -260; o.hop = fright ? (o.hop || 0) + 1 : 0; const y = o.y - (o.hop && o.hop < 26 ? Math.sin(o.hop / 26 * Math.PI) * 34 : 0);
+      const c = r.c, d = o.x - r.pos(r.world.gus).x, fright = d < 130 && d > -260; o.hop = fright ? (o.hop || 0) + r.dt : 0; const y = o.y - (o.hop && o.hop < 26 ? Math.sin(o.hop / 26 * Math.PI) * 34 : 0);
       put(c, keep('act7/cat' + fright, () => bake(-34, -56, 68, 58, k => {
         const m = { tint: 'honey', tone: 'r', gap: 1.8, hw: 0.9, w: 1.5 };
         if (fright) { k.shape('M20 -20Q34 -34 26 -52Q22 -54 20 -48Q24 -36 14 -26Z', m); k.shape('M-20 0V-14Q-20 -40 0 -40Q20 -40 20 -14V0H13V-13Q0 -22 -12 -13V0Z', m); for (let i = 0; i < 7; i++) k.line(`M${-14 + i * 5} ${-36 - Math.sin(i / 6 * 3.1) * 4}l${-2 + i * 0.7} -7`, 1.5); k.shape(P.circle(-19, -27, 10), m); }
@@ -216,7 +216,7 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
     },
     /* a weathercock, which had no idea */
     cock(r, o) {
-      const c = r.c, near = Math.abs(o.x - r.pos(r.world.gus).x) < 170; o.v = approach(o.v || 0, near ? 0.5 : 0.02, near ? 0.05 : 0.006); o.a = (o.a || 0) + o.v;
+      const c = r.c, near = Math.abs(o.x - r.pos(r.world.gus).x) < 170; o.v = approach(o.v || 0, near ? 0.5 : 0.02, (near ? 0.05 : 0.006) * r.dt); o.a = (o.a || 0) + o.v * r.dt;
       put(c, keep('act7/cockpole', () => bake(-20, -66, 40, 68, k => { k.shape('M-16 0L-3 -26H3L16 0Z', { tint: 'slate', tone: 'r', gap: 1.8, hw: 0.8, w: 1.3 }); k.line('M0 -24V-64', 2.6); k.text('N', -14, -36, 9, { font: 'fat' }); k.text('S', 14, -36, 9, { font: 'fat' }); k.line('M-10 -42H10', 1.6); }, { seed: 211 })), o.x, o.y);
       put(c, keep('act7/cock', () => bake(-28, -34, 56, 38, k => { k.shape('M-24 0H24V-3H-24Z', { tint: 'gamboge', w: 1 }); k.shape('M18 -7L28 -1.5L18 4Z', { tint: 'gamboge', w: 1.1 }); k.shape('M-16 -4Q-26 -14 -22 -28Q-12 -26 -10 -16Q0 -14 4 -20Q4 -28 11 -29L18 -24L12 -21Q14 -6 2 -4Z', { tint: 'gamboge', tone: 'b', gap: 1.6, hw: 0.8, w: 1.4 }); k.shape('M6 -29Q8 -35 11 -30Q14 -34 14 -28Z', { tint: 'crimson', w: 1 }); k.solid(P.circle(11, -25.6, 1.1), 'ink'); }, { seed: 212 })), o.x, o.y - 62, { sx: Math.cos(o.a) });
     },

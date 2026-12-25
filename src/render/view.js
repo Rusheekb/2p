@@ -67,7 +67,7 @@
       if (w.pan && !d.change) for (const f of this.fx) if (f.kind !== 'beeps') { f.x -= w.pan.dx; f.y -= w.pan.dy; }       // when the town moves, its dust moves with it
       this.house.lean += (d.house.lean - this.house.lean) * 0.1; this.house.empty = d.house.empty || 0;
       this.house.regulars = d.def.then ? [] : d.memo.regulars; this.house.gone = d.house.gone || []; this.house.hat = d.house.hat; this.house.step(1);
-      this.cueUp = approach(this.cueUp, d.cueText && !d.change ? 1 : 0, 0.05); if (d.cueText) this.cueText = d.cueText;
+      this.cueUp = approach(this.cueUp, d.cueText && !d.change ? 1 : 0, 0.05); if (d.cueText) this.cueText = G.props.named(d.cueText);
     }
     hear(e, d, w) {
       const p = e.who && w[e.who];
@@ -102,7 +102,7 @@
     blank() { const c = this.c; c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); }
     /* ---- one frame ---- */
     draw(d, a, dt) {
-      const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then;
+      const c = this.c; this.d = d; this.a = a; this.dt = dt; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then;
       c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
       if (d.def.bare) { this.bare(d, dt); return; } this.near = null; this.rush = d.change && d.change.whip ? this.rushing(d.change, w) : null;
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
@@ -325,12 +325,12 @@
       const w = d.world, used = [];
       const list = d.lines.slice().sort((p, q) => q.t - p.t);
       for (let i = list.length - 1; i >= 0; i--) {
-        const n = list[i], p = w[n.who]; let x, y;
+        const n = list[i], p = w[n.who]; let x, y, side = 0;
         const at = typeof n.at === 'function' ? n.at() : n.at || (d.voices && d.voices[n.who]) || null;
-        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h - (p.sunk || 0)) + tag, o = this.seenAt(q.x, q.y - h - 4); x = o.x; y = o.y; if (p.away) y = S.floor; } else { x = 480; y = 200; }
+        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h - (p.sunk || 0)) + tag, o = this.seenAt(q.x, q.y - h - 4); x = o.x; y = o.y; if (p.away) y = S.floor; else if (p.mate.ground === p && !p.mate.away && !p.mate.unseen) side = x > S.W / 2 ? -1 : 1; } else { x = 480; y = 200; }
         let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
-        for (let k = 0; k < 4; k++) { const bx = clamp(x, S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
-        used.push(Object.assign(G.props.balloon(this, n, x, y, up), { who: n.who }));
+        for (let k = 0; k < 4; k++) { const bx = clamp(x + side * (bw / 2 + 18), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
+        used.push(Object.assign(G.props.balloon(this, n, x, y, up, side), { who: n.who }));
       }
       this.boxes = used;
     }

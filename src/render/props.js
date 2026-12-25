@@ -43,13 +43,14 @@
     if (ty < y) { /* spoken from above */ }
     c.closePath();
   }
-  /* One line of speech. (x, y) is the mouth. Returns the box used, so that two never overlap. */
-  props.balloon = function (r, n, x, y, up) {
+  /* One line of speech. (x, y) is the mouth. Returns the box used, so that two never overlap.
+     side: -1 or 1 to talk from beside somebody, because there is somebody else standing on them. */
+  props.balloon = function (r, n, x, y, up, side) {
     const c = r.c, size = (n.big ? 21 : 15.6) * (r.textScale || 1), o = props.layout(c, n.text, size, n.big ? 330 : 236);
     const padx = 12, pady = 7, w = o.w + padx * 2, h = o.h + pady * 2, S = G.STAGE;
-    const cx = clamp(x, S.x + w / 2 + 6, S.r - w / 2 - 6), by = Math.max(y - 13 - (up || 0), S.y + 42 + h), top = by - h;
+    const cx = clamp(x + (side || 0) * (w / 2 + 18), S.x + w / 2 + 6, S.r - w / 2 - 6), by = Math.max(y - 13 - (up || 0), S.y + 42 + h), top = by - h;
     const tin = clamp(n.t / 7, 0, 1), out = clamp((n.life - n.t) / 7, 0, 1), k = ease.back(tin) * (0.6 + 0.4 * out);
-    c.save(); c.globalAlpha = Math.min(1, tin * 2) * out; c.translate(x, y); c.scale(k, k); c.translate(-x, -y);
+    x += (side || 0) * 12; c.save(); c.globalAlpha = Math.min(1, tin * 2) * out; c.translate(x, y); c.scale(k, k); c.translate(-x, -y);
     c.lineJoin = 'round';
     blob(c, cx - w / 2 + 2, top + 2.6, w, h, x + 1, y + 1); c.fillStyle = 'rgba(27,20,16,0.28)'; c.fill();
     blob(c, cx - w / 2, top, w, h, x, y); c.lineWidth = 4.6; c.strokeStyle = PAL.card; c.stroke(); c.fillStyle = PAL.card; c.fill();
@@ -64,6 +65,9 @@
   props.beep = (r, x, y, k, turn) => put(r.c, keep('fx/beep', () => bake(-44, -30, 88, 60, q => { q.shape(P.star(0, 0, 41, 27, 11, 0.02).map(r => ({ closed: true, pts: r.pts.map(([px, py]) => [px, py * 0.66]) })), { tint: 'crimson', tone: 'br', dark: 0.5, gap: 2.4, hw: 0.8, w: 1.8 }); q.text('BEEP', 0, 6, 17, { font: 'fat', color: 'card' }); }, { seed: 84 })), x, y, { sx: k, sy: k, turn: turn || 0 });
 
   /* ---- keys ---- */
+  /* Hints are written with the usual keys. If somebody has changed theirs, or picked up a gamepad, say those. */
+  const USUAL = { W: [0, 'J'], S: [0, 'B'], '↑': [1, 'J'], '↓': [1, 'B'] };
+  props.named = text => text.replace(/(?<![’'\w])[WS](?![’'\w])|[↑↓]/g, k => G.input.label(...USUAL[k]));
   props.keycap = function (r, x, y, label, o) {
     o = o || {};
     const c = r.c, size = o.size || 13, wide = Math.max(size * 1.75, (() => { c.font = G.font(size * 1.12, 'gothic'); return c.measureText(label).width; })() + size * 0.95), h = size * 1.62, d = o.down ? 1.6 : 0;

@@ -241,7 +241,7 @@
         this.dim();
         const size = t < 62 ? 0.4 : t < 215 ? 1 : 0.5, how = t < 62 ? 'quick' : t < 215 ? 'perfect' : 'late';
         this.lines = this.lines.filter(n => n.who !== a);
-        w[a].guise = g.two; w[a].guiseT = this.tick; this.speak(b, g.second, { life: 150, big: true, up: 16 }); this.emit('turn', { who: a, word: g.two, gag: true });
+        w[a].guise = g.two; w[a].guiseT = this.tick; this.speak(b, g.second, { life: Math.min(150, 60 + g.second.length * 2.4), big: true, up: 16 }); this.emit('turn', { who: a, word: g.two, gag: true });
         this.gag.state = 'done'; this.gag.t = 0; this.house.lean = 0;
         yield 10;
         this.emit('rimshot', {}); this.laugh(size); if (size === 1) this.clap(0.8);
