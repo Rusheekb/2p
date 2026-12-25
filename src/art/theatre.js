@@ -126,7 +126,7 @@
 
   class House {
     constructor(seed) {
-      const r = new Rng(seed || 8); this.t = 0; this.energy = 0; this.lean = 0; this.seats = []; this.regulars = []; this.empty = 0; this.claps = 0; this.cough = 0;
+      const r = new Rng(seed || 8); this.t = 0; this.energy = 0; this.lean = 0; this.seats = []; this.regulars = []; this.empty = 0; this.claps = 0; this.cough = 0; this.gone = []; this.here = {}; this.hat = 0;
       for (let row = 0; row < 2; row++) { const n = row ? 17 : 16; for (let i = 0; i < n; i++) this.seats.push({ x: (i + (row ? 0.5 : 0.85)) * (S.W / (n + (row ? 0 : 0.7))) + r.range(-7, 7), row, kind: r.pick(HAIR), s: r.range(0.88, 1.06) * (row ? 1.12 : 0.95), ph: r.range(0, TAU), sp: r.range(0.8, 1.25), here: 1, d: r.range(0, 1), hop: 0 }); }
       /* the Tall Hat, at the back, before he moves up to the front */
       this.tall = this.seats.filter(s => !s.row).reduce((a, s) => (Math.abs(s.x - 716) < Math.abs(a.x - 716) ? s : a)); this.tall.x = 716; this.tall.kind = 'hatman'; this.tall.s = 1; this.tall.d = 2;
@@ -138,7 +138,7 @@
     step(dt) {
       this.t += dt; this.energy *= Math.pow(0.978, dt); this.claps *= Math.pow(0.985, dt);
       for (const s of this.seats) { s.hop *= Math.pow(0.975, dt); const gone = s === this.tall ? this.regulars.includes('hatman') || this.empty > 2 : s.d < this.empty; s.here = approach(s.here, gone ? 0 : 1, 0.018 * dt); }
-      this.goneR = this.goneR || this.regulars.map(() => 1);
+      for (const k of this.regulars) this.here[k] = approach(this.here[k] === undefined ? 1 : this.here[k], this.gone.includes(k) ? 0 : 1, 0.014 * dt);
     }
     draw(c, lit) {
       const base = S.H - 6; c.save();
@@ -151,7 +151,9 @@
         for (const s of this.seats) if (s.row === row) one(s.kind, s.x, base - (row ? 0 : 27), s.s, s.ph, s.sp, s.hop, s.here);
         if (!row) { c.fillStyle = 'rgba(18,8,14,0.35)'; c.fillRect(0, S.H - 80, S.W, 80); }
       }
-      this.regulars.forEach((kind, i) => one(kind, 268 + i * 106, base + 2, 1.24, i * 1.7, 1, this.energy * 0.5, this.empty > 1 + i * 0.2 ? 0 : 1));
+      this.regulars.forEach((kind, i) => one(kind, 268 + i * 106, base + 2, 1.24, i * 1.7, 1, this.energy * 0.5, this.here[kind] === undefined ? 1 : this.here[kind]));
+      /* a hat, on a seat */
+      if (this.hat) put(c, keep('house/hat', () => bake(-32, -62, 64, 66, k => { k.solid('M-26 -4Q0 2 26 -4V0Q0 6 -26 0Z', '#120c10'); k.solid('M-15 -58H15L13 -3H-13Z', '#120c10'); }, { card: 0, grain: 0, seed: 3 })), 268 + Math.max(0, this.regulars.indexOf('hatman')) * 106, base - 6, { sx: 1.16, sy: 1.16, turn: -0.05 });
       /* the footlights catch the edges of their heads */
       if (lit > 0) { const g = c.createLinearGradient(0, S.H - 92, 0, S.H - 30); g.addColorStop(0, `rgba(255,205,120,${0.16 * lit})`); g.addColorStop(1, 'rgba(255,205,120,0)'); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(0, S.H - 92, S.W, 66); }
       c.restore();

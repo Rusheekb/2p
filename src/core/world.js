@@ -90,7 +90,7 @@
     }
     start(p, q) {
       if (p.away || p.mute || p.flat) return;
-      if (!p.card) { this.emit('dots', { who: p.id }); return; }
+      if (!p.card || G.WORDS[p.card].mum) { this.emit('dots', { who: p.id }); return; }       // nothing to say, or not allowed to say it
       const other = q.call;
       p.call = { word: p.card, t: 0, state: 'fly', quiet: 0 };
       this.emit('call', { who: p.id, word: p.card });

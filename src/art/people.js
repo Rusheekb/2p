@@ -7,6 +7,9 @@
   const { clamp, lerp, approach, TAU } = G.util;
 
   const MOODS = ['plain', 'glad', 'laugh', 'shout', 'worry', 'sad', 'shut', 'smug'];
+  /* Their hair, now and thirteen years ago. */
+  const NOW = { key: '', edie: 'pearl', gus: 'pearl', brow: 'slate' }, THEN = { key: 'then/', edie: 'sienna', gus: 'umber', brow: 'ink' };
+  let year = NOW;
 
   /* ---- faces ----
      Drawn round the middle of the face, about 9 units in radius. Pupils are added live, so eyes can look about. */
@@ -34,7 +37,7 @@
     }
     const lift = { plain: 0, glad: -0.8, laugh: -1.4, shout: -1.6, worry: -0.6, sad: -0.2, shut: 0.4, smug: 0 }[mood], tilt = { worry: 1.5, sad: 1.7, shout: -0.5, smug: -0.9 }[mood] || 0;
     const w = who === 'edie' ? 1.15 : 1.9;
-    EYES[who].forEach(([x, y, rx, ry], i) => { const s = i ? 1 : -1, by = y - ry - 1.7 + lift; k.line(`M${x - rx - 0.3} ${by + (s < 0 ? tilt : -tilt) * 0.6 + 0.5}Q${x} ${by - 1.3} ${x + rx + 0.4} ${by + (s < 0 ? -tilt : tilt) * 0.6 + (mood === 'smug' && i ? -1 : 0.3)}`, w, { color: who === 'gus' ? 'slate' : 'ink' }); });
+    EYES[who].forEach(([x, y, rx, ry], i) => { const s = i ? 1 : -1, by = y - ry - 1.7 + lift; k.line(`M${x - rx - 0.3} ${by + (s < 0 ? tilt : -tilt) * 0.6 + 0.5}Q${x} ${by - 1.3} ${x + rx + 0.4} ${by + (s < 0 ? -tilt : tilt) * 0.6 + (mood === 'smug' && i ? -1 : 0.3)}`, w, { color: who === 'gus' ? year.brow : 'ink' }); });
   }
   function faceEdie(k, mood) {
     k.shape('M-8.4 -3Q-8.6 -9.6 0 -9.8Q8.6 -9.6 8.8 -2Q9 5 4.6 8.4Q1.6 10.2 -1.6 9Q-8 6 -8.4 -3Z', { tint: 'flesh', tone: 'l', dark: 0.24, gap: 1.8, hw: 0.6, w: 1.1 });
@@ -49,7 +52,7 @@
     eyesOf(k, 'gus', mood); mouthOf(k, 'gus', mood);
     /* the moustache: a walrus of the old school */
     const up = mood === 'laugh' || mood === 'glad' ? -0.9 : mood === 'sad' || mood === 'worry' ? 0.8 : 0;
-    k.shape(`M2.6 2.6Q-0.6 1.6 -4 ${4 + up}Q-7.4 ${6.6 + up} -8 ${8.2 + up * 1.6}Q-3.6 ${8.6 + up} 0 6.6Q1.6 5.8 2.8 5.2Q4.2 5.8 5.8 6.6Q9 ${8.4 + up} 12.4 ${7.4 + up * 1.6}Q10.8 ${5.2 + up} 8.8 ${3.8 + up}Q5.8 1.6 2.6 2.6Z`, { tint: 'pearl', tone: 'b', dark: 0.9, gap: 1.3, hw: 0.7, angle: 0.3, w: 1.05 });
+    k.shape(`M2.6 2.6Q-0.6 1.6 -4 ${4 + up}Q-7.4 ${6.6 + up} -8 ${8.2 + up * 1.6}Q-3.6 ${8.6 + up} 0 6.6Q1.6 5.8 2.8 5.2Q4.2 5.8 5.8 6.6Q9 ${8.4 + up} 12.4 ${7.4 + up * 1.6}Q10.8 ${5.2 + up} 8.8 ${3.8 + up}Q5.8 1.6 2.6 2.6Z`, { tint: year.gus, tone: 'b', dark: 0.9, gap: 1.3, hw: 0.7, angle: 0.3, w: 1.05 });
     k.shape(P.oval(4.2, 0.9, 2.9, 2.3), { tint: 'blush', w: 0.95, wob: 0.15 });
   }
   const FACE = { edie: faceEdie, gus: faceGus };
@@ -57,7 +60,7 @@
   /* A face on its own, for costumes. `big` is for moons. */
   function face(who, mood, big) {
     const s = big || 1;
-    return keep(`face/${who}/${mood}/${s}`, () => bake(-14 * s, -14 * s, 28 * s, 28 * s, k => k.at(0, 0, () => FACE[who](k, mood), s), { card: 0, seed: who === 'edie' ? 3 : 4, grain: 0.2 }));
+    return keep(`face/${year.key}${who}/${mood}/${s}`, () => bake(-14 * s, -14 * s, 28 * s, 28 * s, k => k.at(0, 0, () => FACE[who](k, mood), s), { card: 0, seed: who === 'edie' ? 3 : 4, grain: 0.2 }));
   }
   /* Pupils, looking somewhere. look is [-1..1, -1..1], already flipped to match the face. */
   function pupils(c, who, mood, look, s, x, y) {
@@ -75,22 +78,22 @@
   }
   function headEdie(k, mood, bare) {
     /* silver curls behind, face, curls in front */
-    for (const [x, y, r] of [[-8.6, -12.6, 4], [-10.4, -7.6, 4.1], [-9.2, -2.6, 3.7], [-6.6, -16.4, 3.8]]) { k.shape(P.circle(x, y, r), { tint: 'pearl', tone: 'round', gap: 1.4, hw: 0.7, w: 1 }); k.line(P.arc(x, y, r * 0.5, 0.05, 0.8), 0.7); }
+    for (const [x, y, r] of [[-8.6, -12.6, 4], [-10.4, -7.6, 4.1], [-9.2, -2.6, 3.7], [-6.6, -16.4, 3.8]]) { k.shape(P.circle(x, y, r), { tint: year.edie, tone: 'round', gap: 1.4, hw: 0.7, w: 1 }); k.line(P.arc(x, y, r * 0.5, 0.05, 0.8), 0.7); }
     k.at(1, -8.8, () => faceEdie(k, mood));
-    for (const [x, y, r] of [[-5.6, -17, 3.2], [-0.8, -18.2, 3.1], [4.2, -17.8, 2.9], [8.4, -15.8, 2.5]]) { k.shape(P.circle(x, y, r), { tint: 'pearl', tone: 'round', gap: 1.4, hw: 0.7, w: 0.95 }); k.line(P.arc(x, y, r * 0.45, 0.1, 0.8), 0.65); }
+    for (const [x, y, r] of [[-5.6, -17, 3.2], [-0.8, -18.2, 3.1], [4.2, -17.8, 2.9], [8.4, -15.8, 2.5]]) { k.shape(P.circle(x, y, r), { tint: year.edie, tone: 'round', gap: 1.4, hw: 0.7, w: 0.95 }); k.line(P.arc(x, y, r * 0.45, 0.1, 0.8), 0.65); }
     if (!bare) k.at(0.4, 0, () => hat(k, 'edie', -18.6, 11.4, 7.2), 1, -0.05);
   }
   function headGus(k, mood, bare) {
     k.shape('M-9.4 -14Q-13 -12 -12 -7.4Q-10.4 -5.6 -8.4 -7Z', { tint: 'flesh', w: 1 });                 // an ear
     k.at(1.6, -9.6, () => faceGus(k, mood));
-    k.shape('M-9.6 -18.6Q-12.6 -14.4 -10 -10.6Q-7.4 -13.4 -8 -18.4Z', { tint: 'pearl', tone: 'b', gap: 1.2, hw: 0.7, w: 0.95 });
-    if (bare) k.shape('M-8 -18Q-2 -22.6 4 -20.4Q9 -19 10.6 -15.4Q3 -18.6 -8 -17Z', { tint: 'pearl', tone: 'b', gap: 1.2, hw: 0.6, w: 0.95 });
+    k.shape('M-9.6 -18.6Q-12.6 -14.4 -10 -10.6Q-7.4 -13.4 -8 -18.4Z', { tint: year.gus, tone: 'b', gap: 1.2, hw: 0.7, w: 0.95 });
+    if (bare) k.shape('M-8 -18Q-2 -22.6 4 -20.4Q9 -19 10.6 -15.4Q3 -18.6 -8 -17Z', { tint: year.gus, tone: 'b', gap: 1.2, hw: 0.6, w: 0.95 });
     else hat(k, 'gus', -19.2, 15, 11.4);
   }
   const HEAD = { edie: headEdie, gus: headGus };
   /* People are sometimes looked at closely, so they are kept a little sharper than the scenery. */
   const sharp = make => { const k = G.ink.scale; G.ink.scale = Math.min(3, k * 1.45); try { return make(); } finally { G.ink.scale = k; } };
-  const head = (who, mood, bare) => keep(`head/${who}/${mood}/${bare ? 1 : 0}`, () => sharp(() => bake(-19, -34, 38, 40, k => HEAD[who](k, mood, bare), { seed: who === 'edie' ? 11 : 12 })));
+  const head = (who, mood, bare) => keep(`head/${year.key}${who}/${mood}/${bare ? 1 : 0}`, () => sharp(() => bake(-19, -34, 38, 40, k => HEAD[who](k, mood, bare), { seed: who === 'edie' ? 11 : 12 })));
 
   /* ---- the rest of them ---- */
   const parts = {
@@ -225,5 +228,5 @@
     hide(to) { to.a1 = -2.5; to.a2 = -2.6; to.nod = 0.35; to.bob = 4; },
   };
 
-  G.people = { MOODS, sharp, face, pupils, head, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
+  G.people = { set then(on) { year = on ? THEN : NOW; }, get hair() { return year; }, MOODS, sharp, face, pupils, head, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
 })(globalThis.G = globalThis.G || {});

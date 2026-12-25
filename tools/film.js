@@ -29,7 +29,7 @@ const root = path.join(__dirname, '..');
     const run = (code, name) => { const m = { exports: {} }; new Function('module', 'exports', 'require', code)(m, m.exports, n => (/load$/.test(n) ? load : /bots$/.test(n) ? mods.bots : {})); return (mods[name] = m.exports); };
     run(bots, 'bots'); const pair = run(mine, 'mine')[id], K = mods.bots.K; if (!pair) throw new Error('no pretend players for ' + id);
     if (game.d.def.id !== id) throw new Error('no scene ' + id);
-    const F = window.FILM = { t: 0, over: false, said: '' }, d = game.d, start = d.index; let wd = null, play = null, man = null; game.todo = [];
+    Object.assign(game.d.memo, mods.mine.memo, pair.memo); const F = window.FILM = { t: 0, over: false, said: '' }, d = game.d, start = d.index; let wd = null, play = null, man = null; game.todo = [];
     const n = g => { if (!g) return 0; const r = g.next(); return r.done ? 0 : r.value | 0; };
     if (d.game) d.game = { ui: null };                            // nobody is here to type
     F.step = () => {

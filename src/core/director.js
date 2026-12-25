@@ -21,7 +21,7 @@
 
   /* What the evening remembers: the word Gus forgot, whether it has been told, who was the front of the
      camel, what they called the Special, who has been won over, and what is still waiting to be said. */
-  const blankMemo = () => ({ word: '', told: false, front: '', special: '', regulars: [], notes: ['', ''], best: '', nights: 0, towns: 0 });
+  const blankMemo = () => ({ word: '', told: false, front: '', special: '', regulars: [], notes: ['', ''], timed: {}, nights: 0, towns: 0 });
 
   const CHANGE = 74;                  // ticks for one set to fly out and the next to fly in
   const HINTS = [55 * 60, 95 * 60, 140 * 60];
@@ -41,7 +41,7 @@
       this.lit = { edie: null, gus: null };              // which key glows for whom
       this.board = 'CALL ME A TAXI';
       this.marksAt = null; this.cueT = 0; this.cue = null; this.cueLevel = 0;
-      this.change = null; this.sheet = null; this.done = false; this.house = { empty: 0, lean: 0 };
+      this.change = null; this.sheet = null; this.done = false; this.house = { empty: 0, lean: 0, gone: [], hat: 0 };
       this.pad = [0, 0]; this.was = [0, 0]; this.fade = 0; this.fadeStay = false;
     }
     /* Forget the whole evening and begin again. */
@@ -62,7 +62,7 @@
       for (const p of w.players) { if (!p.home) p.home = { x: p.cx, feet: p.feet }; p.safe = { x: p.cx, feet: p.feet }; }
       this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.cue = null; this.cueT = 0; this.cueLevel = 0; this.sheet = null; this.fadeStay = false;
       this.light.darkTo = def.dark || 0; this.light.footTo = def.foot === undefined ? 1 : def.foot; this.light.spotsTo = 0; this.light.tone = def.tone || '#0c1626'; this.light.pennyTo = def.penny || 0;
-      this.house.lean = 0; this.flood = null; this.voices = {}; this.gag = null; this.flash = null;
+      Object.assign(this.house, { lean: 0, empty: def.empty ? 1 : 0, gone: def.empty ? this.memo.regulars.slice() : [], hat: def.hat || 0 }); this.flood = null; this.voices = {}; this.gag = null; this.flash = null;
       this.board = def.board || this.board;
       this.emit('scene', { id: def.id, act: def.act, music: def.music });
       if (old && !straight && prev && prev.act === def.act && !def.cut) this.change = { t: 0, from: old, set: was, last: { edie: [old.edie.cx, old.edie.feet], gus: [old.gus.cx, old.gus.feet] }, sameSet: was === this.set };
@@ -142,6 +142,8 @@
       const i = this.memo.regulars.indexOf(who), at = i >= 0 ? { x: 268 + i * 106, y: who === 'hatman' ? 474 : 492 } : { x: 716, y: 462 };
       return this.speak(who, text, Object.assign({ at }, o));
     }
+    /* The same, and wait for it. */
+    *voice(who, text, o) { const n = this.heckle(who, text, o); yield Math.round(n.life * 0.92); }
     *say(who, text, o) { const n = this.speak(who, text, o); yield Math.max(8, Math.round(n.life * (o && o.over ? 0.55 : 0.92))); if (this.world[who] && (!o || !o.keep)) this.world[who].mood = 'plain'; }
     /* A run of lines, back and forth: talk([['edie', 'Nice hat.'], ['gus', 'Same hat.', { mood: 'glad' }]]) */
     *talk(list) { for (const x of list) { if (typeof x === 'number') yield x; else yield* this.say(...x); } }
@@ -230,7 +232,7 @@
         this.gag.state = 'done'; this.gag.t = 0; this.house.lean = 0;
         yield 10;
         this.emit('rimshot', {}); this.laugh(size); if (size === 1) this.clap(0.8);
-        w.stats.gags = (w.stats.gags || 0) + 1; if (how === 'perfect') w.stats.perfect = (w.stats.perfect || 0) + 1;
+        w.stats.gags = (w.stats.gags || 0) + 1; if (how === 'perfect') w.stats.perfect = (w.stats.perfect || 0) + 1; this.memo.timed[name] = how;
         this.emit('gag', { name, how });
         const long = g.long || 138;
         for (let i = 11; i < long; i++) { this.gag.t = i; if (g.cues) for (const [at, sound, o] of g.cues) if (at === i) this.sfx(sound, o); yield 1; }

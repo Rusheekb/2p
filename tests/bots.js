@@ -59,7 +59,7 @@ const K = {
 function play(id, bots, o) {
   o = Object.assign({ limit: 60 * 60 * 4, seed: 7 }, o);
   load('acts/' + fileOf(id));
-  const d = new G.Director(Object.assign({ seed: o.seed }, o.director)); if (o.memo) Object.assign(d.memo, o.memo); if (o.names) d.names = o.names;
+  const d = new G.Director(Object.assign({ seed: o.seed }, o.director)); Object.assign(d.memo, bots.memo, o.memo); if (o.names) d.names = o.names;
   const i = G.sceneAt(id); if (i < 0) throw new Error('no scene ' + id);
   d.open(i, true); d.curtain = d.curtainTo = 1;
   const heard = [], kinds = {}, lines = []; let w = d.world;

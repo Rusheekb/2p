@@ -64,7 +64,7 @@
       for (const f of this.fx) { f.t++; if (f.vx !== undefined) { f.x += f.vx; f.y += f.vy; if (f.g) f.vy += f.g; if (f.spin) f.a += f.spin; if (f.floor && f.y > f.floor && f.vy > 0) { f.y = f.floor; f.vy *= -0.3; f.vx *= 0.6; f.spin *= 0.4; } } }
       this.fx = this.fx.filter(f => f.t < f.life);
       this.house.lean += (d.house.lean - this.house.lean) * 0.1; this.house.empty = d.house.empty || 0;
-      this.house.regulars = d.memo.regulars; this.house.step(1);
+      this.house.regulars = d.def.then ? [] : d.memo.regulars; this.house.gone = d.house.gone || []; this.house.hat = d.house.hat; this.house.step(1);
       this.cueUp = approach(this.cueUp, d.cueText && !d.change ? 1 : 0, 0.05); if (d.cueText) this.cueText = d.cueText;
     }
     hear(e, d, w) {
@@ -99,7 +99,7 @@
 
     /* ---- one frame ---- */
     draw(d, a, dt) {
-      const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return;
+      const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then;
       c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
       if (d.def.bare) { this.bare(d, dt); return; } this.near = null;
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
@@ -117,9 +117,11 @@
       c.restore();
       put(c, T.arch(), 0, 0); put(c, T.lip(), 0, 0); T.footlights(c, d.light.foot * (0.97 + 0.03 * Math.sin(this.t * 0.9)));
       G.props.word(c, d.board, 480, 29.4, 15.5, 208);
+      if (d.def.edge) d.def.edge(this, d, dt);                    // somebody sitting on the front of the stage
       this.house.draw(c, 0.25 + 0.75 * d.light.foot);
       const cards = d.def.cards !== false;
       G.props.cardFrame(this, 'edie', 32, 236, cards); G.props.cardFrame(this, 'gus', S.W - 32, 236, cards);
+      put(c, keep('cue/hood', () => bake(-34, -22, 68, 26, k => { k.shape('M-31 3Q-31 -19 0 -20Q31 -19 31 3Z', { tint: 'umber', tone: 'round', gap: 2, hw: 1, w: 1.6 }); k.shape('M-22 3Q-22 -11 0 -12Q22 -11 22 3Z', { tint: 'ink', w: 1 }); }, { card: 0, seed: 86 })), 480, S.floor + 36);       // the prompt box
       this.colour(d);
       this.missCue(d);
       if (!d.change) { this.words(d); this.prompts(d); }
@@ -319,7 +321,6 @@
     }
     missCue(d) {
       const c = this.c, u = ease.back(this.cueUp), y = S.floor + 33;
-      put(c, keep('cue/hood', () => bake(-34, -22, 68, 26, k => { k.shape('M-31 3Q-31 -19 0 -20Q31 -19 31 3Z', { tint: 'umber', tone: 'round', gap: 2, hw: 1, w: 1.6 }); k.shape('M-22 3Q-22 -11 0 -12Q22 -11 22 3Z', { tint: 'ink', w: 1 }); }, { card: 0, seed: 86 })), 480, y + 3);
       if (this.cueUp <= 0.01) return;
       const size = 15.6 * this.textScale, o = G.props.layout(c, this.cueText, size, 330), w = Math.max(150, o.w + 34), h = o.h + 22, cy = y - 24 - h / 2 + (1 - u) * (h + 40);
       c.save(); c.beginPath(); c.rect(0, 0, S.W, y - 6); c.clip();
