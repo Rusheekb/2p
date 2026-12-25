@@ -39,10 +39,11 @@ const LIMIT = 60 * 60 * 6;                                           // six minu
     if (from) game.go(G.sceneAt(from));
   }, [read('bots.js'), files.map(f => read('acts/' + f)), from]);
 
-  let r, last = null, n = 0; const t0 = Date.now(); if (shots) fs.mkdirSync(shots, { recursive: true });
+  let r; const t0 = Date.now(), looks = {}; if (shots) fs.mkdirSync(shots, { recursive: true });
   for (;;) {
-    r = await page.evaluate(() => window.EVENING.go(600)); const s = r.was;
-    if (last && last.id !== s.id) n = 0; last = s; n += 600; if (shots && n === 1200) { await page.evaluate(() => G.game.view.draw(G.game.d, 1, 1)); await page.screenshot({ path: path.join(shots, s.id + '.png') }); }
+    r = await page.evaluate(() => window.EVENING.go(300)); const s = r.was;
+    /* five seconds in, ten, and twenty: the last of them is kept */
+    if (shots && r.id === s.id && !r.over && !r.bad && [1, 2, 4].includes(looks[s.id] = (looks[s.id] || 0) + 1)) { await page.evaluate(() => G.game.view.draw(G.game.d, 1, 1)); await page.screenshot({ path: path.join(shots, s.id + '.png') }); }
     if (r.id !== s.id || r.over) { console.log(s.id.padEnd(9), String(Math.round(s.ticks / 60)).padStart(4) + 's', '  falls so far', s.falls, r.saved ? '' : '  (nothing saved)'); if (r.over || r.id === to) break; }
     if (r.bad || s.ticks > LIMIT) { console.log('STUCK in', s.id, 'after', Math.round(s.ticks / 60) + 's.', r.bad || '', '\n  ', JSON.stringify(r.at), r.lines.join(' / ')); await page.evaluate(() => G.game.view.draw(G.game.d, 1, 1)); await page.screenshot({ path: path.join(shots || require('os').tmpdir(), 'stuck.png') }); errs.push('did not finish'); break; }
   }

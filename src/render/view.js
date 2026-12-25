@@ -230,11 +230,13 @@
       const g = this.d && this.d.gag, def = g && g.state === 'done' && p.guise && G.GAGS[g.name]; if (!def || !def.act) return {};
       return (def.act(g.t + this.a, p.world[g.b].cx - p.world[g.a].cx) || {})[p.id === g.a ? 'a' : 'b'] || {};
     }
+    /* Whoever is holding a word turns to the person they are holding. */
+    facing(p) { const dx = p.mate.cx - p.cx; return p.call && !p.shape && !p.pose && !p.reaching && Math.abs(p.vx) < 0.15 && Math.abs(dx) > 16 ? Math.sign(dx) : p.face; }
     person(p, dt) {
       const L = this.live[p.id], q = this.pos(p), c = this.c, pup = this.puppet(p.id); if (p.away || p.unseen) return;
       const mood = p.mood || 'plain', st = { mood: this.moodOf(p, pup), look: L.look, t: this.t, roll: L.roll, tilt: 0, age: p.age };
       const lookAt = p.lookAt || { x: p.mate.away ? p.cx + p.face * 80 : p.mate.cx, y: p.mate.y + 10 };
-      const view = { vx: this.rush ? 3.4 : p.vx, vy: p.vy, ground: this.rush || p.ground, stand: !!p.pose, face: p.face, bow: p.bow, sunk: p.sunk, pose: p.reaching ? 'reach' : p.pose, mood, flung: p.flung, flat: p.flat, calling: !!p.call, bare: p.bare, wears: p.wears, cx: q.x, y: q.y - p.h, feet: q.y, lookAt, squash: 0 };
+      const view = { vx: this.rush ? 3.4 : p.vx, vy: p.vy, ground: this.rush || p.ground, stand: !!p.pose, face: this.facing(p), bow: p.bow, sunk: p.sunk, pose: p.reaching ? 'reach' : p.pose, mood, flung: p.flung, flat: p.flat, calling: !!p.call, bare: p.bare, wears: p.wears, cx: q.x, y: q.y - p.h, feet: q.y, lookAt, squash: 0 };
       if (p.ground && Math.abs(p.vx) > 8) view.vx = Math.sign(p.vx) * 8;
       if (this.rush) view.face = 1;
       pup.update(view, dt);
@@ -269,7 +271,7 @@
       const w = d.world;
       for (const part of ['line', 'tag']) for (const p of w.players) {
         const call = p.call, q = p.mate; if (!call || p.away || q.away) continue;
-        const a = this.pos(p), b = this.pos(q), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.puppet(p.id).hand({ cx: a.x, feet: a.y, face: p.face });
+        const a = this.pos(p), b = this.pos(q), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.puppet(p.id).hand({ cx: a.x, feet: a.y, face: this.facing(p) });
         const top = b.y - q.h, fly = call.state === 'fly' ? (call.t + this.a) / G.TIMES.FLY : 1;
         G.props.string(this, p.id, hand.x, hand.y, b.x, top - 3, call.word, { part, fly, fray: clamp(call.quiet / G.TIMES.QUIET, 0, 1), taut: clamp((call.on || 0) / 20, 0, 1), text: d.printed ? d.printed(call.word) : call.word });
       }

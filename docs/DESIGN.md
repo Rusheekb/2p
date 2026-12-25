@@ -1,6 +1,6 @@
 # Call Me a Taxi: design
 
-A comedy for two people and one keyboard. About an hour and a quarter.
+A comedy for two people and one keyboard. About an hour.
 
 > "Call me a taxi!" "You're a taxi!"
 > And he is, for as long as she holds the word.
@@ -26,7 +26,7 @@ This file says what the game is and why. `SCRIPT.md` is the evening itself, scen
 | Split the information, split the execution, finish on timing (Split Fiction). | One steers the shape, the other decides when it stops being one. Most scenes end on a joke the two time together. |
 | Keep one verb. Change what it acts on. Let the finale turn it round. | CALL from the first second to the last. All evening, both at once is wrong. The last input is both at once. |
 | The famous *Brothers* ending breaks with two players, because the payoff is in one person's hands. | The payoff is between the players. The last puzzle has no key. Somebody on the sofa has to say "You ring. I'll pick up." |
-| Players keep what they do and lose what plays behind them. | Every story beat has an input. Nothing longer than 20 seconds without one. |
+| Players keep what they do and lose what plays behind them. | Every story beat has an input. Nothing longer than 20 seconds without one (the longest is 15, at the very end). |
 | Pairs struggle with cameras, aiming, clocks, blame, lost progress and being the passenger. | One fixed screen. No aiming. No clocks that end a game. Falls cost two seconds and get a laugh. Every scene saves. |
 | People retell accidents, rescues and the weaker partner's proud moment. | "He was the soup. I let go too early." |
 | A slow opening loses the less keen of the two at the doorstep. | The title screen is the first joke, and takes one key each. |
@@ -98,7 +98,8 @@ All evening, the game teaches two people never to press together. Then it asks t
 | Bow | S | ↓ |
 | CALL (hold) | Space (also E, Q, F) | Enter (also . , M and keypad 0) |
 
-Gamepads: stick, A to jump, X or a trigger to CALL, down to bow. Nothing required ever needs more than CALL plus one other key per person. Players can swap sides, rebind, and turn CALL into press-on, press-off.
+Gamepads: stick, A to jump, X or a trigger to CALL, down to bow. Nothing required ever needs more than CALL plus one other key per person. Players can swap sides, rebind, and turn CALL into press-on, press-off: a word stays on until it is pressed again, and a press with no word to hold is only a press.
+For either player on their own, words can be made to *last a moment longer*: when they let go, the word goes on for a third of a second. It is in the menu and never mentioned on the stage.
 
 ## 6. The stage
 
@@ -136,7 +137,7 @@ Between each, a visit to the wings, where there is no audience and CALL only giv
 3. Teach a word as a joke, use it, twist it, call it back later with another word.
 4. Failure costs two seconds, is funny, and shows what slipped. No scene asks for more than 20 seconds to be redone.
 5. Nothing required needs more than CALL plus one other key per person.
-6. Hints by Miss Cue: after about 60 seconds she points, at 100 she mimes, at 140 she tells. Any scene can be skipped from the pause menu without comment.
+6. Hints by Miss Cue, on cards: after 55 seconds a nudge, at 95 a clue, at 140 the answer. Asking for one in the menu brings the next at once. Any scene can be skipped from the menu without comment.
 7. Lines are short, said over movement, never during the hard bit. A fact that matters is told once by the hands, once by a line, once by an object.
 8. Nobody explains the moral.
 9. The three beeps mean "you both spoke at once" and nothing else, ever: not errors, not falls, not menus.

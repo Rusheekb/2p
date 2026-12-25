@@ -10,8 +10,8 @@
   /* They come on from the left and go off to the right, where the light is. */
   const wings = (id, at, o) => G.scene(Object.assign({
     id, at, act: 'wings', title: 'The wings', bare: true, cards: false, music: 'wings', set: 'wings',
-    build(w) {
-      w.left = 40; w.right = 930; w.floor(F, [[0, 960]]); w.walls();
+    build(w, d) {
+      d.exit = 0; d.tea = null; w.left = 40; w.right = 930; w.floor(F, [[0, 960]]); w.walls();
       w.edie.place(92, F, 1); w.gus.place(158, F, 1); if (o.set) o.set(w);
     },
     /* closer than the front of the house ever gets */

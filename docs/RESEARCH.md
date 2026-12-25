@@ -38,7 +38,7 @@ A Split Fiction designer [described](https://gameindustrylibrary.com/documents/s
 
 *How sure:* it is one good designer's reading of his testers, on a split screen. On one shared screen both people see everything, so what they know is hard to split.
 
-*In this game:* in 3.4, *Lighthouse*, Gus is the light and Edie paddles. He decides what can be seen, she decides where to go. For a real secret, one player shuts their eyes (*Wings 1*). Most scenes end on an old joke sawn in half, and waiting 0.6 to 2.2 seconds before the second half "brings the house down".
+*In this game:* in 3.4, *Lighthouse*, Edie is the light, going ahead from post to post, and Gus paddles where she points it. She decides what can be seen, he decides when to let go of her so that she can jump to the next. For a real secret, one player shuts their eyes (*Wings 1*). Most scenes end on an old joke sawn in half, and waiting 0.6 to 2.2 seconds before the second half "brings the house down".
 
 ### 4. Nobody is a passenger
 
@@ -67,7 +67,7 @@ As we read them, critics praise story carried by play. LEGO Voyagers has "no wor
 
 *How sure:* sure that reviewers say so: the checks found [16 quotes](research/verification-A.md) about these two games again, word for word.
 
-*In this game:* nobody explains the moral (rule 8), and nothing runs longer than 20 seconds without something to press. A fact that matters is told three ways: by the hands, by a line and by an object (rule 7). In 7.2, *The Pit*, the apology is the puzzle: the longer you hold CALL, the more of the sentence you say, and the longer your partner's plank.
+*In this game:* nobody explains the moral (rule 8), and nothing runs longer than 20 seconds without something to press. (We measured it: the longest is about 15 seconds, at the very end.) The two quietest scenes are in the players' hands as well: in 6.2 they can bow to the last of the audience as it goes home, and in 7.3 each line waits until the player who has to say it presses the key. A fact that matters is told three ways: by the hands, by a line and by an object (rule 7). In 7.2, *The Pit*, the apology is the puzzle: the longer you hold CALL, the more of the sentence you say, and the longer your partner's plank.
 
 ### 7. Some players resent an ending they cannot refuse
 
@@ -91,7 +91,7 @@ In [a dancing game](https://dl.acm.org/doi/10.1145/2556288.2556963), giving the 
 
 *How sure:* fairly sure for rivals, which is what both experiments tested. For partners it is our own judgement.
 
-*In this game:* hints go to the pair, not to the weaker player. Miss Cue, the prompter, points after about 60 seconds, mimes at 100 and tells at 140. Any scene can be skipped "without comment" (rule 6).
+*In this game:* hints go to the pair, not to the weaker player. Miss Cue, the prompter, puts up a nudge after about a minute, a clue at a minute and a half, and the answer at two and a third. Any scene can be skipped "without comment" (rule 6). In the menu, words can be made to last a moment longer after the key is let go, for one player or for both, and nothing on the stage shows it.
 
 ### 10. One screen and one keyboard set hard limits
 
@@ -107,7 +107,7 @@ It Takes Two and Split Fiction each take [about 12 hours](https://www.dexerto.co
 
 *How sure:* not sure that people want a story for one evening. We found [two](https://www.reddit.com/r/gamingsuggestions/comments/g7zp07/short_multiplayercoop_storybased_games_to_replace) [requests](https://www.reddit.com/r/gamingsuggestions/comments/1yf3ica?sort=new) for one. We chose it because two people only have to be free once.
 
-*In this game:* about an hour and a quarter. By our arithmetic a slow pair may need nearly two: on one play-time site, slow players take [30 to 60% longer](https://howlongtobeat.com/game/160592) than the middle one.
+*In this game:* about an hour, we think. Pretend players, who know what to do and never stop to talk, need 24 minutes. We guess that two people seeing it for the first time will take two or three times that, and a slow pair longer still: on one play-time site, slow players take [30 to 60% longer](https://howlongtobeat.com/game/160592) than the middle one.
 
 ## 3. What we believed at first, and no longer do
 
