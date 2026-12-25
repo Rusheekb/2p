@@ -121,7 +121,8 @@
       const box = document.getElementById('write'), input = el('input', { type: 'text', maxlength: o.max || 24, 'aria-label': o.label || 'Write here', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done' }); input.value = o.value || '';
       const done = v => { this.unwrite(); document.getElementById('stage').focus(); o.done(String(v || '').trim().slice(0, o.max || 24)); };
       const send = () => { if (this.writing === input && input.value.trim()) done(input.value); };          // no <form>: a page inside a frame may not be allowed to send one
-      this.writing = input; this.pen = false; this.still = 0; this.kept = '';
+      this.writing = input; this.pen = false; this.still = 0; this.kept = ''; this.shut = o.shut; this.typed = false;
+      input.addEventListener('input', () => { this.typed = !!input.value.trim(); });
       /* Somebody is still leaning on a key when the card comes up. That is not writing. */
       input.addEventListener('keydown', e => { if (e.repeat && (e.code === 'Enter' || e.key.length === 1) || e.code === 'Space' && !input.value.trim()) e.preventDefault(); else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
       box.replaceChildren(el('p', { class: 'ask' }, o.ask), ...(o.note ? [el('p', { class: 'dim' }, o.note)] : []), el('div', { class: 'line' }, input, el('button', { type: 'button', onclick: send }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));

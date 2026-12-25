@@ -57,7 +57,7 @@
         if (!e.repeat) { const f = this.capture; this.capture = null; f(NEVER.test(e.code) ? null : e.code); }
         return;
       }
-      const dealt = on && !e.repeat && this.tell('key', { code: e.code, key: e.key, event: e, seat: mine ? mine.seat : -1, act: mine ? mine.act : null });
+      const dealt = on && !e.repeat && this.tell('key', { code: e.code, key: e.key || '', event: e, seat: mine ? mine.seat : -1, act: mine ? mine.act : null });
       if (dealt) { if (dealt !== 'page') e.preventDefault(); return; }                              // 'page': let the browser press the button
       if (on && (mine || e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
       if (on) {

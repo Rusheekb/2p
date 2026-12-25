@@ -44,9 +44,10 @@
       if (kind === 'key') {
         G.audio.start(); const ui = this.ui, free = !ui.open && !ui.writing && e.seat < 0; if (e.code === 'Escape' || e.code === 'KeyP' && free) { ui.toggle(); return true; } if (e.code === 'KeyH' && free) { this.d.ask(); return true; }
         if (ui.writing && !ui.open && !ui.pen) return ui.early(e);
-        if (ui.writing && !ui.open && !document.getElementById('write').contains(document.activeElement)) ui.writing.focus(); return ui.open || ui.writing ? 'page' : false; }
+        if (ui.writing && !ui.open && (e.key.trim().length === 1 || !document.getElementById('write').contains(document.activeElement))) ui.writing.focus(); return ui.open || ui.writing ? 'page' : false; }          // a letter is for the box, wherever the light is
       if (kind === 'start') { this.ui.toggle(); return true; }
-      if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m, e.up); }
+      /* On the card for writing: not the pad of whoever has their eyes shut, and nobody's once there is something on it. */
+      if (kind === 'pad') { const ui = this.ui; G.audio.start(); if (ui.open || ui.writing && !ui.typed && !(ui.shut && ui.shut === ['edie', 'gus'][e.seat])) ui.pad(e.m, e.up); }
       if (kind === 'padjoin' && this.d.index > 0) this.d.pop(G.input.pads.includes(null) ? `${e.seat ? 'Gus' : 'Edie'} has the gamepad. All the keys are ${e.seat ? 'Edie' : 'Gus'}’s now.` : 'One each. Mind the wires.', 240);
       if (kind === 'padlost' && !this.ui.open) this.ui.toggle(true);
       return false;
