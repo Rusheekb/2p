@@ -30,10 +30,13 @@
     whereabouts(i) { const def = G.SCENES[i], a = def && (this.actName(def.act) || def.title); return a ? 'from “' + a + '”' : 'from where you were'; }
     resume() { const e = this.saved.evening, i = e ? G.sceneAt(e.scene) : -1; if (i < 1) { this.fresh(); return; } this.d.reset(); this.d.restore(e); this.d.keep = this.d.world; this.go(i); }
 
-    begin(i) { this.view.reset(); this.d.done = false; this.d.world = this.d.keep || null; this.d.def = null; this.d.open(i, true); this.apply(); this.warm(); }
-    go(i) { this.d.curtain = 0; this.d.curtainTo = 0; this.d.sheet = null; this.begin(i); }
+    begin(i) { this.view.reset(); this.d.done = false; this.d.world = this.d.keep || null; this.d.def = null; this.d.open(i, true); this.lastAct = null; this.arrived(); }
+    /* Start at any scene. An act begins with its card; anywhere else, the curtain goes up when the scenery is ready. */
+    go(i) { const def = G.SCENES[i], d = this.d, own = !!(def.bill || def.bare); d.curtain = 0; d.curtainTo = own ? 0 : 1; d.sheet = null; d.fade = 0; this.begin(i); this.hold = !def.bill && i > 0; }
     retry() { this.view.reset(); this.d.retry(); this.apply(); }
-    skip() { const d = this.d; d.memo.skipped = (d.memo.skipped || 0) + 1; d.curtain = 1; d.curtainTo = 1; d.sheet = null; d.next(); if (d.done) this.go(0); }
+    skip() { const d = this.d; d.memo.skipped = (d.memo.skipped || 0) + 1; d.curtain = 1; d.curtainTo = 1; d.sheet = null; d.next(); if (d.done) this.over(); else this.arrived(); }
+    /* The house is dark. The next pair starts with nothing remembered but the settings. */
+    over() { this.saved.evening = null; this.d = new G.Director({ help: this.d.help }); this.d.game = this; this.save(); this.go(0); }
     fresh() { this.saved.evening = null; this.d = new G.Director({ help: this.d.help }); this.d.game = this; this.save(); this.go(1); }
 
     heard(kind, e) {
@@ -70,19 +73,20 @@
       G.audio.pump(); if (document.hidden) return;
       const d = this.d, v = this.view; v.busy = !!(this.todo && this.todo.length);
       if (v.busy) this.bake();
-      if (!this.paused && !this.ui.writing) {
+      if (this.hold && !v.busy) this.hold = false;
+      if (!this.paused && !this.ui.writing && !this.hold) {
         this.acc += gap; let n = 0;
         while (this.acc >= TICK && n < 5) { this.acc -= TICK; n++; this.tick(); }
         if (n === 5) this.acc = 0;
       } else { this.acc = 0; G.input.readPads(false); }
-      v.draw(d, this.paused ? 1 : this.acc / TICK, this.paused ? 0 : gap / TICK);
+      if (this.hold && d.def.bare) v.blank(); else v.draw(d, this.paused ? 1 : this.acc / TICK, this.paused ? 0 : gap / TICK);
     }
     tick() {
       const d = this.d; this.view.before(d); const was = d.index; const [a, b] = G.input.read(d.world);
       const hold = this.view.busy && d.sheet ? G.BTN.C | G.BTN.J : 0;          // not until the scenery is up
       d.step(a & ~hold, b & ~hold); this.view.after(d); if (G.foley) G.foley(d.events, d.world, d);
       if (d.index !== was) this.arrived();
-      if (d.done) { d.done = false; this.go(0); }
+      if (d.done) this.over();
     }
     arrived() {
       const d = this.d, i = d.index; this.apply(); if (!(this.view.d && this.view.d.def && d.def.act === this.lastAct)) { this.lastAct = d.def.act; this.warm(); }

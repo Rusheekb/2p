@@ -33,7 +33,7 @@
     build(w, d) {
       w.left = 20; w.right = END - 20; w.floor(F, [[0, END]]); w.walls(); w.edie.place(1296, F, -1); w.gus.place(1354, F, -1);
       for (const [x, n] of [[1010, 96], [664, 74], [470, 110]]) w.add(new Puddle({ x, w: n }));
-      d.way = { t: 0, rain: 0, rainTo: 0, ticket: 0, hat: 0, part: false, cab: 0, lamps: 0, gone: { edie: false, gus: false }, look: { edie: 0, gus: 0 } };
+      d.way = { t: 0, open: 0, rain: 0, rainTo: 0, ticket: 0, hat: 0, part: false, cab: 0, lamps: 0, gone: { edie: false, gus: false }, look: { edie: 0, gus: 0 } };
     },
     /* Close to them while they talk. As they part it draws back, to keep them both in for as long as it can. */
     near(d) {
@@ -44,7 +44,8 @@
       const E = w.edie, U = w.gus, s = d.way, mid = () => (E.cx + U.cx) / 2, near = n => Math.abs(E.cx - U.cx) < n && E.ground && U.ground && E.ground !== U, from = { edie: E.cx, gus: U.cx };
       d.fork(function* () { for (;;) { s.t++; s.rain = approach(s.rain, s.rainTo, 0.008); yield 1; } });
       d.fork(function* () { for (;;) { if (d.hit('gus', J) && Math.abs(U.cx - CAB) < 110 && !U.still) d.sfx('honk', { who: 'gus' }); yield 1; } });
-      yield 50; d.glow('edie', 'L', 'home'); d.glow('gus', 'L', 'home'); d.hint('Home is that way. ←', 'Walk together. They only talk when they’re together.', 'Both walk left, as far as the lamp on the corner.');
+      yield* d.card('number', { no: 8, title: this.bill.title, sub: this.bill.sub }, 70); for (let i = 1; i <= 40; i++) { s.open = i / 40; yield 1; }
+      yield 10; d.glow('edie', 'L', 'home'); d.glow('gus', 'L', 'home'); d.hint('Home is that way. ←', 'Walk together. They only talk when they’re together.', 'Both walk left, as far as the lamp on the corner.');
       d.fork(function* () { yield () => { for (const p of w.players) if (from[p.id] - p.cx > 60) d.lit[p.id] = null; return !d.lit.edie && !d.lit.gus; }; });
 
       yield () => near(200) && mid() < 1060;

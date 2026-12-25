@@ -99,6 +99,7 @@
     jolt(n) { if (!this.calm) this.shake = Math.max(this.shake, Math.min(7, n)); }
     shards(x, y, n, s) { for (let i = 0; i < n; i++) this.fx.push({ kind: 'shard', x: x + this.rng.range(-30, 30) * s, y, vx: this.rng.range(-2.4, 2.4) * s, vy: -this.rng.range(0.5, 4) * s, g: 0.28, t: 0, life: this.rng.range(40, 70), a: this.rng.range(0, TAU), spin: this.rng.range(-0.3, 0.3), n: i % 4 }); }
 
+    blank() { const c = this.c; c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); }
     /* ---- one frame ---- */
     draw(d, a, dt) {
       const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then;

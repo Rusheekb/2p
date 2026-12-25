@@ -104,7 +104,7 @@
   /* Rain, on the glass, and the edges of the dark. */
   const HASH = new G.util.Rng(808), DROP = Array.from({ length: 160 }, () => [HASH.next(), HASH.next(), HASH.next(), HASH.next()]);
   A.rain = (r, d) => {
-    const c = r.c, a = d.way.rain; { const g = c.createRadialGradient(480, 280, 300, 480, 290, 620); g.addColorStop(0, 'rgba(16,10,22,0)'); g.addColorStop(1, 'rgba(16,10,22,0.62)'); c.fillStyle = g; c.fillRect(0, 0, 960, 540); } if (a < 0.01) return;
+    const c = r.c, a = d.way.rain; if (d.way.open < 1) { c.save(); c.globalAlpha = 1 - ease.inOut(d.way.open); c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, 960, 540); c.restore(); } { const g = c.createRadialGradient(480, 280, 300, 480, 290, 620); g.addColorStop(0, 'rgba(16,10,22,0)'); g.addColorStop(1, 'rgba(16,10,22,0.62)'); c.fillStyle = g; c.fillRect(0, 0, 960, 540); } if (a < 0.01) return;
     c.save(); c.lineCap = 'round'; for (let j = 0; j < 2; j++) { c.strokeStyle = j ? 'rgba(236,240,246,0.5)' : 'rgba(214,220,236,0.3)'; c.lineWidth = j ? 1.3 : 0.9; c.beginPath(); for (let i = 0, n = (r.calm ? 34 : j ? 60 : 100) * a; i < n; i++) { const D = DROP[j * 100 + i], v = (j ? 15 : 10.5) + D[2] * 4, q = D[0] * 640 + r.t * v, y = q % 640 - 60, x = (D[1] * 1040 + Math.floor(q / 640) * 397 * (0.6 + D[3])) % 1040 - 20 - y * 0.07; c.moveTo(x, y); c.lineTo(x - 1.6, y + (j ? 22 : 15)); } c.stroke(); }
     c.strokeStyle = 'rgba(236,240,246,0.5)'; c.lineWidth = 1; for (let i = 0; i < 26 * a; i++) { const D = DROP[i], q = D[0] * 22 + r.t, u = (q % 22) / 22, n = Math.floor(q / 22), x = (D[1] * 960 + n * 311.7 * (0.5 + D[2])) % 960, y = 446 + (D[3] * 88 + n * 37.7) % 88; c.globalAlpha = 1 - u; c.beginPath(); c.ellipse(x, y, 2 + u * 8, (2 + u * 8) * 0.3, 0, 0, TAU); c.stroke(); } c.restore();
   };
