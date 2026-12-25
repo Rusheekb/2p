@@ -1,0 +1,15 @@
+/* Loads the game's plain scripts into Node, in the order the page loads them. */
+'use strict';
+const vm = require('vm'), fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+const seen = new Set();
+module.exports = function load(...names) {
+  for (const n of names) {
+    if (seen.has(n)) continue;
+    seen.add(n);
+    vm.runInThisContext(fs.readFileSync(path.join(root, 'src', n + '.js'), 'utf8'), { filename: n + '.js' });
+  }
+  return globalThis.G;
+};
+module.exports.core = () => module.exports('core/util', 'core/physics', 'core/words', 'core/player', 'core/world');
+module.exports.root = root;
