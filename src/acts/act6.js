@@ -63,7 +63,7 @@
     d.glow(b, 'C'); d.gag.state = 'second'; if (!early) yield any; d.dim();
     d.lines = d.lines.filter(x => x.who !== a); w[a].guise = g.two; w[a].guiseT = d.tick; d.speak(b, g.second, { life: 130, big: true, up: 16 }); d.emit('turn', { who: a, word: g.two, gag: true });
     d.gag.state = 'done'; d.gag.t = 0; yield 5; d.emit('rimshot', {}); d.laugh(1); d.clap(1);
-    const long = g.long || 138; for (let i = 5; i < long; i += 1.45) { d.gag.t = i; yield 1; }
+    const long = g.long || 138; for (let i = 5; i < long; i += 1.45) { d.gag.t = i; for (const [at, sound, who] of g.cues || []) if (at > i - 1.45 && at <= i) d.sfx(sound, { who }); yield 1; }
     for (const p of w.players) p.guise = null; d.gag = null; d.hush();
   }
 

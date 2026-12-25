@@ -223,7 +223,12 @@
       const set = this.d && this.d.def && this.d.def.dress, make = set && G.DRESS[set]; if (!make) return this.pup[id];
       const box = this.wardrobe = this.wardrobe || {}; box[set] = box[set] || { edie: make('edie'), gus: make('gus') }; return box[set][id];
     }
-    people(w, dt) { const order = w.gus.ground === w.edie ? [w.edie, w.gus] : [w.gus, w.edie]; for (const p of order) this.person(p, dt); }
+    people(w, dt) { const order = w.gus.ground === w.edie || (this.business(w.gus).front && !this.business(w.edie).front) ? [w.edie, w.gus] : [w.gus, w.edie]; for (const p of order) this.person(p, dt); }
+    /* Where the bit of business after a joke has got this one to. */
+    business(p) {
+      const g = this.d && this.d.gag, def = g && g.state === 'done' && p.guise && G.GAGS[g.name]; if (!def || !def.act) return {};
+      return (def.act(g.t + this.a, p.world[g.b].cx - p.world[g.a].cx) || {})[p.id === g.a ? 'a' : 'b'] || {};
+    }
     person(p, dt) {
       const L = this.live[p.id], q = this.pos(p), c = this.c, pup = this.puppet(p.id); if (p.away || p.unseen) return;
       const mood = p.mood || 'plain', st = { mood: this.moodOf(p, pup), look: L.look, t: this.t, roll: L.roll, tilt: 0, age: p.age };
@@ -233,8 +238,7 @@
       if (this.rush) view.face = 1;
       pup.update(view, dt);
       if (p.guise && G.guise) {
-        const gag = this.d.gag, beat = gag && gag.state === 'done' ? gag.t + this.a : -1, age = this.d.tick - p.guiseT + this.a; let m = {};
-        if (gag && beat >= 0) { const def = G.GAGS[gag.name], gap = p.world[gag.b].cx - p.world[gag.a].cx; if (def && def.act) m = (def.act(beat, gap) || {})[p.id === gag.a ? 'a' : 'b'] || {}; }
+        const gag = this.d.gag, beat = gag && gag.state === 'done' ? gag.t + this.a : -1, age = this.d.tick - p.guiseT + this.a, m = this.business(p);
         c.save(); c.translate(q.x + (m.dx || 0), q.y + (m.dy || 0)); if (m.turn) c.rotate(m.turn); if (m.sx !== undefined || m.sy !== undefined) c.scale(m.sx === undefined ? 1 : m.sx, m.sy === undefined ? 1 : m.sy);
         G.guise(c, p, 0, 0, Object.assign(st, { age, beat, tilt: 0 })); c.restore(); return;
       }
@@ -276,9 +280,11 @@
       const pools = [];
       if (!d.change) for (const b of w.beams || []) { pools.push({ x: b.x, y: b.y, r: b.glow * 1.25, tint: T.GEL.lamp }); if (b.reach) pools.push({ x: b.x, y: b.y, cone: { a: b.a, half: b.half, reach: b.reach }, tint: T.GEL.lamp }); }
       for (const t of w.things) if (t.light) { const q = t.light(this); if (Array.isArray(q)) pools.push(...q); else if (q) pools.push(q); }
-      for (const p of w.players) if (!p.away) { const q = this.pos(p); if (l.spots > 0.01) pools.push({ x: q.x, y: q.y - 44, r: 104, k: l.spots, tint: T.GEL[p.id] }); pools.push({ x: q.x, y: q.y - p.h / 2, r: 46, k: 0.34 * (1 - l.spots) }); }
+      /* The lights go where the business goes. Both on one place is too much, so then there is less of each. */
+      const lit = p => { const q = this.pos(p), m = this.business(p); return { x: q.x + (m.dx || 0), y: q.y + (m.dy || 0) * 0.6 }; }, spots = l.spots * (1 - 0.42 * Math.max(0, 1 - Math.abs(lit(w.edie).x - lit(w.gus).x) / 150));
+      for (const p of w.players) if (!p.away) { const q = lit(p); if (l.spots > 0.01) pools.push({ x: q.x, y: q.y - 44, r: 104, k: spots, tint: T.GEL[p.id] }); pools.push({ x: q.x, y: q.y - p.h / 2, r: 46, k: 0.34 * (1 - l.spots) }); }
       T.dark(this.c, amount, pools, l.tone);
-      if (l.spots > 0.01) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; for (const p of w.players) { const q = this.pos(p), sx = p.id === 'edie' ? 130 : 830, g = c.createLinearGradient(sx, S.y, q.x, q.y - 40), t = T.GEL[p.id]; g.addColorStop(0, t.replace('A', (0.02 * l.spots).toFixed(3))); g.addColorStop(1, t.replace('A', (0.13 * l.spots).toFixed(3))); c.fillStyle = g; c.beginPath(); c.moveTo(sx - 5, S.y - 10); c.lineTo(sx + 5, S.y - 10); c.lineTo(q.x + 70, q.y - 30); c.lineTo(q.x - 70, q.y - 30); c.closePath(); c.fill(); } c.restore(); }
+      if (l.spots > 0.01) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; for (const p of w.players) { const q = lit(p), sx = p.id === 'edie' ? 130 : 830, g = c.createLinearGradient(sx, S.y, q.x, q.y - 40), t = T.GEL[p.id]; g.addColorStop(0, t.replace('A', (0.02 * spots).toFixed(3))); g.addColorStop(1, t.replace('A', (0.13 * spots).toFixed(3))); c.fillStyle = g; c.beginPath(); c.moveTo(sx - 5, S.y - 10); c.lineTo(sx + 5, S.y - 10); c.lineTo(q.x + 70, q.y - 30); c.lineTo(q.x - 70, q.y - 30); c.closePath(); c.fill(); } c.restore(); }
     }
     /* Penny plain: when the House goes home it takes the colour with it. */
     colour(d) {

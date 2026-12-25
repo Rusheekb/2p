@@ -55,7 +55,7 @@
           const v = Object.create(this.view); v.c = spare.getContext('2d'); v.fx = []; v.K = 0.001; v.pup = { edie: new G.people.Puppet('edie'), gus: new G.people.Puppet('gus') };
           const w = new G.World({ seed: 3 }), k = Object.assign(Object.create(Object.getPrototypeOf(d)), d, { world: w, events: [], emit() {}, def, set: def.set || d.set, change: null, lines: [], sheet: null, lit: { edie: null, gus: null }, curtain: 1 });
           w.director = k; if (def.young) w.young7(true); def.build(w, k); for (const s of w.solids) if (s.glow) s.lit = 9; w.step(0, 0);
-          v.d = k; v.world = w; try { v.draw(k, 1, 1); } catch (e) { /* made on the night instead */ }
+          v.d = k; v.world = w; try { v.draw(k, 1, 1); if (G.rehearse) for (const m of String(def.play).matchAll(/closing\('(\w+)'/g)) G.rehearse(v.c, m[1]); } catch (e) { /* made on the night instead */ }
           for (const p of w.players) for (const word of ['TAXI', 'LAMP', 'ANVIL', 'FEATHER', 'MOON']) if (p.mate.card === word || (def.words || []).includes(word)) G.portrait(v.c, word, p.id, 0, 0, 1, 0);
         });
         for (const [n, m] of l) names.set(n, m);

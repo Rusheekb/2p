@@ -246,7 +246,7 @@
         w.stats.gags = (w.stats.gags || 0) + 1; if (how === 'perfect') w.stats.perfect = (w.stats.perfect || 0) + 1; this.memo.timed[name] = how;
         this.emit('gag', { name, how });
         const long = g.long || 138;
-        for (let i = 11; i < long; i++) { this.gag.t = i; if (g.cues) for (const [at, sound, o] of g.cues) if (at === i) this.sfx(sound, o); yield 1; }
+        for (let i = 11; i < long; i++) { this.gag.t = i; if (g.cues) for (const [at, sound, who] of g.cues) if (at === i) this.sfx(sound, { who }); yield 1; }
         break;
       }
       for (const p of w.players) p.guise = null;
