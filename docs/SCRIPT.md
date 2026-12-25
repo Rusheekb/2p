@@ -274,7 +274,7 @@ First one short gust, for nothing, so that everybody knows. Then he waits until 
 - G *(flapping)*: Don't let go! / E: YOU'RE holding ME!
 - After three gusts in which they said the word and got nowhere: Derek! Give them a CHANCE. *(The next lull is 90 longer and the next gust half as long, and sulky. And he never winds quite so fast again: 30 more after each telling, up to 90.)*
 
-*Beat.* Port. The House stands up. Each of them bows to the other `[↓] [S]`, twice, and neither will be last.
+*Beat.* Port. The House stands up. Each of them bows to the other `[↓] [S]`, twice, and neither will be last. Under the four keys: *bow, and you, no, you, after you*.
 **Gag: cup of tea / biscuit.** (She dunks.)
 **Won over:** Derek's mother (`mother`).
 Hints: *Heavy things don't blow away.* / *Hide behind him when Derek winds up.* / *Edie: hold CALL just before each gust and stand behind Gus. Run when it drops.* At the wheel: *It's a very big wheel.* / *It wants both of them.* / *Both: stand at the wheel and hold jump (W and ↑).* The card: *The wind's the other way. So is the word.* / *One of them should be very small and very heavy.* / *Edie: bow (S) to put ANVIL down. The wind will take it to Gus.* Back: *One ounce, but it doesn't move.* / *She's the heavy one now.* / *Gus: hold CALL before each gust and stay touching her. Walk when it drops.* The bows: *They want a bow.* / *After you. No, after YOU.* / *Gus: bow (↓). Edie: bow (S). Take turns.*
