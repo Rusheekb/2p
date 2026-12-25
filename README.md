@@ -86,7 +86,7 @@ Measures the sound of a scene: how loud, how crowded, and whether anybody can he
 
 - **No two people have played it yet.** Pretend players have played it thousands of times, but they do not laugh, argue or get lost. How long it takes, how hard it is and when the hints come are judgements, drawn from the research, not from watching anybody.
 - **Nobody has listened to it.** The band, the voices and the noises are all made by the program, and have been measured but not heard.
-- **It has been run in Chromium only.** It is written for Firefox and Safari as well, but has not been tried in them.
+- **It has not been on a Mac, on Windows or on a real tablet.** The whole evening has been played by machine in Chromium 159, Firefox 162 and WebKitGTK 2.52 (Safari's engine), on Linux, and came out the same in all three.
 
 ## Made with
 

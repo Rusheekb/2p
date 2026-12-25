@@ -103,7 +103,7 @@
     /* ---- one frame ---- */
     draw(d, a, dt) {
       const c = this.c; this.d = d; this.a = a; this.dt = dt; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then; G.people.dress = d.def.dress;
-      c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
+      c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'medium';      // 'high' looks no better and takes Safari three times as long
       if (d.def.bare) { this.bare(d, dt); return; } this.near = null; this.rush = d.change && d.change.whip ? this.rushing(d.change, w) : null;
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
       c.fillStyle = '#120c0a'; c.fillRect(0, 0, S.W, S.H);
