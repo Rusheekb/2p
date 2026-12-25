@@ -429,7 +429,7 @@
       const signs = w.add(new G.Prop()); signs.draw = r => G.art7.deepEnd(r);
       w.add(new Derek()); w.add(new Nudge());
       const b = w.add(new Bath({ x: 330, walls: [{ x: -300, w: SHORE[0] + 300, top: -999 }, ...MOLE.map(x => ({ x, w: 24, top: 330 })), { x: SHORE[1], w: 900, top: -999 }] })), slope = () => (w.sea.lift(b.x + 4) - w.sea.lift(b.x - 4)) / 8 * 0.05;
-      b.drive = (w_, k) => approach(b.vx, w.blow.on ? 4.2 + k * 0.4 : k * 2.9, w.blow.on ? 0.1 : k ? 0.09 : 0.03) - slope();
+      b.drive = (w_, k) => { const v = approach(b.vx, w.blow.on ? 4.2 + k * 0.4 : k * 2.9, w.blow.on ? 0.1 : k ? 0.09 : 0.03) - slope(); return b.x < 130 ? Math.max(0, v) : v; };          // not out of the picture
       w.add(new Near()); w.add(new Voyage({ w: SHORE[1] - 520 })); again(w, w.road); w.gus.place(250, CLOUD, 1);
     },
     *play(d, w) {
@@ -478,9 +478,10 @@
     *play(d, w) {
       const E = w.edie, U = w.gus, T = w.table, X = p => p.cx + w.pan.x, seat = SEATS[4][1]; yield 8;
       if (E.shape !== 'SOUP') d.glow('gus', 'C', 'hold');
-      d.hint('That hole in the wall is for dishes.', 'She’s a dish. You only have to say so.', 'Gus: hold CALL and don’t let go. Edie: slide right, all along the table and through the hatch.');
+      d.hint('That hole in the wall is for dishes.', 'She’s a dish. You only have to say so.', 'Gus: hold CALL, don’t let go, and keep up with her. Edie: slide right, all along the table and through the hatch.');
       yield () => E.shape === 'SOUP' || T.rung; d.dim(); first(d, () => true, 'edie', 'LR', 'slide');
       d.fork(function* () { yield () => T.bowls[4].at && T.rung; yield 14; d.speak('nine', '…Prompt.', { life: 120, at: () => ({ x: seat - w.pan.x, y: TOP - 146 }) }); });
+      d.fork(function* () { for (;;) { let n = 0; yield () => { n = T.rung && X(E) < HATCH && !E.shape && !U.shape ? n + 1 : 0; return n > 150; }; d.glow('gus', 'C', 'hold'); yield () => E.shape || X(E) > HATCH; d.lit.gus = null; } });          // she slid back, and she is on the wrong side of the wall
       yield () => T.rung; d.dim(); d.hint('That’s a stable. Somebody’s trying to sleep.', 'He can’t jump. A sheep can.', 'Gus: let go, and walk right. Edie: jump the bales and hold CALL. Gus: trot right and hop (↑).');
       d.fork(function* () { yield () => X(U) > BALES - 210 && !E.shape && !U.shape; yield 14; if (U.shape) return; d.glow('edie', 'C', 'hold'); yield () => U.shape === 'SHEEP' || X(U) > BALES + 96; d.lit.edie = null; first(d, () => true, 'gus', 'J', 'hop'); });
       d.fork(function* () { yield () => U.shape === 'SHEEP' && X(U) > BALES - 6 && U.feet < F - 78; w.bed.one = d.tick; d.sfx('hay', { x: U.cx }); yield 12; d.speak('shepherd', '…One.', { life: 120, at: () => ({ x: BALES + 30 - w.pan.x, y: F - 128 }) }); });

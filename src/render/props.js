@@ -87,14 +87,16 @@
   };
   /* A key that wants pressing, over somebody's head: "hold SPACE". */
   /* A word that was lost has to be said again, and for that they have to let go first. */
+  const LOST = { key: 'C', note: 'let go' };
+  props.litOf = (d, who) => d.lit[who] || (d.world[who].lost && d.world[who].dead > 45 ? LOST : null);
   const noteOf = (r, who, lit) => (lit.key === 'C' && r.d.world[who].dead > 45 ? 'let go' : lit.note);
   props.promptWidth = function (r, who) {
-    const lit = r.d.lit[who], c = r.c, seat = who === 'edie' ? 0 : 1; if (!lit) return 0; let w = 18; const note = noteOf(r, who, lit);
+    const lit = props.litOf(r.d, who), c = r.c, seat = who === 'edie' ? 0 : 1; if (!lit) return 0; let w = 18; const note = noteOf(r, who, lit);
     if (note) { c.font = G.font(16, 'text', 'italic'); w += c.measureText(note).width + 9; }
     c.font = G.font(16.8, 'gothic'); for (const k of lit.key === 'LR' ? ['L', 'R'] : [lit.key]) w += Math.max(26, c.measureText(G.input.label(seat, k)).width + 14) + 4; return w;
   };
   props.prompt = function (r, who, x, y) {
-    const lit = r.d.lit[who]; if (!lit) return;
+    const lit = props.litOf(r.d, who); if (!lit) return;
     const seat = who === 'edie' ? 0 : 1, c = r.c, bob = Math.sin(r.t * 0.12) * 1.6, keys = lit.key === 'LR' ? ['L', 'R'] : [lit.key];
     const caps = keys.map(k => G.input.label(seat, k)); const S = G.STAGE;
     const half = props.promptWidth(r, who) / 2; x = clamp(x, S.x + half + 4, S.r - half - 4);
@@ -142,7 +144,7 @@
     c.save(); c.translate(x, y + (calling ? 1.4 : 0)); c.scale(Math.max(0.04, flip > 0 && flip < 1 ? sx : 1), 1); if (!on) c.globalAlpha = 0.45;
     props.cardFace(r, word, who, 0, 0.6, 1.06); c.restore();
     if (calling || p.mute > 0) { c.save(); c.globalAlpha = p.mute > 0 ? 0.5 : 0.22; c.fillStyle = p.mute > 0 ? '#7d1526' : PAL[SHADE[who]]; c.fillRect(x - 25, y - 35, 50, 71); c.restore(); }
-    const lit = r.d.lit[who];
+    const lit = props.litOf(r.d, who);
     if (word || (lit && lit.key === 'C')) props.keycap(r, x, y + 66, G.input.label(seat, 'C'), { size: 13.5, down: calling || (r.d.held && r.d.held(who, G.BTN.C)), lit: !!(lit && lit.key === 'C') });
     put(c, keep('card/plaque/' + who, () => bake(-29, -9, 58, 18, k => { k.shape(P.rect(-28, -8, 56, 16, 3), { tint: SHADE[who], tone: 'b', dark: 0.5, gap: 1.6, hw: 0.6, w: 1.3 }); k.text(who === 'edie' ? 'Edie calls' : 'Gus calls', 0, 4.2, 13.2, { font: 'text', color: who === 'gus' ? 'card' : 'ink' }); }, { card: 0, seed: 73 })), x, y - 66);
   };

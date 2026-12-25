@@ -92,10 +92,10 @@
       if (down && !was && !c) this.start(p, q);
       else if (!down && c) this.end(p, q, 'release');
       else if (c) this.hold(p, q, c);
-      p.dead = down && !p.call ? (p.dead || 0) + 1 : 0;          // leaning on a key that is saying nothing
+      p.dead = down && !p.call ? (p.dead || 0) + 1 : 0; if (!p.dead) p.lost = false;          // leaning on a key that is saying nothing; and whether it was saying something before
     }
     start(p, q) {
-      if (p.away || p.mute || p.flat) return;
+      if (p.away || p.mute || p.flat) { p.lost = true; return; }
       if (this.instead) { this.emit(this.instead, { who: p.id, word: p.card }); return; }
       if (!p.card || (G.WORDS[p.card].mum && !this.tell)) { if (!(this.director && this.director.sheet)) this.emit('dots', { who: p.id }); return; }       // nothing to say, or not allowed to say it. (Putting a card away says nothing)
       const other = q.call;
@@ -105,7 +105,7 @@
     }
     /* Both at once: neither word gets through. */
     beeps(p, q) {
-      for (const [a, b] of [[p, q], [q, p]]) { a.call = null; a.mute = 24; if (b.shape) b.revert(); }
+      for (const [a, b] of [[p, q], [q, p]]) { a.call = null; a.lost = true; a.mute = 24; if (b.shape) b.revert(); }
       this.stats.beeps++;
       this.emit('beeps', { x: (p.cx + q.cx) / 2, y: (p.cy + q.cy) / 2 });
     }
@@ -133,7 +133,7 @@
         const wait = this.help.linger[p.seat];
         if (wait) { q.linger = wait; q.lingerBy = p.id; this.emit('release', { who: p.id, word: c.word, held: c.on }); return; }
       }
-      const turned = c && c.state === 'on';
+      const turned = c && c.state === 'on'; p.lost = why !== 'release';
       if (turned && q.shape) q.revert();
       this.emit(why === 'hush' ? 'hush' : why === 'release' ? 'release' : 'lost', { who: p.id, word: c && c.word, held: c ? c.on || 0 : 0, why });
     }

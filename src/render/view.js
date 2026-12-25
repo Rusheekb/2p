@@ -363,7 +363,7 @@
     prompts(d) {
       let first = null;
       for (const p of d.world.players) {
-        if (!d.lit[p.id] || p.away) { this.low[p.id] = false; continue; }
+        if (!G.props.litOf(d, p.id) || p.away) { this.low[p.id] = false; continue; }
         if (d.def.keysAt) { const k = d.def.keysAt[p.id]; G.props.prompt(this, p.id, k.x, k.y); continue; }              // a scene may have a place for them
         const g = this.pos(p), q = this.seenAt(g.x, g.y), head = this.seenAt(g.x, g.y - (p.guise ? G.guiseTall(p.guise) + 4 : p.h - (p.sunk || 0))), top = head.y - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + w + 4, S.r - w - 4);
         const over = y => (this.boxes || []).filter(b => x - w < b.x + b.w + 4 && x + w > b.x - 4 && y - 20 < b.y + b.h && y + 20 > b.y), ridden = p.mate.ground === p && !p.mate.away;

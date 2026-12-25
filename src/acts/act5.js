@@ -155,7 +155,7 @@
         back: ['Somebody has been left behind.', 'Go back for the sheep.', 'Gus: hold CALL. Edie: bring the star back to the inn. Gus: let go. Edie: run back under it. Gus: hold CALL again. Edie: shine on the sheep.'],
       };
       let was = null, n = 0; yield () => {                                                               // which of these it is depends on who is on which side of the inn
-        const far = E.cx > INN + BALE / 2, here = U.x < INN + BALE - 6, over = U.x > ONE + BALE - 2, now = here ? (over ? (far ? 'under' : 'inn') : far ? 'back' : 'go') : far ? 'go' : 'inn'; if (now !== was) { was = now; d.hint(...says[now]); }
+        const far = E.cx > INN + BALE / 2, here = U.x < INN + BALE - 6, over = U.x > ONE + BALE - 2, now = here ? (over ? (far ? 'under' : E.cx < ONE + BALE ? 'go' : 'inn') : far ? 'back' : 'go') : far ? 'go' : 'inn'; if (now !== was) { was = now; d.hint(...says[now]); }
         n = E.shape === 'STAR' && Math.abs(E.cx - CRIB) < 50 && U.ground && U.x > TWO + BALE + 6 && w.sees(U.cx, F - 5) ? n + 1 : 0; return n > 20;
       };
 
