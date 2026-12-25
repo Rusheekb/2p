@@ -65,7 +65,7 @@
       d.hint('Just the two of them, then.', 'There’s a rope only he can reach, and a gap only she can get through.', 'Gus: hold ↑ under the rope. Edie: walk under the door and into the thing on the wall.');
       yield () => w.tied; d.sfx('bolt'); d.hint('That’s his way in.', 'Gus can come through now.', 'Gus: let go of the rope and walk right.');
       yield () => both(w, p => p.x > 262);
-      d.hint('They used to go higher than this.', 'Both together, for once.', 'Gus: stand just to the left of the gallery. Edie: get up on his hat. Then BOTH press jump at the same moment.');
+      d.hint('They used to go higher than this.', 'Both together, for once.', 'Gus: stand just to the left of the gallery. Edie: get up on his hat. Then BOTH press jump (W and ↑) at the same moment.');
       yield 20; d.chat([['edie', 'We used to go higher than this.'], ['gus', 'We used to say Hup.'], ['edie', 'Hup?'], ['gus', 'HUP.', { life: 90 }]]);
       let told = false;
       yield () => { if (!told && w.short >= 3) { told = true; d.chat([['gus', 'On Hup, or AFTER Hup?'], ['edie', 'There’s only ever been one Hup.']]); } return w.flat.t; };
@@ -164,7 +164,7 @@
       if (!this.ringing) return;
       this.t++;
       if (this.on && this.t >= ON) { this.on = false; this.t = 0; this.turn++; }
-      else if (!this.on && this.t >= this.off) { if (this.done) return; this.beep(w); }
+      else if (!this.on && this.t >= this.off && !this.done) this.beep(w);
       if (this.done && !this.on) { this.ended = true; w.emit('sfx', { name: 'tone-off' }); }
     }
     beep(w) { this.on = true; this.t = 0; this.off = OFF + (Math.max(this.misses.edie, this.misses.gus) > 3 ? 20 : 0); w.emit('sfx', { name: 'tone', on: true, n: ON }); }
@@ -217,6 +217,7 @@
       d.glow('gus', 'C'); d.hint('Old habits.', 'There’s one key lit, and it’s his.', 'Gus: press CALL.'); yield () => d.hit('gus', C); d.dim(); d.hint();
       d.speak('gus', 'And now. Call me a…', { life: 190 }); U.pose = 'offer'; yield 92; U.mood = 'worry'; yield 60; U.pose = null; d.hush(); U.mood = 'sad'; yield 50;
       yield* d.talk([['edie', 'I had it. That night.', { mood: 'sad' }], 20, ['gus', 'I know.'], 40]);
+      if (d.memo.held) yield* d.talk([['gus', 'You waited.', { mood: 'sad' }], 16, ['edie', 'Not long enough.', { mood: 'sad' }], 40]);
       /* one lit key, in the whole of the theatre */
       w.show = { t: 0 }; d.sfx('card-lit'); yield 60; w.tell = true; E.mayCall = true; d.glow('edie', 'C', 'hold'); d.hint('She knows the word. Read her card.', 'Edie: tell him.', 'Edie: HOLD CALL.');
       let peel = 0; yield () => { w.show.t++; if (U.shape === 'FLYING') { const was = Math.floor(peel * 7); peel = Math.min(1, peel + 1 / 150); d.memo.peel = peel; if (Math.floor(peel * 7) !== was) d.sfx('peel', { n: was }); } return peel >= 1; };

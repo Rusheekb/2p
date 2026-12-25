@@ -37,7 +37,7 @@ function* wait(me, w, d) {
 }
 function* job(me, w, d) { for (;;) { if (me.still || w.room.turning) { yield 0; continue; } if (w.room.cook === me.id) yield* cook(me, w, d); else yield* wait(me, w, d); } }
 
-/* Table Nine: press what is lit, and lean when told. */
+/* Table Nine: press what is lit; soup first; and lean into a draught, told or not. */
 function* nine(me, w, d) {
   let since = 0, was = '';
   for (;;) {
@@ -45,8 +45,10 @@ function* nine(me, w, d) {
     if (q.state !== 'eat') { yield 0; continue; }
     let k = 0; if (me.call) k = C; const go = since > 16 + pace.late[me.id];
     if (lit && lit.key === 'C' && go) k = lit.note === 'let go' ? 0 : C;
-    if (lit && lit.key === 'R' && go) k |= R; if (lit && lit.key === 'L' && go) k |= L;
-    if (lit && lit.key === 'J' && go && since % 12 < 4) k |= K.J;
+    if (!lit && !me.call && !me.mate.shape && me.id === 'edie' && q.still > 40 + pace.late.edie) k = C;
+    if (!lit && !me.call && me.id === 'gus' && me.shape && me.mate.call.t > 50 + pace.late.gus) k = C;
+    const g = q.gale; if (me.id === 'edie' && g && g.t > 14 + pace.late.edie && g.t < 86) k |= g.dir > 0 ? R : L;
+    if (me.id === 'gus' && q.fly && q.fly.sat && w.tick % 24 < 4) k |= K.J;
     yield k;
   }
 }

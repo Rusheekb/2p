@@ -500,10 +500,11 @@
   A.nine = (r, q) => {
     if (r.K < 0.01) { const fly = q.fly, ready = q.ready; q.fly = { t: 10, sat: false, off: 0 }; flyer(r, q); q.fly = fly; q.ready = 1; helps(r, q); q.ready = ready; tally(true); rose(0); rose(1); G.portrait(r.c, 'SOUP', 'gus', 0, 0, 1, 0); G.portrait(r.c, 'CANDLE', 'edie', 0, 0, 1, 0); }
     const c = r.c, t = r.t, T = N.TOP, g = q.gale, blow = g ? clamp((g.t - 8) / 30, 0, 0.55) + (g.t > N.WARN ? 0.45 : 0) - clamp((g.t - N.WARN - N.BLOW) / 20, 0, 1) : 0;
-    if (blow > 0.01) gale(c, t, blow);
+    if (blow > 0.01 && g.dir > 0) gale(c, t, blow);
+    const sneeze = g && g.dir < 0 ? (g.t < N.WARN ? 26 * ease.inOut(g.t / N.WARN) : Math.max(-14, 26 - (g.t - N.WARN) * 9) * clamp(1 - (g.t - N.WARN - 20) / 20, 0, 1)) : 0;
     /* the others, over the edge of the table, not breathing */
-    for (const [who, x, i] of PEEK) { const jump = q.state === 'glad' || (q.state === 'gone' && q.t < 0) ? Math.abs(Math.sin(t * 0.17 + i)) * 12 : 0, duck = q.state === 'glare' ? 16 : 0, at = q.fly && !q.fly.off ? { cx: q.spot ? q.spot.x : 480, y: 240 } : q.state === 'eat' && q.on ? { cx: 470, y: 250 } : { cx: 480, y: 190 }; A.diner(r, who, x, T - 34 + duck - jump, { k: 0.8, seed: i * 53, flip: x < 480 ? -1 : 1, look: [clamp((at.cx - x) * (x < 480 ? -1 : 1) / 160, -1, 1), clamp((at.y - T + 40) / 90, -1, 0.6)], mood: q.state === 'glad' ? 'glad' : q.still > 40 && q.state === 'eat' && q.n ? 'alarm' : q.state === 'think' ? 'alarm' : '', tip: blow * 0.14, hark: x < 480 ? -1 : 1 }); }
-    put(c, lady('chair'), 480, T); if (q.sink < 1) { her(r, q, blow); if (!inFront(q)) helps(r, q); } if (q.sink > 0.4) { const u = clamp((q.sink - 0.4) / 0.6, 0, 1); put(c, kept('crumple', -26, -18, 52, 20, k => { k.shape('M-24 0Q-20 -12 -8 -9Q-2 -17 6 -10Q18 -14 23 0Z', { tint: 'card', tone: 'b', gap: 1.7, hw: 0.8, w: 1.5 }); k.line('M-14 -3Q-6 -9 0 -3M4 -2Q10 -8 16 -3', 1); }), 480, T - 8, { alpha: u }); }
+    for (const [who, x, i] of PEEK) { const jump = q.state === 'glad' || (q.state === 'gone' && q.t < 0) ? Math.abs(Math.sin(t * 0.17 + i)) * 12 : who === 'aunt' ? sneeze : 0, duck = q.state === 'glare' ? 16 : 0, at = q.fly && !q.fly.off ? { cx: q.spot ? q.spot.x : 480, y: 240 } : q.state === 'eat' && q.on ? { cx: 470, y: 250 } : { cx: 480, y: 190 }; A.diner(r, who, x, T - 34 + duck - jump, { k: 0.8, seed: i * 53, flip: x < 480 ? -1 : 1, look: [clamp((at.cx - x) * (x < 480 ? -1 : 1) / 160, -1, 1), clamp((at.y - T + 40) / 90, -1, 0.6)], mood: q.state === 'glad' ? 'glad' : q.still > 40 && q.state === 'eat' && q.n ? 'alarm' : q.state === 'think' ? 'alarm' : '', tip: blow * 0.14, hark: x < 480 ? -1 : 1 }); }
+    put(c, lady('chair'), 480, T); if (q.sink < 1) { her(r, q, g ? blow * g.dir : 0); if (!inFront(q)) helps(r, q); } if (q.sink > 0.4) { const u = clamp((q.sink - 0.4) / 0.6, 0, 1); put(c, kept('crumple', -26, -18, 52, 20, k => { k.shape('M-24 0Q-20 -12 -8 -9Q-2 -17 6 -10Q18 -14 23 0Z', { tint: 'card', tone: 'b', gap: 1.7, hw: 0.8, w: 1.5 }); k.line('M-14 -3Q-6 -9 0 -3M4 -2Q10 -8 16 -3', 1); }), 480, T - 8, { alpha: u }); }
 
     /* the table, which is the stage */
     put(c, kept('table9', 88, T - 20, 784, 128, k => {
@@ -580,7 +581,7 @@
   };
   A.nineGlow = (r, q) => {
     const c = r.c, t = r.t;
-    const g = q.gale; if (g && g.t > N.WARN - 14) { const v = clamp((g.t - N.WARN + 14) / 14, 0, 1) - clamp((g.t - N.WARN - N.BLOW + 4) / 14, 0, 1); for (let i = 0; i < 9; i++) { const y1 = 206 + (i * 47) % 128, xx = 60 + ((t * 11 + i * 149) % 860); swirl(c, xx, y1, 84 + (i % 3) * 20, v * 0.95, t + i * 9); } }
+    const g = q.gale; if (g && g.t > N.WARN - 14) { const v = clamp((g.t - N.WARN + 14) / 14, 0, 1) - clamp((g.t - N.WARN - N.BLOW + 4) / 14, 0, 1); c.save(); if (g.dir < 0) { c.translate(960, 0); c.scale(-1, 1); } for (let i = 0; i < 9; i++) { const y1 = 206 + (i * 47) % 128, xx = 60 + ((t * 11 + i * 149) % 860); swirl(c, xx, y1, 84 + (i % 3) * 20, v * 0.95, t + i * 9); } c.restore(); }
   };
   function swirl(c, x, y, L, alpha, t) { if (alpha <= 0) return; c.save(); c.globalAlpha = alpha; c.lineCap = 'round'; c.lineJoin = 'round'; const w1 = Math.sin(t * 0.16) * 4; for (const [w, col] of [[7, PAL.card], [4, PAL.sky], [1.4, PAL.ink]]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(x - L, y + 4 + w1); c.bezierCurveTo(x - L * 0.6, y - 10, x - L * 0.3, y + 9, x, y - 1); c.bezierCurveTo(x + 14, y - 10, x + 6, y - 22, x - 2, y - 15); c.bezierCurveTo(x - 7, y - 11, x - 1, y - 7, x + 2, y - 11); c.stroke(); } c.restore(); }
   /* It has brought its own napkin. */

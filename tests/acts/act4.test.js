@@ -107,7 +107,7 @@ test('people who never let go of CALL', () => {
   for (const id of ALL) sat(id, { edie: glued(id), gus: glued(id) });
 });
 test('what the script does gets as far as the orchestra pit', () => {
-  const [one, two, nine] = ALL.map(id => sat(id, bots[id]).kinds); assert.strictEqual(one.order, 8); assert.strictEqual(two.order, 7); assert.ok(one.turntable >= 2); assert.strictEqual(two.turntable, 6); assert.strictEqual(nine.draught, 1);
+  const [one, two, nine] = ALL.map(id => sat(id, bots[id]).kinds); assert.strictEqual(one.order, 8); assert.strictEqual(two.order, 7); assert.ok(one.turntable >= 2); assert.strictEqual(two.turntable, 6); assert.strictEqual(nine.draught, 3); assert.strictEqual(nine.snuff | 0, 0);
 });
 test('well apart for the closing jokes, and the door is held for them', () => {
   for (const id of ALL) { let n = 0; sat(id, bots[id], { watch(t, d, w) { const m = d.marksAt; if (m) assert.ok(Math.abs(m.edie.x - m.gus.x) >= 140, id); if (d.gag && d.gag.t > 10 && w.room) { n++; assert.ok(w.room.door.open > 0.9, id); } } }); assert.ok(n || id === '4.3'); }

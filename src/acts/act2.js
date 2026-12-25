@@ -210,7 +210,7 @@
   }
 
   G.scene({
-    id: '2.2', act: 2, title: 'The Dumb Waiter', set: 'rooms2', music: 'rooms',
+    id: '2.2', act: 2, title: 'The Dumb Waiter', set: 'rooms2', music: 'rooms', board: 'ROOMS TO LET',
     build(w) {
       w.walls(); w.floor(F, [[30, 930]]); ceiling(w);
       w.solid(96, TOP, 234, 12); w.solid(470, TOP, 394, 12); w.solid(316, -200, 14, TOP - 40 + 200, { skin: 'none' }); w.solid(470, -200, 14, TOP + 200, { skin: 'none' });
@@ -294,7 +294,7 @@
   }
 
   G.scene({
-    id: '2.3', act: 2, title: 'Engaged', set: 'rooms3', music: 'rooms',
+    id: '2.3', act: 2, title: 'Engaged', set: 'rooms3', music: 'rooms', board: 'ROOMS TO LET',
     build(w) {
       w.walls(); w.floor(F, [[30, 930]]); w.solid(620, 174, 244, 12);
       w.stairs = w.add(new Stairs({ x0: 330, y0: F, x1: 620, y1: 174, top: 104 }));
@@ -423,7 +423,7 @@
   }
 
   G.scene({
-    id: '2.4', act: 2, title: 'The Ironing Board', set: 'rooms4', music: 'rooms',
+    id: '2.4', act: 2, title: 'The Ironing Board', set: 'rooms4', music: 'rooms', board: 'ROOMS TO LET',
     build(w) {
       w.walls(); w.floor(F, [[30, 930]]);
       w.drawers = w.add(new Drawers());
@@ -525,7 +525,7 @@
   }
 
   G.scene({
-    id: '2.5', act: 2, title: 'Up and Down', set: 'rooms5', music: 'rooms',
+    id: '2.5', act: 2, title: 'Up and Down', set: 'rooms5', music: 'rooms', board: 'ROOMS TO LET',
     build(w) {
       w.walls(); [w.ground] = w.floor(F, [[30, 930]]);
       w.solid(96, TOP, 324, 12); w.top = w.solid(420, TOP, 84, 12, { skin: 'thin', thin: 3 }); w.solid(504, TOP - 108, 4, 108, { skin: 'none', only: 'gus' });
@@ -565,7 +565,7 @@
 
   /* ---- 2.6 The Front Door ---- */
   G.scene({
-    id: '2.6', act: 2, title: 'The Front Door', set: 'rooms6', music: 'rooms', cut: true,
+    id: '2.6', act: 2, title: 'The Front Door', set: 'rooms6', music: 'rooms', board: 'ROOMS TO LET', cut: true,
     build(w) {
       w.walls(); w.floor(F, [[30, 930]]);
       w.solid(268, 148, 368, 10, { skin: 'none', oneway: true }); w.porch = w.solid(366, 304, 128, 10, { skin: 'none', oneway: true });

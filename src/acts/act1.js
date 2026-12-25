@@ -60,7 +60,11 @@
       const right = U.cx < 500, goal = right ? { e: 648, g: 794, in: p => p.x > 597 } : { e: 142, g: 290, in: p => p.x + p.w < 329 };
       w.goal = goal;
       d.hint(`${right ? 'Over there.' : 'Back over there.'} He can’t jump it. Cabs can roll over it.`, 'Hold the word ALL the way across.', 'Edie: hold CALL. Gus: drive over both holes. Edie: don’t let go till he’s across.');
-      let slow = 0; yield () => { if (++slow === 60 * 16) d.chat([['gus', 'I can’t jump that.'], ['edie', 'You could be something longer.']]); return both(w, goal.in); };
+      let slow = 0, his = false; yield () => {
+        if (!his && goal.in(U) && U.ground && !U.shape) { his = true; if (!goal.in(E)) d.hint('He’s over. Now her.', 'She can jump what he can’t.', `Edie: run ${right ? 'right' : 'left'} and jump (W) over each hole.`); }
+        if (++slow === 60 * 16 && !his) d.chat([['gus', 'I can’t jump that.'], ['edie', 'You could be something longer.']]);
+        return both(w, goal.in);
+      };
       d.hint(); yield 30;
 
       /* lights out: his turn to call */
@@ -132,15 +136,16 @@
       w.edie.place(166, F, 1); w.gus.place(128, F, 1);          // where he stands, he can reach it
     },
     /* She has no word of her own in this one, and is told so the first time she tries. */
-    heard(d, e) { if (e.kind === 'dots' && e.who === 'edie' && !d.dotted && !d.sheet && !d.gag) { d.dotted = true; d.chat([['gus', 'I’ll do the talking.', { mood: 'smug' }]]); } },
+    heard(d, e) {
+      const w = d.world; if (e.kind === 'dots' && e.who === 'edie' && !d.dotted && !d.sheet && !d.gag) { d.dotted = true; d.chat([['gus', 'I’ll do the talking.', { mood: 'smug' }]]); }
+      /* the plan, once it has gone wrong */
+      if (e.kind === 'fall' && e.who === 'edie' && !w.lit && !w.missed) { w.missed = true; d.chat([20, ['edie', 'When you let go, I jump.'], ['gus', 'And then?'], ['edie', 'Then say it again. Quickly.']]); }
+    },
     *play(d, w) {
-      const E = w.edie;
       d.cards(null, 'LAMP'); yield 30;
       yield* d.talk([['edie', 'I’ll go. You’d fall through.'], ['gus', 'I have never fallen through anything.', { mood: 'smug' }]]);
       d.emit('cough', {}); yield 34;
       d.hint('There’s a rope only he can reach. She could stand on the plate.', 'Light. Look. Let go. Jump. LIGHT.', 'Gus: hold ↑ under the rope while Edie rides the plate. Then hold CALL so she sees a board. Let go: she has one second. Call again while she’s in the air.');
-      yield () => w.lit || w.boards.some(b => w.on(b).includes(E)) || (w.lift.at > 0.9 && E.shape);
-      if (!w.lit) d.chat([['edie', 'When you let go, I jump.'], ['gus', 'And then?'], ['edie', 'Then say it again. Quickly.']]);
       yield () => w.lit;
       d.hint(); d.hush(); d.light.darkTo = 0; d.light.footTo = 1; d.sfx('mains'); d.laugh(0.4, 16);
       for (const b of w.boards) { b.glow = false; b.on = true; b.skin = 'lit'; }
@@ -163,13 +168,13 @@
       w.edie.place(206, F, 1); w.gus.place(150, F, 1);
     },
     *play(d, w) {
-      const over = p => p.x > 635 && p.feet < F - 30;
-      d.cards('TAXI', 'LAMP'); yield 24;
+      const E = w.edie, U = w.gus, over = p => p.x > 635 && p.feet < F - 30;
+      d.cards('TAXI', null); yield 24;
       yield* d.talk([['gus', 'That’s a ramp.'], ['edie', 'That’s a hole.']]);
       d.hint('It isn’t the cab that has to land.', 'Flat out up the ramp. Then she lets go.', 'Gus: start at the far left and drive flat out. Edie: hold CALL until the very top of the ramp, then let go.');
-      yield () => both(w, over);
+      let his = false; yield () => { if (!his && over(U) && U.ground && !over(E)) { his = true; d.hint('He’s over. Now her.', 'She doesn’t need a taxi for that.', 'Edie: run up the ramp and jump (W) at the top.'); } return both(w, over); };
       d.hint(); d.hush(); yield 20;
-      yield* d.talk([['gus', 'You let go.'], ['edie', w.sank > 1 ? 'I said I would.' : 'You were at the top.']]);
+      yield* d.talk([['gus', 'You let go.'], ['edie', w.sank > 1 ? 'I said I would.' : 'You flew.']]);
       d.marks(660, 798, F - 40, F - 40); yield* d.closing('dear');
     },
     heard(d, e) {
@@ -210,19 +215,19 @@
       w.grates = [[252, 324], [402, 474], [548, 632]].map(([x0, x1]) => w.solid(x0, UP, x1 - x0, TOP - UP, { skin: 'grate' }));
       w.paw = w.add(new Paw({ x: 512 }));
       w.gate = w.add(new G.Mover({ x: 620, y: UP - 118, w: 12, h: 118, dy: -116, speed: 0.035, skin: 'none', tag: 'door' })); w.gate.draw = function (r) { G.art1.door(r, this); };
-      w.mat = w.add(new G.Plate({ x: 682, w: 50, need: 1, press(w_) { w_.gate.to = 1; w_.opened = true; w_.flap = w_.solid(618, F - 30, 14, 30, { skin: 'grate' }); } }));          // and the flap shuts behind her
+      w.mat = w.add(new G.Plate({ x: 682, w: 50, need: 1, press(w_) { w_.gate.to = 1; w_.opened = true; w_.flap = w_.solid(600, F - 30, 12, 30, { skin: 'grate' }); } }));          // and the flap shuts behind her
       w.edie.place(150, F, 1); w.gus.place(136, UP, 1); w.gus.home = { x: 136, feet: UP };
     },
     *play(d, w) {
       const E = w.edie;
-      d.cards('LAMP', 'TAXI'); yield 30;
+      d.cards(null, 'TAXI'); yield 30;
       yield* d.talk([['gus', 'I’ll never fit through that.'], ['edie', 'Nobody asked you. Call ME a taxi.']]);
       d.glow('gus', 'C', 'hold');
       d.hint('Gus has the taxi this time.', 'Gus: hold CALL. Edie: drive through the flap.', 'Gus: hold CALL. Edie: hold right.');
       yield () => E.shape === 'TAXI';
       d.dim(); d.hush(); d.speak('gus', 'You’re a TAXI!', { big: true, mood: 'glad', life: 120 }); d.laugh(0.6, 'You’re a TAXI!'); yield 84;
       d.chat([['gus', 'Aw.', { mood: 'glad' }], ['edie', 'Don’t say “aw”.']]);
-      d.hint('Carpet swallows words.', 'Bare boards don’t. Nor do gratings.', 'Gus: hold CALL on the bare boards until she has rolled in. Let go, walk on to a grating, and call again. Then the next grating. Edie: roll while you can hear him. Honk (jump key) at the paw.');
+      d.hint('Carpet swallows words.', 'Bare boards don’t. Nor do gratings.', 'Gus: hold CALL on the bare boards until she has rolled in. Let go, walk on to a grating, and call again. Then the next grating. Edie: roll while you can hear him. Honk (W) at the paw.');
       let hushed = false;
       yield () => {
         if (!hushed && E.stuck && E.cx > 205) { hushed = true; d.chat([['edie', 'I can’t HEAR you through the carpet!']]); }

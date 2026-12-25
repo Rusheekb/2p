@@ -115,7 +115,7 @@
     for (const p of w.players) { p.still = true; p.bare = true; } w.edie.wears = 'gus';
   }
   const caption = (s, text) => { s.cap = s.say = text; };
-  const BURST = ['The next night. Eleven o’clock.', 'Thursday.', 'They kept this up for thirteen years.', 'Another Thursday.', 'Both in. Both engaged.'];
+  const BURST = ['The next night. Eleven o’clock.', 'Thursday.', 'They’d kept this up for thirteen years.', 'Another Thursday.', 'Both in. Both engaged.'];
   const SHY = ['Nobody rang. Both were in.', 'Nobody rang. Both were still in.', 'Both of them looked at the telephone.', 'It is only a telephone.'];
 
   G.scene({
@@ -181,14 +181,14 @@
   /* ---- 8.3: how many towns ----
      Every number has a reason. The good ones come out of their own evening. */
   const REASON = {
-    edie: { 1: 'See how it goes.', 2: 'One each.', 3: 'And then we’ll see.', 7: 'We were seven.', 11: 'O’clock.', 12: 'That’s the rent.', 13: 'One for every year.', 14: 'Thirteen’s unlucky.', 20: 'That’s half.', 21: 'Key of the door.', 22: 'Two little ducks.', 26: 'One for every letter.', 30: 'My knees took a vote.', 38: 'Not Goole. Not Hull.', 39: 'Not Goole.', 40: 'I’ll want a cushion.' },
+    edie: { 1: 'See how it goes.', 2: 'One each.', 3: 'And then we’ll see.', 7: 'We were seven.', 11: 'O’clock.', 12: 'That’s the rent.', 13: 'One for every year.', 14: 'Thirteen’s unlucky.', 20: 'That’s half.', 21: 'Key of the door.', 22: 'Two little ducks.', 26: 'One for every letter.', 30: 'Days hath September.', 38: 'Not Goole. Not Hull.', 39: 'Not Goole.', 40: 'I’ll want a cushion.' },
     gus: { 1: 'Then we’d have to talk about it.', 2: 'There and back.', 3: 'It’s always three.', 7: 'We were seven.', 10: 'Leave them wanting.', 11: 'O’clock.', 12: 'You’ve still got my hat.', 13: 'One for every year.', 20: 'I’ll meet you there.', 24: 'I know where to park.', 30: 'You’d see the sea.', 39: 'Not Goole.', 40: 'They’re printed.' },
   };
   const WHY = { edie: ['Final offer.', 'And I sit in the front.', 'I’m not made of towns.', 'Write it down.', 'And you carry the bags.', 'Say it back.'], gus: ['Go on.', 'It’s only driving.', 'I know a short cut.', 'It’s on the way.', 'I’ll go slowly.', 'Round it up.'] };
   function reason(d, who, n, same, i) {
     const w = d.world.stats, m = d.memo;
     if (same) return 'Snap.';
-    if (!n) return who === 'edie' ? (m.half === 'big' ? 'You took the big half.' : 'You said “aw”.') : m.half === 'small' ? 'You kept the big half.' : 'My back.';
+    if (!n) return who === 'edie' ? (m.half === 'big' ? 'You took the big half.' : 'You said “aw”.') : m.half === 'small' ? 'You kept the big half.' : 'You said “sheep”.';
     if (n > 2 && n === w.falls[who]) return 'One for every time you dropped me.';
     if (n > 2 && n === w.beeps) return 'One for every beep.';
     if (n === 5 && m.regulars.length === 5) return 'That’s everybody who likes us.';

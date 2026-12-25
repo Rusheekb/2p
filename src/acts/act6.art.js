@@ -58,13 +58,13 @@
 
   const DW = 46, DH = 92;
   A.exit = (r, o) => {
-    const c = r.c, x = o.x, y = F, u = o.open;
-    put(c, keep('act6/doorframe', () => bake(-34, -178, 68, 180, k => {
+    const c = r.c, x = o.x, y = F, u = o.open, h = o.hour / 12 * TAU;
+    put(c, keep('act6/doorframe/' + o.hour, () => bake(-34, -178, 68, 180, k => {
       k.shape(P.rect(-DW / 2 - 7, -DH - 7, DW + 14, DH + 7), { tint: 'sand', tone: 'br', gap: 1.8, hw: 0.8, w: 1.5 }); k.shape(P.rect(-DW / 2, -DH, DW, DH), { tint: 'ink', w: 1.2 });
       k.shape(P.rect(-25, -DH - 30, 50, 18, 2), { tint: 'bottle', w: 1.4 }); k.text('EXIT', 0, -DH - 15.6, 14, { font: 'gothic', color: 'card' });
       k.shape(P.circle(0, -DH - 55, 21), { tint: 'umber', tone: 'round', gap: 1.6, hw: 0.8, w: 1.5 }); k.shape(P.circle(0, -DH - 55, 17), { tint: 'card', w: 1.1 });
       for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU, r0 = i % 3 ? 13.6 : 11.6; k.line(P.open([Math.sin(a) * r0, -DH - 55 - Math.cos(a) * r0], [Math.sin(a) * 15.4, -DH - 55 - Math.cos(a) * 15.4]), i % 3 ? 0.9 : 1.5, { even: true }); }
-      k.line(`M0 ${-DH - 55}L-4.4 ${-DH - 62.6}`, 2.6, { even: true }); k.line(`M0 ${-DH - 55}V${-DH - 68}`, 1.6, { even: true }); k.solid(P.circle(0, -DH - 55, 1.7), 'ink');
+      k.line(P.open([0, -DH - 55], [Math.sin(h) * 8.8, -DH - 55 - Math.cos(h) * 8.8]), 2.6, { even: true }); k.line(`M0 ${-DH - 55}V${-DH - 68}`, 1.6, { even: true }); k.solid(P.circle(0, -DH - 55, 1.7), 'ink');
     }, { card: 0, seed: 154 })), x, y);
     /* what is on the other side: light */
     if (u > 0.01) { const w = DW * Math.min(1, u); c.save(); const g = c.createLinearGradient(0, y - DH, 0, y); g.addColorStop(0, '#fff6d8'); g.addColorStop(1, '#f5cf83'); c.fillStyle = g; c.fillRect(x - DW / 2, y - DH, w, DH); c.restore(); }

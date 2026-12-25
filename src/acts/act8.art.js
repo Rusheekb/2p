@@ -222,14 +222,14 @@
     c.fillStyle = PAL.sand; for (let x = l + wa + 9; x < right - wb - 7; x += 6.4) { c.beginPath(); c.arc(x, y - 3.4, 0.95, 0, TAU); c.fill(); }
   };
   const small = (c, y, text, size, color, font, style) => G.props.fitText(c, text, 480, y, size, font || 'text', 510, color || 'ink', style);
-  const NAME = { hatman: 'a man who wants his hat', landlady: 'Mrs Pickles', mother: 'somebody’s mother', nine: 'a child of nine', teacher: 'the music teacher' };
+  const NAME = { hatman: 'a man still thinking', landlady: 'Mrs Pickles', mother: 'somebody’s mother', nine: 'Table Nine', teacher: 'the music teacher' };
   const list = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
   A.pages = d => {
     const m = d.memo, w = d.world.stats, say = n => (n < 41 ? G.act8.spell(n).toLowerCase() : String(n)), times = n => (n ? G.times(n) : 'not once'), rang = m.rang || 'edie', name = who => (who === 'edie' ? d.names.gus || 'EDIE' : d.names.edie || 'GUS'), looked = m.looked === 'both' ? 'both of you' : m.looked ? name(m.looked) : 'nobody. It was raining';
     const towns = m.towns === undefined || m.towns === null ? 'still to be settled' : m.towns ? `${say(m.towns)}, by taxi` : 'at home, Wednesdays';
     return [
-      { rows: [['THE FUNNY ONE', 'Edie Tuck'], ['THE FUNNY ONE', 'Gus Bolster'], ['WITH THE FLYING', m.word || 'Something'], ['HOUSE RULE', `${name(rang)} RINGS.`]], front: m.regulars && m.regulars.length ? list(m.regulars.map(k => NAME[k] || k)) + '.' : 'nobody in particular, but they stayed to the end.' },
-      { rows: [['GUS DROPPED EDIE', times(w.falls.edie)], ['EDIE DROPPED GUS', times(w.falls.gus)], ['SOMEBODY BOWED OVER IT', times(w.covers.edie + w.covers.gus)], ['BOTH SPOKE AT ONCE', times(w.beeps)], ['PERFECT PAUSES', w.gags ? `${say(w.perfect || 0)} of ${say(w.gags)}` : 'none needed'], ['WORDS HELD UP', say(w.calls.edie + w.calls.gus)], ['NIGHTS BEFORE ONE RANG', say(m.nights || 1)], ['TOWNS', towns], ['LOOKED BACK FIRST', looked], ['LONGEST WORD HELD', `${say(Math.max(2, Math.round((w.longest || 0) / 60)))} seconds`]] },
+      { rows: [['THE FUNNY ONE', 'Edie Tuck'], ['THE FUNNY ONE', 'Gus Bolster'], ['WITH THE FLYING', m.word || 'Something'], ['HOUSE RULE', `${name(rang)} ${/^YOU$/i.test(name(rang)) ? 'RING' : 'RINGS'}.`]], front: m.regulars && m.regulars.length ? list(m.regulars.map(k => NAME[k] || k)) + '.' : 'nobody in particular, but they stayed to the end.' },
+      { rows: [['GUS DROPPED EDIE', times(w.falls.edie)], ['EDIE DROPPED GUS', times(w.falls.gus)], ['SOMEBODY BOWED OVER IT', times(w.covers.edie + w.covers.gus)], ['BOTH SPOKE AT ONCE', times(w.beeps)], ['PERFECT PAUSES', w.gags ? `${say(w.perfect || 0)} of ${say(w.gags)}` : 'none needed'], ['WORDS HELD UP', say(w.calls.edie + w.calls.gus)], ['NIGHTS IT TOOK', say(m.nights || 1)], ['TOWNS', towns], ['LOOKED BACK FIRST', looked], ['LONGEST WORD HELD', `${say(Math.max(2, Math.round((w.longest || 0) / 60)))} seconds`]] },
     ];
   };
   A.bill = (r, d, dt) => {

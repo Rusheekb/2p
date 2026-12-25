@@ -222,7 +222,7 @@
 
   /* A line said over whatever either of them has on: she has to be read above his hat. */
   const beside = (p, o) => { const q = p.world.room, cook = q && q.cook, near = Math.abs(p.mate.cx - p.cx) < 110; return Object.assign({ at: () => ({ x: p.cx, y: p.y - (q && q.cook === p.id ? p.id === 'edie' ? 27 : 31 : 1) }), up: p.id === 'edie' && near ? cook === 'gus' ? 62 : cook === 'edie' ? 24 : 34 : 0 }, o); };
-  const LAST = 'Cook: walk to the picture in the bubble, come back to the door, hold CALL. Waiter: stand on the hot plate, then slide to that table and stay there.';
+  const LAST = 'Cook: stand under the same picture in the KITCHEN, come back to the door, hold CALL. Waiter: stand on the hot plate, then slide to that table and stay there.';
 
   /* ---- 4.1 First Sitting ---- */
   G.scene({
@@ -365,19 +365,26 @@
     *play(d, w) {
       const q = w.nine, E = w.edie, U = w.gus, NINE = { x: 480, y: 122 }; d.cards(null, null); d.light.tone = '#1c0f1e'; d.still(true); yield 40;
       q.glass = 1; d.sfx('squeak', { x: 480 }); yield 70;
-      q.talk = 30; yield* d.talk([['nine', 'Soup.', { at: NINE }], 24]); q.talk = 60; yield* d.talk([['nine', 'By CANDLELIGHT.', { at: NINE }]]); q.glass = 0; d.cards('SOUP', 'CANDLE'); d.still(false); q.state = 'eat';
+      q.talk = 30; yield* d.talk([['nine', 'Soup.', { at: NINE }], 24]); q.talk = 60; yield* d.talk([['nine', 'By CANDLELIGHT.', { at: NINE }]]); q.glass = 0; d.cards('SOUP', 'CANDLE'); d.still(false); q.state = 'eat'; q.still = 0;
       const help = () => d.hint('One of you is dinner. One of you is lighting.', 'Soup first, then the candle. Not in the same breath.', 'Edie: hold CALL. Gus: wait a second, then hold CALL. Nobody let go. Lean away from the draught. Steam at the fly.');
-      let galed = false, flew = false, had = 0; help();
+      /* The window, somebody at the edge of the table with a cold, and the window again. The key for it is lit the first time, and after that only when it has gone wrong. */
+      const BLOWS = [[2, 1], [5, -1], [7, 1]], AUNT = { x: 760, y: TOP - 96 }; let blown = 0, flew = false, had = 0, slip = 0; help();
       yield () => {
         /* one key at a time, and never in the same breath */
         const e = E.call, g = U.call, ready = c => !c || c.t >= 45;
-        if (!galed && q.n === 2 && q.on && q.sip > 6) { galed = true; q.gale = { t: 0, dir: 1 }; d.emit('draught', { x: 120 }); }
+        if (!q.gale && blown < BLOWS.length && q.n === BLOWS[blown][0] && q.on && q.sip > 6) {
+          const dir = BLOWS[blown++][1]; q.gale = { t: 0, dir }; d.emit('draught', { x: dir > 0 ? 120 : 840 });
+          if (dir < 0) d.fork(function* () { d.speak('diner', 'Ah… ah…', { at: AUNT, life: WARN + 6 }); yield WARN; d.speak('diner', 'TCHOO!', { at: AUNT, life: 84, mood: 'shout' }); });
+        }
+        if (q.gale && q.gale.lost) slip = 600; else if (slip) slip--;
+        const told = blown < 2 || slip > 0;
         if (!flew && q.n >= 4 && q.on && q.sip > 40) { flew = true; q.fly = { t: 0, sat: false, off: 0 }; }
         d.dim(); if (q.n !== had) { had = q.n; help(); }
+        if (!(e && g) && q.still < 200 && !E.key && !U.key && !slip) return q.state === 'done';          // they have done this before. Let them settle who goes first
         if (!e) { if (E.key) d.glow('edie', 'C', 'let go'); else if (ready(g)) d.glow('edie', 'C', 'hold'); } else if (!g) { if (U.key) d.glow('gus', 'C', 'let go'); else if (ready(e)) d.glow('gus', 'C', 'hold'); }
         else if (E.shape && E.plate && !E.plate.hot) d.glow('gus', 'C', 'let go');
-        else if (q.gale && q.gale.t < WARN + BLOW && !q.gale.lost) d.glow('edie', q.gale.dir > 0 ? 'R' : 'L', 'lean');
-        else if (q.fly && q.fly.sat) d.glow('gus', 'J', 'steam');
+        else if (told && q.gale && q.gale.t < WARN + BLOW && !q.gale.lost) d.glow('edie', q.gale.dir > 0 ? 'R' : 'L', 'lean');
+        else if (q.fly && q.fly.sat && q.still > 130) d.glow('gus', 'J', 'steam');
         return q.state === 'done';
       };
       d.dim(); d.hint(); d.hush(); d.still(true); d.emit('stopdead', {}); yield 50; q.state = 'think'; q.glass = 1; d.sfx('squeak', { x: 480 }); yield 100; q.glass = 0; yield 46;
@@ -401,7 +408,7 @@
     else if (m.half === 'fair') bits.push('There was one sandwich, and it was cut exactly in two. Neither of them trusts it.');
     bits.push(`The Special was called ${it}. People asked for it by name.`);
     bits.push(n ? `Dishes were sent back ${G.times(n)}.` + (n > 5 ? ' The kitchen has asked for them to be sent back quietly.' : '') : 'Not one dish was sent back, and the kitchen is being looked into.');
-    bits.push('Table Nine had not finished a soup in thirty years. She described this one as adequate, and had to be helped to a cab.');
+    bits.push('Table Nine had not finished a soup in thirty years. She described this one as adequate, and had to be helped to a better seat.');
     return { title: 'TABLE NINE FINISHES HER SOUP', text: bits.join(' ') };
   };
   G.Room = Room;

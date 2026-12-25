@@ -32,7 +32,7 @@
   }
   /* The way out, with a clock over it. `open` is how far, 0 to 1. */
   class Exit extends G.Prop {
-    constructor(o) { super(Object.assign({ x: DOOR, y: F, open: 0, to: 0, lit: 0, litTo: 0, layer: 'back' }, o)); }
+    constructor(o) { super(Object.assign({ x: DOOR, y: F, open: 0, to: 0, lit: 0, litTo: 0, layer: 'back', hour: 11 }, o)); }
     step() { this.t++; this.open = approach(this.open, this.to, 0.045); this.lit = approach(this.lit, this.litTo, 0.02); }
     draw(r) { G.art6.exit(r, this); }
     glow(r) { G.art6.exitGlow(r, this); }
@@ -108,21 +108,20 @@
 
       /* another word, on the floor */
       const card = w.add(new G.Card({ x: 236, word: 'DUMMY', only: 'edie', idle: 1 })); w.floorCard = card; d.sfx('card-lit'); w.add(new G.Hands({ spot: (w_, p) => (Math.abs(p.cx - card.x) < 46 ? { x: p.cx + 44 } : null) }));
-      E.still = false; E.mayCall = false; U.still = true; w.waiting = true;
+      E.still = false; E.mayCall = false; U.still = true; w.waiting = true; const dropped = d.tick;
       d.hint('There’s another card.', 'Edie’s hands are full. She could put one down.', 'Edie: walk to the card on the left, bow (S) to put yours down, and you’ll pick the other one up.');
       d.fork(function* () { for (let q = 0; !card.gone; q++) { d.lit.edie = E.card === 'FLYING' && Math.abs(E.cx - card.x) < 42 ? { key: 'B', note: 'put it down' } : null; if (q > 200 && q % 300 === 0) { d.speak('gus', 'Call me a…', { life: 90, mood: 'worry' }); giggle(0.2); } yield 1; } });
       yield () => E.card === 'DUMMY';
       w.waiting = false; d.dim(); d.hint('It’s a word. It’ll do.', 'Edie has a card that works.', 'Edie: hold CALL.'); d.glow('edie', 'C', 'hold');
-      w.show = null; yield () => U.shape === 'DUMMY';
+      w.show = null; yield () => U.shape === 'DUMMY'; d.memo.held = d.tick - dropped > 60 * 25;          // she put it off for as long as she could
 
       /* and it brings the house down */
       d.dim(); d.hush(); E.face = 1; d.speak('edie', 'You’re a DUMMY!', { big: true, mood: 'glad', life: 100 }); yield 26; d.emit('rimshot', {}); yield G.CYMBAL; d.laugh(1); d.clap(0.7); d.band('bignight', { level: 1, speed: 1.1 }); yield 60;
       let left = 1200, last = 0; A.tap = k => { last = k; d.fork(function* () { yield 24; d.laugh(Math.min(1, 0.55 + k * 0.1)); if (k > 3) d.clap(0.5 + k * 0.08); }); if (k > 1 && d.lit.edie && d.lit.edie.key === 'J') d.dim(); };
-      if (U.shape) d.glow('edie', 'J', 'his mouth');
       d.hint('Her hand’s up his back.', 'Edie: hold CALL, and work him.', 'Edie: hold CALL and tap jump. Left and right turn his head.');
       yield () => {
         left--; if (!U.shape && left % 200 === 0) { d.speak('gus', 'Call me a…', { life: 80, mood: 'sad' }); giggle(0.3); }
-        if (!U.shape && !d.lit.edie) d.glow('edie', 'C', 'hold'); else if (U.shape && d.lit.edie && d.lit.edie.key === 'C') d.dim();
+        if (!U.shape && !d.lit.edie) d.glow('edie', 'C', 'hold'); else if (U.shape && last < 2 && !(d.lit.edie && d.lit.edie.key === 'J')) d.glow('edie', 'J', 'his mouth'); else if (U.shape && last > 1 && d.lit.edie) d.dim();
         return last >= 6 || left <= 0;
       };
 
@@ -145,7 +144,7 @@
     id: '6.2', act: 6, title: 'Tonight', set: 'tonight', music: null, board: 'THE DUMMY', cut: true,
     build(w) {
       w.floor(F, [[30, 930]]); w.walls(); chair(w); w.edie.place(420, F, 1); w.gus.place(CHAIR, F, -1);
-      w.door = w.add(new Exit({ open: 0.14, to: 0.14 })); w.arm = w.add(new Arm());
+      w.door = w.add(new Exit({ open: 0.14, to: 0.14, hour: 10 })); w.arm = w.add(new Arm());
       w.hands = w.add(new G.Hands({ spot: (w_, p) => (p.id !== 'edie' ? null : Math.abs(p.cx - CHAIR) < 84 ? { x: CHAIR, feet: F - SEAT + 4, falls: false, only: 'nobody', draw: r => G.art6.faceDown(r, CHAIR, F - SEAT) } : { x: p.cx + p.face * 4, only: 'nobody', draw(r) { G.art6.faceDown(r, this.x, F); } }), laid(w_) { w_.put = true; } }));
     },
     *play(d, w) {
@@ -176,7 +175,7 @@
       const thanks = who => { const p = w[who]; if (p.bow || !d.hit(who, B)) return false; p.bow = who === 'edie' ? 28 : 34; w.stats.bows[who]++; d.emit('bow', { who }); d.glow(who, 'B'); return true; }, both = () => { const e = thanks('edie'), g = thanks('gus'); return e || g; };
       d.sfx('going', { on: true }); d.band('ghost', { level: 0.5 }); d.glow('edie', 'B', 'bow'); d.glow('gus', 'B', 'bow');
       for (let i = 0; i <= 330; i++) { d.house.empty = i / 330; if (i % 46 === 20) d.sfx('seat'); if (both() && i < 290) d.clap(0.14); yield 1; }
-      const bye = [['landlady', 'Thirteen years. …Call it twelve.', 'Don’t push it.'], ['mother', 'Come on, Derek. Wind’s dropped.', 'Say thank you, Derek.'], ['nine', 'Next time I’ll have the ' + d.printed('SPECIAL') + '.', 'Keep the change.'], ['teacher', 'One at a TIME.', 'And stand up STRAIGHT.']];
+      const bye = [['landlady', 'Thirteen years. …Call it twelve.', 'Don’t push it.'], ['mother', 'Come on, Derek. Wind’s dropped.', 'Say thank you, Derek.'], ['nine', 'Next time I’ll have the ' + d.printed('SPECIAL').replace(/^(A|AN|THE) /, '') + '.', 'Keep the change.'], ['teacher', 'One at a TIME.', 'And stand up STRAIGHT.']];
       const here = d.memo.regulars.slice();
       for (const [who, text, back] of bye) if (here.includes(who)) {
         const n = d.heckle(who, text); let t = 0, got = false; yield () => { if (both()) got = true; return ++t > n.life * 0.92 + (got ? 10 : 46); };

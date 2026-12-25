@@ -140,13 +140,14 @@
   /* ---- 3.2 The Rocks ----
      Nobody goes anywhere. The scenery goes past, until the bath sticks; and then the scenery sticks. */
   class Way {
-    constructor(o) { Object.assign(this, { at: 0, len: 4200, v: 0, on: false, layer: 'back', rocks: [], sails: [], t: 0 }, o); }
-    enter(w) { w.way = this; for (let x = 620; x < this.len + 40; x += 340) { this.sails.push({ x, s: w.solid(x, 206, 72, 120, { cloth: true, skin: 'sail' }) }); if (x > 620) this.rocks.push({ x: x + 170 + w.rng.range(-15, 15), n: this.rocks.length }); } }
+    constructor(o) { Object.assign(this, { at: 0, len: 3520, v: 0, on: false, layer: 'back', rocks: [], sails: [], t: 0 }, o); }
+    enter(w) { w.way = this; for (let x = 620; x < this.len + 40; x += 340) { this.sails.push({ x, s: w.solid(x, 206, 72, 120, { cloth: true, skin: 'sail' }) }); if (x > 620) { const n = this.rocks.length; this.rocks.push({ x: x + (n && n < 5 ? 170 + w.rng.range(-15, 15) : 138 + w.rng.range(-6, 6)), n }); } } }          // the first one and the last few come right behind a sail, while the sea is down
     step(w) {
       const b = w.bath, q = this.on && this.rocks.find(k => Math.abs(k.x - this.at - b.x) < 44), fast = q && w.sea.lift(b.x) <= (q.off ? 22 : 40); this.t++;        // once off, a moon of any sort will keep you off
       if (fast && !b.aground) { b.aground = q; w.emit('rock', { x: q.x - this.at, y: 372, first: !q.hit }); if (!q.hit) b.duck(w); q.hit = true; } else if (!fast && b.aground) { b.aground.off = true; b.aground = null; w.emit('afloat', { x: b.x, y: b.at }); }
       this.v = fast ? 0 : approach(this.v, this.on ? 1.6 : 0, 0.08); this.at += this.v;
-      for (const k of this.sails) { k.s.x = k.x - this.at; k.s.dx = -this.v; }
+      /* it is only a washing line. If one of them is hanging between two people who are stuck, the wind takes it along */
+      for (const k of this.sails) { const x = k.x - this.at, slip = b.aground && x + 72 > b.x - 70 && x < b.x + 30 ? 0.9 : 0; k.x -= slip; k.s.x = k.x - this.at; k.s.dx = -this.v - slip; }
     }
     draw(r) { G.art3.way(r, this); }
   }
@@ -171,7 +172,9 @@
         if (w.hushed && !said.hush) { said.hush = 1; d.chat([['gus', 'Keep talking!', aside({ mood: 'shout' })], ['edie', 'What about?', aboard(w)], ['gus', 'ANYTHING!', aside({ mood: 'shout' })]]); }
         else if (w.bumped && !said.rock) { said.rock = 1; d.chat([['edie', 'Was that a rock?', aboard(w, { mood: 'worry' })], () => d.laugh(0.4, 'It WAS.'), ['gus', 'It WAS.', aside()], 24]); }
         else if (said.rock && !said.stuck && stuck > 12) { said.stuck = 1; d.chat([['edie', 'We’ve stopped.', aboard(w)], ['gus', 'I’ll get the sea.', aside({ mood: 'smug' })]]); }
-        else if (!said.far && way.at > 2200 && U.shape && !tub.aground) { said.far = 1; d.chat([['edie', 'Can you see where we’re going?', aboard(w)], ['gus', 'I can see where we’ve BEEN.', aside({ mood: 'smug' })], ...(tub.ducks.length ? [['edie', 'What’s it like?', aboard(w)], 16, ['gus', '…Ducks.', aside()]] : [])]); }
+        else if (!said.far && way.at > 1700 && U.shape && !tub.aground) { said.far = 1; d.chat([['edie', 'Can you see where we’re going?', aboard(w)], ['gus', 'I can see where we’ve BEEN.', aside({ mood: 'smug' })], ...(tub.ducks.length ? [['edie', 'What’s it like?', aboard(w)], 16, ['gus', '…Ducks.', aside()]] : [])]); }
+        /* with a sail between them, so that he does not hear it */
+        else if (said.far && !said.kept && way.at > 2500 && way.sails.some(k => Math.abs(k.s.x + 36 - tub.x) < 30)) { said.kept = 1; d.chat([['edie', 'I kept your number.', aboard(w)], ['gus', 'WHAT?', aside({ mood: 'shout' })], ['edie', 'I said MOON!', aboard(w, { mood: 'shout' })]]); }
       };
       yield () => {
         stuck = tub.aground ? stuck + 1 : 0; if (w.bumped && !tub.aground) w.freed = true; key.show(tub.aground && !w.freed ? 'J' : null, 'pull');

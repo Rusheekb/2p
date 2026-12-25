@@ -197,7 +197,7 @@
       if (p.linger > 0) { p.linger = 0; p.revert(); }
       p.away = AWAY; p.why = why || 'trap'; p.at = { x: p.cx, tick: this.tick }; p.falls++; p.ground = null; p.flat = 0; p.linger = 0;
       p.vx = p.vy = 0; p.bow = 0;
-      this.stats.falls[p.id]++;
+      if (p.why !== 'landlady' && p.why !== 'china') this.stats.falls[p.id]++;          // shouted at is not dropped
       this.emit('fall', { who: p.id, why: p.why, x: p.cx, as });
       if (this.onFall) this.onFall(p);
     }
