@@ -98,6 +98,14 @@ test('an anvil breaks a thin floor from a hop, or in three clangs', () => {
   assert.equal(heard(w, 'smash', 120, C, i => (i % 25 === 20 ? J : 0)).length, 1, 'three clangs');
 });
 
+test('an anvil lands on whatever its middle is over, more or less, and tips in from either side', () => {
+  for (const [at, breaks] of [[250, false], [262, true], [320, true], [360, true], [404, true], [416, false]]) {
+    const w = room(o => { o.floor(FLOOR, [[96, 864]]); o.solid(100, 290, 170, 12); o.solid(270, 290, 126, 12, { thin: 3 }); o.solid(396, 290, 170, 12); }); w.edie.card = 'ANVIL'; w.gus.place(at, 290); run(w, 5, 0, 0);
+    let last = w.gus.cx, far = 0, smash = 0; run(w, 8, 0, J); for (let i = 0; i < 70; i++) { w.step(C, 0); far = Math.max(far, Math.abs(w.gus.cx - last)); last = w.gus.cx; smash += w.events.filter(e => e.kind === 'smash').length; }
+    assert.equal(smash, breaks ? 1 : 0, `standing at ${at}`); assert.equal(w.gus.feet, breaks ? FLOOR : 290, `standing at ${at}`); assert.ok(far <= 11.01, `he is moved ${far} in one go from ${at}`);
+  }
+});
+
 test('Edie as an anvil is not heavy enough', () => {
   const w = room(w => { w.floor(FLOOR, [[96, 864]]); w.solid(200, 290, 200, 12, { thin: 3 }); });
   w.gus.card = 'ANVIL'; w.edie.place(300, 290); run(w, 5, 0, 0);

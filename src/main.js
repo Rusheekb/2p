@@ -74,7 +74,7 @@
 
     /* Inside a frame on another page, no key arrives until somebody has clicked. */
     heed() {
-      const deaf = !document.hasFocus() && !this.paused && !document.body.classList.contains('touching') && G.input.pads.every(p => p === null);
+      const deaf = !document.hasFocus() && !this.paused && !document.body.classList.contains('touching') && G.input.pads.some(p => p === null);
       this.deaf = deaf ? (this.deaf || 0) + 1 : 0; const p = document.getElementById('knock'), hide = this.deaf < 30; if (p.hidden !== hide) p.hidden = hide;
     }
 

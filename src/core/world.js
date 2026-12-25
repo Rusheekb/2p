@@ -177,13 +177,16 @@
 
     /* ---- accidents ---- */
     /* Something heavy has landed. Thin floors give way, and so do paper people. Nobody has ever aimed an anvil to the inch:
-       if most of it is over the thin part, that is the part it landed on. */
+       what it has landed on is whatever its middle is over, and a thin part gets a hand's breadth on either side. */
     slam(p, on, v) {
-      if (on && !on.thin && p.as && p.as.smash) on = this.solids.find(s => s.on && s.thin && s.w >= p.w && Math.abs(s.y - on.y) < 1 && Math.min(p.x + p.w, s.x + s.w) - Math.max(p.x, s.x) > p.w * 0.7) || on;
+      if (on && on.thin !== undefined && p.as && p.as.smash) {
+        const under = (s, by) => s.on && Math.abs(s.y - on.y) < 1 && (!s.only || s.only === p.id) && p.cx > s.x - by && p.cx < s.x + s.w + by;
+        on = this.solids.find(s => s.thin && s.w >= p.w && under(s, 12)) || this.solids.find(s => !s.thin && under(s, 0)) || on;
+      }
       if (on && on.thin && p.as && p.as.smash) {
         on.thin -= v > 4.2 ? 3 : 1;
         this.emit(on.thin > 0 ? 'crack' : 'smash', { x: p.cx, y: on.y, solid: on.id });
-        if (on.thin <= 0) { on.on = false; p.ground = null; p.vy = Math.max(3, v * 0.55); const x = clamp(p.x, on.x, on.x + on.w - p.w); if (x !== p.x && G.phys.free(this, p, x, p.y)) p.x = x; }
+        if (on.thin <= 0) { on.on = false; p.ground = null; p.vx = 0; p.vy = Math.max(3, v * 0.55); const x = clamp(p.x, on.x, on.x + on.w - p.w); if (x !== p.x && G.phys.free(this, p, x, p.y)) p.tip = { x, v: p.vy }; }
       }
       const q = p.mate;
       if (!q.away && !q.shape && !q.flat && v > 5 && Math.abs(q.cx - p.cx) < (p.w + q.w) / 2 - 3 && q.feet > p.y && q.y < p.feet) this.flatten(q);

@@ -44,7 +44,7 @@
       const E = w.edie, U = w.gus, s = d.way, mid = () => (E.cx + U.cx) / 2, near = n => Math.abs(E.cx - U.cx) < n && E.ground && U.ground, from = { edie: E.cx, gus: U.cx };          // on his hat is near enough to talk
       d.fork(function* () { for (;;) { s.t++; s.rain = approach(s.rain, s.rainTo, 0.008); yield 1; } });
       d.fork(function* () { for (;;) { if (d.hit('gus', J) && Math.abs(U.cx - CAB) < 110 && !U.still) d.sfx('honk', { who: 'gus' }); yield 1; } });
-      yield* d.card('number', { no: 8, title: this.bill.title, sub: this.bill.sub }, 70); for (let i = 1; i <= 40; i++) { s.open = i / 40; yield 1; }
+      d.still(true); yield* d.card('number', { no: 8, title: this.bill.title, sub: this.bill.sub }, 70); d.still(false); for (let i = 1; i <= 40; i++) { s.open = i / 40; yield 1; }
       yield 10; d.glow('edie', 'L', 'home'); d.glow('gus', 'L', 'home'); d.hint('Home is that way. ←', 'Walk together. They only talk when they’re together.', 'Both walk left, as far as the lamp on the corner.');
       d.fork(function* () { yield () => { for (const p of w.players) if (from[p.id] - p.cx > 60) d.lit[p.id] = null; return !d.lit.edie && !d.lit.gus; }; });
 

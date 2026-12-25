@@ -230,9 +230,15 @@
     /* ---- marks ---- */
     marks(ex, gx, ey, gy) { this.marksAt = { edie: { x: ex, y: ey || S.floor }, gus: { x: gx, y: gy || S.floor }, t: 0 }; }
     ready(who) { const p = this.world[who], m = this.marksAt[who]; return !p.away && !p.shape && p.ground && Math.abs(p.cx - m.x) < 20 && Math.abs(p.feet - m.y) < 5; }
+    /* Whoever is walking up to a cross is looking at the cross, and not at the hole behind it. */
     *onMarks() {
       let n = 0;
-      yield () => { if (this.ready('edie') && this.ready('gus') && !this.world.edie.call && !this.world.gus.call) n++; else n = 0; return n > 14; };
+      yield () => { for (const p of this.world.players) this.rail(p); if (this.ready('edie') && this.ready('gus') && !this.world.edie.call && !this.world.gus.call) n++; else n = 0; return n > 14; };
+    }
+
+    rail(p) {
+      const m = this.marksAt[p.id], x = p.vx < 0 ? p.x + 4 : p.x + p.w - 4; if (!p.ground || p.shape || Math.abs(p.feet - m.y) > 5 || Math.abs(p.cx - m.x) > 70 || p.vx * (p.cx - m.x) <= 0) return;
+      if (!this.world.solids.some(s => s.on && Math.abs(s.y - p.feet) < 5 && s.x <= x && s.x + s.w >= x)) { p.x -= p.vx; p.vx = 0; }
     }
 
     /* Miss Cue on the art of it. She says each of these once, and only after it has happened. */

@@ -43,7 +43,7 @@ Nobody steps up on to a `oneway` ledge, however low: they walk past it and have 
 |---|---|---|
 | TAXI | 108 × 54, drives 6.2; crosses gaps under 100 by not noticing them | 46 × 26 toy, 5.2; fits a 30-high tunnel; honks |
 | LAMP | 34 × 196, cannot move, leans his light | 22 × 58, cannot move, reach 290 |
-| ANVIL | 68 × 44, weight 8, breaks thin floors on a landing faster than 4.2 (or in three clangs), flattens people, ignores wind. With more than 70 % of it over a thin part, it goes through the thin part and slips in | 32 × 21, weight 2, ignores wind |
+| ANVIL | 68 × 44, weight 8, breaks thin floors on a landing faster than 4.2 (or in three clangs), flattens people, ignores wind. It lands on whatever its middle is over (a thin part gets 12 px more on either side); if that gives way, it tips in and drops | 32 × 21, weight 2, ignores wind |
 | FEATHER | 92 × 18, falls 0.95 a tick, steers 2.3, two puffs (↑), wind moves it; its top holds Edie, but it sinks faster with her on it | 42 × 12, falls 0.72, steers 2.7 |
 | MOON | 84 × 84, climbs to y 104 and stays there, moves 2.1, ↑ shines (`p.lean` 0 to 1) | 34 × 34, the same but tiny |
 

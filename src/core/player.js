@@ -134,8 +134,7 @@
 
       const was0 = this.ground;
       const how = this.shape ? this.how : 'walk';
-      this[how](this.stuck ? 0 : pad, this.stuck ? 0 : hit);
-      this.move();
+      if (!this.tipIn()) { this[how](this.stuck ? 0 : pad, this.stuck ? 0 : hit); this.move(); }
       this.mx = this.cx - x0 - this.shiftX; this.my = this.y - y0 - this.shiftY;
 
       if (this.ground && !was0) { w.emit('land', { who: this.id, v: this.hitAt || 0, shape: this.shape, on: this.ground }); this.landed(); }
@@ -302,6 +301,12 @@
         if (this.vy >= 0) { const v = this.vy; this.leave(); this.vy = Math.max(this.vy, v); } else this.ground = null;
       }
       if (this.ground && this.ground.belt) moveX(w, this, this.ground.belt);
+    }
+    /* The floor has given way under half of him: he tips in, and then he drops. */
+    tipIn() {
+      const t = this.tip; if (!t) return false; this.tip = null; if (this.shape !== 'ANVIL') return false;
+      const d = t.x - this.x; if (Math.abs(d) < 0.01) { this.vy = t.v; return false; }
+      this.x += clamp(d, -11, 11); this.vx = this.vy = 0; this.tip = t; return true;
     }
     /* Clipping a corner with your head slides you round it. */
     nudge(s) {

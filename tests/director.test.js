@@ -1,7 +1,7 @@
 /* The Director: talk, chatter and waiting. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert'), G = require('./load').rules();
-const { C } = G.BTN;
+const { L, R, J, C } = G.BTN;
 
 function show(play) {
   const id = 'test' + Math.random(); G.scene({ id, act: null, title: 'Test', build(w) { w.floor(G.STAGE.floor, [[96, 864]]); w.edie.place(200, G.STAGE.floor); w.gus.place(300, G.STAGE.floor); }, play });
@@ -59,4 +59,12 @@ test('hints: two people who go round in circles still get help, and progress sta
   up.length = 0; set('C1', 'C2', 'C3'); go(60 * 50); assert.deepEqual(up, [], 'something new: from the beginning'); go(60 * 8); assert.deepEqual(up, ['C1']);
   set(...A); set(...A); go(60 * 50); assert.deepEqual(up, ['C1'], 'the same twice: they have got somewhere'); go(60 * 8); assert.deepEqual(up, ['C1', 'A1']);
   set(); set(...B); go(60 * 50); assert.deepEqual(up, ['C1', 'A1'], 'and hint() forgets them all'); go(60 * 8); assert.deepEqual(up, ['C1', 'A1', 'B1']);
+});
+
+test('a cross by a hole: somebody who walks on a little too long does not fall in, and somebody who jumps does', () => {
+  for (const [keys, falls] of [[() => L, 0], [t => L | (t > 26 && t < 34 ? J : 0), 1]]) {
+    const d = show(function* (d, w) { w.solids.length = 0; w.floor(G.STAGE.floor, [[96, 400], [620, 864]]); w.edie.place(760, G.STAGE.floor, -1); w.gus.place(800, G.STAGE.floor, -1); yield 5; d.marks(652, 796); yield* d.closing('bird'); yield 9999; });
+    for (let t = 0; t < 120; t++) d.step(keys(t), 0);
+    assert.equal(d.world.stats.falls.edie, falls); if (!falls) assert.ok(d.world.edie.x < 620 && d.world.edie.ground, 'she stands with her toes over the edge');
+  }
 });
