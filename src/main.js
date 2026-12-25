@@ -86,6 +86,7 @@
     }
     arrived() {
       const d = this.d, i = d.index; this.apply(); if (!(this.view.d && this.view.d.def && d.def.act === this.lastAct)) { this.lastAct = d.def.act; this.warm(); }
+      if (d.def.last) { this.saved.far = Math.max(this.saved.far || 0, i); this.saved.evening = null; this.save(); }      // it is over: next time, from the top
       if (d.def.save === false) return;
       this.saved.far = Math.max(this.saved.far || 0, i); this.saved.evening = d.snapshot(); this.save();
     }

@@ -91,9 +91,16 @@
     else hat(k, 'gus', -19.2, 15, 11.4);
   }
   const HEAD = { edie: headEdie, gus: headGus };
-  /* People are sometimes looked at closely, so they are kept a little sharper than the scenery. */
-  const sharp = make => { const k = G.ink.scale; G.ink.scale = Math.min(3, k * 1.45); try { return make(); } finally { G.ink.scale = k; } };
-  const head = (who, mood, bare) => keep(`head/${year.key}${who}/${mood}/${bare ? 1 : 0}`, () => sharp(() => bake(-19, -34, 38, 40, k => HEAD[who](k, mood, bare), { seed: who === 'edie' ? 11 : 12 })));
+  /* People are sometimes looked at closely, so they are kept a little sharper than the scenery. close(2.5, f) draws
+     them sharper still while f runs, for a picture that shows them two and a half times the size. */
+  let near = 1; const far = name => (near > 1 ? 'near/' + name : name);
+  const close = (n, f) => { near = n; try { return f(); } finally { near = 1; } };
+  const sharp = make => { const k = G.ink.scale; G.ink.scale = Math.min(3 * near, k * 1.45 * near); try { return make(); } finally { G.ink.scale = k; } };
+  const head = (who, mood, bare) => keep(far(`head/${year.key}${who}/${mood}/${bare ? 1 : 0}`), () => sharp(() => bake(-19, -34, 38, 40, k => HEAD[who](k, mood, bare), { seed: who === 'edie' ? 11 : 12 })));
+  /* A hat with nobody in it. The middle of its brim is at (0, 0). */
+  const hatOff = who => keep(far('hat/' + who), () => sharp(() => bake(-18, -14, 36, 18, k => hat(k, who, 0, who === 'gus' ? 15 : 11.4, who === 'gus' ? 11.4 : 7.2), { seed: who === 'edie' ? 13 : 14 })));
+  /* Somebody else's hat. His comes down over her eyes; hers sits on the top of him like a cherry. */
+  const LENT = { edie: { gus: [0.6, -8.4, 0.03] }, gus: { edie: [2.4, -20.2, 0.12] } };
 
   /* ---- the rest of them ---- */
   const parts = {
@@ -146,7 +153,7 @@
       at: { hip: -4.4, neck: -52.4, shoulder: [-10.4, -47.4], arm2: [12.4, -46.4], legs: [-7, 5], armLen: 36 },
     },
   };
-  const part = (who, name) => keep(`part/${who}/${name}`, () => sharp(parts[who][name]));
+  const part = (who, name) => keep(far(`part/${who}/${name}`), () => sharp(parts[who][name]));
 
   /* ---- posing ----
      The pose is worked out afresh every frame from what the body is doing, then eased towards. */
@@ -201,6 +208,7 @@
       c.save(); c.translate(nx, hy); c.rotate(j.nod);
       put(c, head(who, mood, p.bare), 0, 0);
       const f = who === 'edie' ? [1, -8.8] : [1.6, -9.6]; pupils(c, who, mood, this.look, 1, f[0], f[1]);
+      const lent = p.wears && LENT[who][p.wears]; if (lent) put(c, hatOff(p.wears), lent[0], lent[1], { turn: lent[2] });
       c.restore();
       put(c, A, at.arm2[0], at.arm2[1], { turn: j.a2 });
       c.restore();
@@ -228,5 +236,5 @@
     hide(to) { to.a1 = -2.5; to.a2 = -2.6; to.nod = 0.35; to.bob = 4; },
   };
 
-  G.people = { set then(on) { year = on ? THEN : NOW; }, get hair() { return year; }, MOODS, sharp, face, pupils, head, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
+  G.people = { set then(on) { year = on ? THEN : NOW; }, get hair() { return year; }, MOODS, sharp, close, face, pupils, head, hat: hatOff, part, Puppet, POSES, EYES, at: { edie: parts.edie.at, gus: parts.gus.at } };
 })(globalThis.G = globalThis.G || {});

@@ -233,7 +233,7 @@
       const L = this.live[p.id], q = this.pos(p), c = this.c, pup = this.puppet(p.id); if (p.away || p.unseen) return;
       const mood = p.mood || 'plain', st = { mood: this.moodOf(p, pup), look: L.look, t: this.t, roll: L.roll, tilt: 0, age: p.age };
       const lookAt = p.lookAt || { x: p.mate.away ? p.cx + p.face * 80 : p.mate.cx, y: p.mate.y + 10 };
-      const view = { vx: this.rush ? 3.4 : p.vx, vy: p.vy, ground: this.rush || p.ground, stand: !!p.pose, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, mood, flung: p.flung, flat: p.flat, calling: !!p.call, bare: p.bare, cx: q.x, y: q.y - p.h, feet: q.y, lookAt, squash: 0 };
+      const view = { vx: this.rush ? 3.4 : p.vx, vy: p.vy, ground: this.rush || p.ground, stand: !!p.pose, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, mood, flung: p.flung, flat: p.flat, calling: !!p.call, bare: p.bare, wears: p.wears, cx: q.x, y: q.y - p.h, feet: q.y, lookAt, squash: 0 };
       if (p.ground && Math.abs(p.vx) > 8) view.vx = Math.sign(p.vx) * 8;
       if (this.rush) view.face = 1;
       pup.update(view, dt);
@@ -337,6 +337,7 @@
     prompts(d) {
       for (const p of d.world.players) {
         if (!d.lit[p.id] || p.away) continue;
+        if (d.def.keysAt) { const k = d.def.keysAt[p.id]; G.props.prompt(this, p.id, k.x, k.y); continue; }              // a scene may have a place for them
         const g = this.pos(p), q = this.seenAt(g.x, g.y), head = this.seenAt(g.x, g.y - (p.guise ? 100 : p.h - (p.sunk || 0))), top = head.y - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + 60, S.r - 60);
         const over = y => (this.boxes || []).filter(b => x - w < b.x + b.w + 4 && x + w > b.x - 4 && y - 20 < b.y + b.h && y + 20 > b.y), ridden = p.mate.ground === p && !p.mate.away;
         let y = top; const hit = over(y);

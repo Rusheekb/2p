@@ -30,7 +30,8 @@
     c.save(); c.globalCompositeOperation = 'destination-in'; const g = c.createRadialGradient(0, 0, 10, 0, 0, 188); g.addColorStop(0, 'rgba(0,0,0,0.95)'); g.addColorStop(0.45, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-190, -190, 380, 380); c.restore();
   }, { card: 0, seed: 105, grain: 0.4 }));
 
-  /* One telephone corner. up: 0 on the hook, 1 lifted. lit: 0 to 1. shake: ringing. */
+  A.receiver = (r, who, x, y, turn) => put(r.c, receiver(who), x, y, { turn });
+  /* One telephone corner. up: 0 on the hook, 1 lifted. lit: 0 to 1. shake: ringing. ear: where the receiver goes, if somebody is holding it. */
   A.corner = (r, who, x, y, o) => {
     const c = r.c, s = who === 'edie' ? 1 : -1, lx = x - s * 74, lit = o.lit * (0.965 + 0.035 * Math.sin(r.t * 0.31 + x)), a = lerp(o.dim === undefined ? 0.3 : o.dim, 1, clamp(o.lit * 1.2, 0, 1));
     if (o.wall !== false && lit > 0.01) put(c, wall(who), lx, y - 74, { alpha: lit });
@@ -39,8 +40,9 @@
     if (o.table !== false) put(c, table(), x - s * 30, y);
     put(c, lamp(who), lx, y + 1);
     const q = o.shake ? Math.sin(r.t * 2.6) * 0.035 * o.shake : 0; put(c, base(who), x, y + 1, { turn: q * 0.5 });
-    const u = ease.back(clamp(o.up, 0, 1)); put(c, receiver(who), x + s * 26 * u + q * 60, y - 45 - 48 * u - Math.abs(q) * 90, { turn: s * -0.62 * u + q });
-    if (u > 0.05) { c.lineWidth = 2.4; c.strokeStyle = PAL.ink; c.beginPath(); const hx = x + s * (26 * u - 34), hy = y - 45 - 48 * u + 26 * u; c.moveTo(x - s * 40, y - 8); for (let i = 1; i <= 26; i++) { const t = i / 26; c.lineTo(lerp(x - s * 40, hx, t) + Math.sin(i * 1.9) * 3.4, lerp(y - 8, hy, t) + Math.sin(t * Math.PI) * 14 + Math.cos(i * 1.9) * 2.6); } c.stroke(); }
+    const u = ease.back(clamp(o.up, 0, 1)), to = o.ear || { x: x + s * 26, y: y - 93, turn: s * -0.62 }, rx = lerp(x, to.x, u) + q * 60, ry = lerp(y - 45, to.y, u) - Math.abs(q) * 90, a1 = to.turn * u + q;
+    if (u > 0.05) { const hx = rx - s * 40 * Math.cos(a1), hy = ry - s * 40 * Math.sin(a1) - 2; c.lineWidth = 2.4; c.strokeStyle = PAL.ink; c.beginPath(); c.moveTo(x - s * 40, y - 8); for (let i = 1; i <= 26; i++) { const t = i / 26; c.lineTo(lerp(x - s * 40, hx, t) + Math.sin(i * 1.9) * 3.4, lerp(y - 8, hy, t) + Math.sin(t * Math.PI) * 14 + Math.cos(i * 1.9) * 2.6); } c.stroke(); }
+    if (!o.held) A.receiver(r, who, rx, ry, a1);
     c.restore();
   };
   /* The line between them, and a point on it: u is 0 at `who`'s end and 1 in the middle. */
