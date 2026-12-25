@@ -7,6 +7,7 @@ module.exports = function load(...names) {
   for (const n of names) {
     if (seen.has(n)) continue;
     seen.add(n);
+    if (n.startsWith('acts/') && !fs.existsSync(path.join(root, 'src', n + '.js'))) continue;      // not written yet
     vm.runInThisContext(fs.readFileSync(path.join(root, 'src', n + '.js'), 'utf8'), { filename: n + '.js' });
   }
   return globalThis.G;

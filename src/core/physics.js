@@ -16,7 +16,8 @@
      only    holds one player ('edie' or 'gus'); the other passes through
      hush    velvet: words do not pass through it
      thin    how many hard landings it takes to break
-     glow    only there while light falls on it, and for a moment after */
+     glow    only there while light falls on it, and for a moment after
+     hung    drawn on two strings from the flies */
   class Solid {
     constructor(o) {
       this.id = nextId++;
@@ -29,6 +30,7 @@
       this.glow = !!o.glow; this.lit = o.lit || 0;
       this.slip = o.slip || 0;
       this.belt = o.belt || 0;
+      this.hung = !!o.hung;
       this.skin = o.skin || (o.hush ? 'velvet' : 'board');
       this.tag = o.tag || '';
       this.ent = o.ent || null;

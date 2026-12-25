@@ -6,9 +6,18 @@
   const { L, R, J, B, C } = G.BTN;
   const S = G.STAGE;
 
+  /* The running order. Scenes sort themselves by number, so files may load in any order.
+     Wings and the interval give their own place with `at`. */
   G.SCENES = [];
-  G.scene = def => { G.SCENES.push(def); return def; };
+  G.scene = def => {
+    if (def.at === undefined) def.at = parseFloat(def.id);
+    let i = G.SCENES.length; while (i > 0 && G.SCENES[i - 1].at > def.at) i--;
+    G.SCENES.splice(i, 0, def); return def;
+  };
   G.sceneAt = id => G.SCENES.findIndex(s => s.id === id);
+
+  const COUNT = ['not once', 'once', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times', 'ten times', 'eleven times', 'twelve times'];
+  G.times = n => COUNT[n] || (n < 20 ? 'more than a dozen times' : 'more times than there is room for');
 
   const CHANGE = 74;                  // ticks for one set to fly out and the next to fly in
   const HINTS = [55 * 60, 95 * 60, 140 * 60];
@@ -29,8 +38,10 @@
       this.board = 'CALL ME A TAXI';
       this.marksAt = null; this.cueT = 0; this.cue = null; this.cueLevel = 0;
       this.change = null; this.sheet = null; this.done = false; this.house = { empty: 0, lean: 0 };
-      this.pad = [0, 0]; this.was = [0, 0];
+      this.pad = [0, 0]; this.was = [0, 0]; this.fade = 0; this.fadeStay = false;
     }
+    /* Forget the whole evening and begin again. */
+    reset() { this.names = { edie: '', gus: '' }; this.memo = { word: '', front: '', special: '', regulars: [], notes: ['', ''], best: '', turned: 0, nights: 0, towns: 3 }; this.world = null; this.def = null; }
     emit(kind, d) { this.events.push(Object.assign({ kind, tick: this.tick }, d)); }
 
     /* ---- moving through the evening ---- */
@@ -83,6 +94,7 @@
       const l = this.light;
       this.curtain = approach(this.curtain, this.curtainTo, this.curtainBy);
       l.dark = approach(l.dark, l.darkTo, 0.02); l.foot = approach(l.foot, l.footTo, 0.03); l.spots = approach(l.spots, l.spotsTo, 0.05); l.penny = approach(l.penny, l.pennyTo, 0.008);
+      if (this.fade > 0 && !this.fadeStay) this.fade = Math.max(0, this.fade - 0.022);
       if (this.frozen > 0) { this.frozen--; return; }
       if (this.change) { if (++this.change.t >= CHANGE) this.change = null; return; }
       if (!this.job) return;
@@ -93,7 +105,10 @@
       this.jobs = this.jobs.filter(j => !j.done);
       const w = this.world;
       w.step(a, b);
-      for (const e of w.events) { this.events.push(e); if (this.def.heard) this.def.heard(this, e); }
+      for (const e of w.events) {
+        this.events.push(e); if (this.def.heard) this.def.heard(this, e);
+        if (e.kind === 'beeps' && !this.memo.signed && G.Sign) { this.memo.signed = true; w.add(new G.Sign({ x: 480, y: 150, text: 'ONE AT A TIME, PLEASE', stay: 230 })); }
+      }
       for (const n of this.lines) n.t++;
       this.lines = this.lines.filter(n => n.t < n.life);
       this.prompter();
@@ -110,7 +125,7 @@
       o = o || {};
       const life = o.life || Math.round(58 + text.length * 2.7);
       this.lines = this.lines.filter(n => n.who !== who);
-      const n = { who, text, t: 0, life, mood: o.mood || 'plain', at: o.at || null, big: !!o.big, dots: text === '…' };
+      const n = { who, text, t: 0, life, mood: o.mood || 'plain', at: o.at || null, big: !!o.big, up: o.up || 0, dots: text === '…' };
       this.lines.push(n);
       this.emit('line', { who, text, mood: n.mood });
       const p = this.world[who]; if (p && o.mood) p.mood = o.mood; else if (p) p.mood = 'plain';
@@ -120,8 +135,9 @@
     /* A run of lines, back and forth: talk([['edie', 'Nice hat.'], ['gus', 'Same hat.', { mood: 'glad' }]]) */
     *talk(list) { for (const x of list) { if (typeof x === 'number') yield x; else yield* this.say(...x); } }
     /* The same, but over the top of play. */
-    chat(list) { const me = this; return this.fork(function* () { yield* me.talk(list); }); }
-    hush() { this.lines = []; }
+    chat(list) { const me = this; this.jobs = this.jobs.filter(j => !j.chat); const j = this.fork(function* () { yield* me.talk(list); }); j.chat = true; return j; }
+    /* Quiet, please: whatever was being said, stop. */
+    hush() { this.lines = []; this.jobs = this.jobs.filter(j => !j.chat); }
 
     cards(e, g) { this.world.edie.card = e || null; this.world.gus.card = g || null; this.emit('cards', { edie: e, gus: g }); }
     glow(who, key, note) { this.lit[who] = key ? { key, note: note || '' } : null; }
@@ -137,6 +153,8 @@
     laugh(size) { this.emit('laugh', { size: size || 0.5 }); }
     clap(size) { this.emit('clap', { size: size || 0.5 }); }
     freeze(n) { this.frozen = n; }
+    /* A named sound, for the band or the effects man. */
+    sfx(name, o) { this.emit('sfx', Object.assign({ name }, o)); }
 
     /* ---- help, when it is needed ----
        hint('nudge', 'more', 'everything'): Miss Cue shows one card at a time, if nothing has moved on. */
@@ -176,7 +194,7 @@
         if (this.hit(b, C) && !this.hit(a, C)) { this.emit('ahem', { who: b }); this.speak(a, 'Me first.', { life: 70 }); yield 20; continue; }
         if (this.hit(a, C) && this.hit(b, C)) { yield* this.oops(); continue; }
         this.dim();
-        w[b].guise = g.one; w[b].guiseT = this.tick; this.speak(a, g.first, { life: 900, big: true }); this.emit('turn', { who: b, word: g.one, gag: true });
+        w[b].guise = g.one; w[b].guiseT = this.tick; this.speak(a, g.first, { life: 900, big: true, up: 40 }); this.emit('turn', { who: b, word: g.one, gag: true });
         let t = 0, clash = false;
         yield () => { t++; if (t < 30 && this.hit(b, C)) clash = true; return clash || t >= 30; };
         if (clash) { w[b].guise = null; yield* this.oops(); continue; }
@@ -184,13 +202,15 @@
         yield () => { t++; this.gag.t = t; this.house.lean = clamp((t - 30) / 80, 0, 1) * clamp(1 - (t - 230) / 120, 0.15, 1); if (t === 300) this.emit('cough', {}); if (t === 560) this.speak(a, 'It’s you.', { life: 90 }); return this.hit(b, C); };
         this.dim();
         const size = t < 62 ? 0.4 : t < 215 ? 1 : 0.5, how = t < 62 ? 'quick' : t < 215 ? 'perfect' : 'late';
-        w[a].guise = g.two; w[a].guiseT = this.tick; this.speak(b, g.second, { life: 150, big: true }); this.emit('turn', { who: a, word: g.two, gag: true });
+        this.lines = this.lines.filter(n => n.who !== a);
+        w[a].guise = g.two; w[a].guiseT = this.tick; this.speak(b, g.second, { life: 150, big: true, up: 16 }); this.emit('turn', { who: a, word: g.two, gag: true });
         this.gag.state = 'done'; this.gag.t = 0; this.house.lean = 0;
         yield 10;
         this.emit('rimshot', {}); this.laugh(size); if (size === 1) this.clap(0.8);
         w.stats.gags = (w.stats.gags || 0) + 1; if (how === 'perfect') w.stats.perfect = (w.stats.perfect || 0) + 1;
         this.emit('gag', { name, how });
-        for (let i = 0; i < 92; i++) { this.gag.t = i; yield 1; }
+        const long = g.long || 138;
+        for (let i = 11; i < long; i++) { this.gag.t = i; if (g.cues) for (const [at, sound, o] of g.cues) if (at === i) this.sfx(sound, o); yield 1; }
         break;
       }
       for (const p of w.players) p.guise = null;

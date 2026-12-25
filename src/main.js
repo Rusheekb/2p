@@ -2,6 +2,7 @@
 (function (G) {
   'use strict';
   const KEY = 'call-me-a-taxi/1', TICK = 1000 / 60;
+  if (!G.audio) G.audio = new Proxy({}, { get: () => () => {} });      // the band has not turned up
   const quiet = globalThis.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const usual = () => ({ v: 1, far: 0, evening: null, keys: null, set: { vol: { all: 0.9, music: 0.7, sfx: 0.85, voice: 0.85 }, text: 1, calm: !!quiet, hints: 1, linger: [0, 0] } });
 

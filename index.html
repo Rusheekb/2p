@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Call me a taxi</title>
+<meta name="claude:search" content="A two-player co-op story game for one keyboard or two gamepads. Two old comedians share a toy-theatre stage. Hold your word and your partner turns into it: a taxi, a lamp, an anvil, a feather, the moon. Neither can do it alone, and neither can speak at once. A comedy for two people, about an hour and a quarter, in eight acts.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120c0a">
+<link rel="stylesheet" href="src/fonts.css">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="house">
+  <canvas id="stage" tabindex="0" role="img" aria-label="A toy theatre stage. Edie uses A, D, W, S and Space. Gus uses the arrow keys and Enter. Press Escape for the menu."></canvas>
+  <p id="wait">The house is not open yet.</p>
+  <button id="menu" type="button" aria-label="Menu" aria-expanded="false" title="Menu (Esc)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <div id="write" hidden></div>
+</main>
+<div id="touch" hidden aria-label="Touch buttons">
+  <div class="hand left" aria-label="Edie">
+    <button type="button" data-seat="0" data-act="L" aria-label="Edie left">◀</button>
+    <button type="button" data-seat="0" data-act="R" aria-label="Edie right">▶</button>
+    <button type="button" data-seat="0" data-act="J" aria-label="Edie jump">▲</button>
+    <button type="button" data-seat="0" data-act="B" aria-label="Edie bow">▼</button>
+    <button type="button" data-seat="0" data-act="C" class="call" aria-label="Edie call">CALL</button>
+  </div>
+  <div class="hand right" aria-label="Gus">
+    <button type="button" data-seat="1" data-act="C" class="call" aria-label="Gus call">CALL</button>
+    <button type="button" data-seat="1" data-act="B" aria-label="Gus bow">▼</button>
+    <button type="button" data-seat="1" data-act="J" aria-label="Gus hop">▲</button>
+    <button type="button" data-seat="1" data-act="L" aria-label="Gus left">◀</button>
+    <button type="button" data-seat="1" data-act="R" aria-label="Gus right">▶</button>
+  </div>
+</div>
+<div id="door" hidden role="dialog" aria-modal="true" aria-label="The stage door"><section id="panel"></section></div>
+<noscript>This one needs JavaScript, and two people.</noscript>
+
+<script src="src/core/util.js"></script>
+<script src="src/core/physics.js"></script>
+<script src="src/core/words.js"></script>
+<script src="src/core/gags.js"></script>
+<script src="src/core/player.js"></script>
+<script src="src/core/world.js"></script>
+<script src="src/core/things.js"></script>
+<script src="src/core/director.js"></script>
+<script src="src/core/input.js"></script>
+<script src="src/core/audio.js"></script>
+<script src="src/core/score.js"></script>
+<script src="src/core/foley.js"></script>
+<script src="src/art/ink.js"></script>
+<script src="src/art/people.js"></script>
+<script src="src/art/costumes.js"></script>
+<script src="src/art/theatre.js"></script>
+<script src="src/art/scenery.js"></script>
+<script src="src/art/guises.js"></script>
+<script src="src/render/props.js"></script>
+<script src="src/render/view.js"></script>
+<script src="src/render/sheets.js"></script>
+<script src="src/acts/act0.js"></script>
+<script src="src/acts/act0.art.js"></script>
+<script src="src/acts/act1.js"></script>
+<script src="src/acts/act1.art.js"></script>
+<script src="src/acts/act2.js"></script>
+<script src="src/acts/act2.art.js"></script>
+<script src="src/acts/act3.js"></script>
+<script src="src/acts/act3.art.js"></script>
+<script src="src/acts/act4.js"></script>
+<script src="src/acts/act4.art.js"></script>
+<script src="src/acts/act5.js"></script>
+<script src="src/acts/act5.art.js"></script>
+<script src="src/acts/act6.js"></script>
+<script src="src/acts/act6.art.js"></script>
+<script src="src/acts/act7.js"></script>
+<script src="src/acts/act7.art.js"></script>
+<script src="src/acts/act8.js"></script>
+<script src="src/acts/act8.art.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

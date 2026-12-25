@@ -13,7 +13,7 @@
     put(c, keep(`sheet/${w}x${h}/${o.tint || 'card'}`, () => bake(-w / 2, -h / 2, w, h, k => {
       k.shape(P.rect(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, 3), { tint: o.tint || 'card', w: 1.8, blots: 20 });
       if (o.border !== false) { k.line(P.rect(-w / 2 + 9, -h / 2 + 9, w - 18, h - 18), 2.2, { even: true }); k.line(P.rect(-w / 2 + 13.5, -h / 2 + 13.5, w - 27, h - 27), 0.8, { even: true }); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = a * (w / 2 - 20), Y = b * (h / 2 - 20); k.solid(P.star(X, Y, 5, 2, 4), 'crimson'); } }
-    }, { seed: 90, grain: 0.8, card: 2.4 })), x, y);
+    }, { seed: 90, grain: 0.42, card: 2.4 })), x, y);
   }
   function rule(c, x, y, w, fat) { c.fillStyle = PAL.ink; c.fillRect(x - w / 2, y, w, fat || 1); if (!fat) return; c.fillRect(x - w / 2, y + fat + 2, w, 0.8); }
   function diamonds(c, x, y, n, gap) { c.fillStyle = PAL.crimson; for (let i = 0; i < n; i++) { const X = x + (i - (n - 1) / 2) * gap; c.beginPath(); c.moveTo(X, y - 3); c.lineTo(X + 3, y); c.lineTo(X, y + 3); c.lineTo(X - 3, y); c.closePath(); c.fill(); } }

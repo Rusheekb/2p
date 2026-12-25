@@ -100,7 +100,7 @@
     draw(d, a, dt) {
       const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return;
       c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
-      if (d.def.bare) { c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); d.def.draw(this, d, dt); this.words(d); this.fades(d); return; }
+      if (d.def.bare) { c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); d.def.draw(this, d, dt); this.words(d); for (const f of this.fx) if (f.kind === 'beeps') this.beeps(f); this.fades(d); return; }
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
       c.fillStyle = '#120c0a'; c.fillRect(0, 0, S.W, S.H);
       c.save(); c.beginPath(); c.rect(S.x, S.y, S.w, S.floor + 31 - S.y); c.clip(); c.translate(jx, jy);
@@ -130,7 +130,7 @@
     /* The set, the props and the people. When the scene changes, the old one goes up on its strings. */
     stage(d, dt) {
       const c = this.c, w = d.world, ch = d.change, set = G.SETS[d.set] || {};
-      if (!ch) { this.cloth(set, d, 0); this.pit(); this.items(w, 'back'); this.solids(w, true); this.items(w, 'mid'); this.people(w, dt); this.items(w, 'front'); this.effects(); for (const t of w.things) if (t.over) t.over(this); if (set.front) set.front(this); return; }
+      if (!ch) { this.cloth(set, d, 0); this.pit(); this.items(w, 'back'); this.solids(w, true); this.items(w, 'mid'); this.tape(d); this.people(w, dt); this.items(w, 'front'); this.effects(); for (const t of w.things) if (t.over) t.over(this); if (set.front) set.front(this); return; }
       const t = ch.t + this.a, out = ease.in(clamp(t / 30, 0, 1)), u = clamp((t - 22) / 44, 0, 1), down = 1 - ease.back(u) * 1;
       this.cloth(set, d, 0);
       if (!ch.sameSet && ch.set && G.SETS[ch.set] && out < 1) { c.save(); c.translate(0, -out * 430); this.cloth(G.SETS[ch.set], d, 0); c.restore(); }
@@ -168,6 +168,17 @@
       const w = n.x1 - n.x0, base = Math.max(n.y0, n.y1), top = Math.min(n.y0, n.y1), h = base - top;
       const s = keep(`ramp/${n.skin}/${w | 0}/${(n.y0 - n.y1) | 0}`, () => bake(0, 0, w, h, k => { const up = n.y1 < n.y0; k.shape(up ? P.poly([0, h], [w, 0], [w, h]) : P.poly([0, 0], [w, h], [0, h]), { tint: 'umber', tone: 'b', gap: 2.4, hw: 1, w: 1.4 }); for (let x = 26; x < w; x += 34) { const y = up ? h * (1 - x / w) : h * (x / w); k.line(`M${x} ${y + 2}V${h}`, 1); } k.shape(up ? P.poly([0, h - 1], [w, -1], [w, 7], [12, h]) : P.poly([0, -1], [w, h - 1], [w - 12, h], [0, 7]), { tint: 'sand', tone: 'b', gap: 1.6, hw: 0.8, w: 1.3 }); }, { seed: 78 }));
       put(this.c, s, n.x0, top);
+    }
+
+    /* Two crosses of tape: stand here for the joke. */
+    tape(d) {
+      const m = d.marksAt; if (!m) return; const c = this.c, w = d.world;
+      m.t = (m.t || 0) + 1;
+      for (const who of ['edie', 'gus']) {
+        const q = m[who], on = d.ready(who), tint = G.props.SHADE[who];
+        put(c, keep('tape/' + who, () => bake(-14, -7, 28, 9, k => { k.shape('M-12 -5.4L-8.6 -6.4L12 -0.6L9 0.8Z', { tint, w: 0.9 }); k.shape('M12 -5.4L8.6 -6.4L-12 -0.6L-9 0.8Z', { tint, w: 0.9 }); }, { card: 0.8, seed: 17 })), q.x, q.y);
+        if (!on && !d.gag && w[who] && !w[who].away) { const y = q.y - 30 - Math.abs(Math.sin(this.t * 0.08)) * 9; c.save(); c.globalAlpha = clamp(m.t / 20, 0, 1); put(c, keep('tape/arrow/' + who, () => bake(-10, -20, 20, 22, k => k.shape('M-4 -19H4V-9H9L0 1L-9 -9H-4Z', { tint, tone: 'r', gap: 1.4, hw: 0.7, w: 1.3 }), { seed: 18 })), q.x, y); c.restore(); }
+      }
     }
 
     /* ---- people ---- */
@@ -267,8 +278,8 @@
       for (let i = list.length - 1; i >= 0; i--) {
         const n = list[i], p = w[n.who]; let x, y;
         const at = typeof n.at === 'function' ? n.at() : n.at || (d.voices && d.voices[n.who]) || null;
-        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), h = p.guise ? 96 : p.h; x = q.x; y = q.y - h - 4; if (p.away) y = S.floor; } else { x = 480; y = 200; }
-        let up = 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
+        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h) + tag; x = q.x; y = q.y - h - 4; if (p.away) y = S.floor; } else { x = 480; y = 200; }
+        let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
         for (let k = 0; k < 4; k++) { const bx = clamp(x, S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
         used.push(G.props.balloon(this, n, x, y, up));
       }
