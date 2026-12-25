@@ -5,6 +5,9 @@
 How to read it: **E** is Edie, **G** is Gus. `[CALL: E]` means Edie's key lights up. A word in CAPITALS is said louder. Numbers are world units (the stage is x 96 to 864, floor y 424) and ticks (60 a second). Where it says *tried*, the numbers were run in the simulation with pretend players and human-sized mistakes; change them only for a reason.
 Every stretch of play has three **hints**: a nudge, a clearer nudge, the answer. The jokes at the ends of scenes share theirs: *Two crosses of old tape.* / *That's where the joke goes.* / *Each of you: walk to your own cross, let go of everything, and stand still.* And then, for whoever is wanted: *It's an old joke. It comes in two halves.* / *Edie has the first half.* / *Edie: press CALL.*
 
+**Cards that come up at once**, each of them once an evening. The first time anybody falls, the key for BOW lights: *BOW. They'll think you meant it.* After a joke that was answered too quickly, one that was answered just right, and one that was answered too late: *Next time, make them WAIT for it.* / *Hear that? You made them wait.* / *Not THAT long.* When both words are held in 1.2 and nothing moves for five seconds: *Pressing, and nothing moves? Some keyboards lose keys. Press ESC, then Settings, and turn on "press-on, press-off".* And when the whole answer has been up three times in one stretch: *Not tonight? Press ESC. You can skip this one. Nobody will mention it.* (With a pad it says START, by touch *the three lines at the top*. Never backstage.)
+**"let go"**: somebody who leans on CALL after their word was lost (to the beeps, to velvet, to a fall) gets their key over their head with these two words, in every scene.
+
 **House rules.** Nobody is handed a word that has no job in the scene. Nobody holds CALL for more than about eight seconds without having to move, choose or watch for something. Two calls are never asked for within 45 ticks of each other, unless the beeps are the point.
 
 ---
@@ -41,22 +44,24 @@ A flat street. E walks on from the left, G from the right.
 - G: Go on, then. Call me a taxi. `[CALL: E]`
 - **E: You're a TAXI!** Rimshot. The first laugh of the night. From the back, a man in a tall hat: I don't get it.
 - He drives `[← →]`. When she lets go: G: It got a laugh. / E: It's had practice.
-- Two trapdoors open under a sign, ROAD UP. G: That's new. / E: That's the council. *She can jump them. He can only cross while he is a cab, so she must not let go.* If they are still standing there after a while. G: I can't jump that. / E: You could be something longer. The first time he tries. E: Jump, then. / G: That WAS a jump.
+- Two trapdoors open under a sign, ROAD UP. G: That's new. / E: That's the council. *She can jump them. He can only cross while he is a cab, so she must not let go.* If they are still standing there after sixteen seconds. G: I can't jump that. / E: You could be something longer. The first time he tries. E: Jump, then. / G: That WAS a jump.
 - Past the holes the lights go. E: Bit dark. `[CALL: G]` **G: You're a LAMP!** She leans her light `[A D]` and finds two crosses of old tape. G: Those are our marks. / E: They never swept up.
 
 The first time the two calls collide, a sign drops on two strings: ONE AT A TIME, PLEASE.
 **Gag: road / chicken.** The chicken crosses him.
-Hints: *There's a word on Edie's card.* / *Edie: HOLD the key under your card.* / *Edie: press and hold the lit key. Keep holding.* Then: *He's a taxi for as long as she says so.* / *Edie: hold CALL. Gus: drive about.* / *Edie: hold CALL. Gus: hold left or right.* The holes: *Over there. He can't jump it. Cabs can roll over it.* / *Hold the word ALL the way across.* / *Edie: hold CALL. Gus: drive over both holes. Edie: don't let go till he's across.* The dark: *Gus has a word now, too.* / *Gus: HOLD the key under your card.* / *Gus: hold CALL. Edie: lean the light with your left and right keys.*
+Hints: *There's a word on Edie's card.* / *Edie: HOLD the key under your card.* / *Edie: press and hold the lit key. Keep holding.* Then: *He's a taxi for as long as she says so.* / *Edie: hold CALL. Gus: drive about.* / *Edie: hold CALL. Gus: hold left or right.* The holes: *Over there. He can't jump it. Cabs can roll over it.* / *Hold the word ALL the way across.* / *Edie: hold CALL. Gus: drive over both holes. Edie: don't let go till he's across.* (*Back over there*, if he drove past them during the applause.) If he is over and she is not: *He's over. Now her.* / *She can jump what he can't.* / *Edie: run right (or left) and jump (W) over each hole.* The dark: *Gus has a word now, too.* / *Gus: HOLD the key under your card.* / *Gus: hold CALL. Edie: lean the light with your left and right keys.*
 
 ### 1.2 Bit Dark
 No light, no street. The boards in the middle are only there while light falls on them, and for a second afterwards. *Light: carry it.*
 *Answer: she rides his roof as a lamp. She holds his word, he holds hers. He drives, she leans the light ahead.*
 
 - E: I can't see the street. / G: There isn't one. Not till you look.
+- The first beeps: G: We can't both talk. / E: We can. Just not in the same breath.
 - On the way: E: Then drive where I'm looking. / G: Where are we going? / E: Left a bit. / G: There IS no left. / E: Then don't.
 
 **Gag: early bird / worm.** (A tiny bird. An enormous worm.)
 Hints: *Someone small ought to ride on top.* / *On the roof: a LAMP. Underneath: a TAXI. Not in the same breath.* / *Edie: stand on his hat and hold CALL. Gus: wait a second, then hold CALL. Lean right, drive right, nobody let go.*
+A quick pair can blink her across by herself, and that is half of them. G: What's it like over there? / E: Dark. / G: Same here. *Half of them is over there.* / *Down the hole is the quick way back.* / *Edie: jump down the hole. You come up beside him. Then stand on his hat and hold CALL.*
 
 ### 1.3 Leap in the Dark
 Only he has a word: LAMP. Five little glow boards climb to the right, to a big switch on the wall. *Light: blink it.*
@@ -65,7 +70,7 @@ A **red tassel** at the start raises the plate she stands on: only he can reach 
 
 - E: I'll go. You'd fall through. / G: I have never fallen through anything. *(One cough.)*
 - If she tries to call: "…" / G: I'll do the talking.
-- E: When you let go, I jump. / G: And then? / E: Then say it again. Quickly.
+- Her first fall: E: When you let go, I jump. / G: And then? / E: Then say it again. Quickly.
 - She throws the switch. The street lights up, and the boards come down on their strings and make a road. G: Ooh. / E: Council.
 
 **Gag: big shot / fired.** (He is a cannon. She leaves.)
@@ -74,12 +79,12 @@ Hints: *There's a rope only he can reach. She could stand on the plate.* / *Ligh
 ### 1.4 Let Go
 A ramp and a trench. *Cabs are too heavy to fly. A cab's speed with a man's weight is not. She must let go at the top.*
 
-- G: That's a ramp. / E: That's a hole. / G: I'm too heavy. / E: The CAB'S too heavy. You're just tall.
-- G: Don't let go. / E: At the top, I'm letting go. / G: Say when. / E: You'll know when.
-- After: G: You let go. / E: I said I would.
+- G: That's a ramp. / E: That's a hole.
+- What went wrong, once it has. The first time he goes down as a cab: G: I'm too heavy. / E: The CAB'S too heavy. You're just tall. The second time: G: Don't let go. / E: At the top, I'm letting go. / G: Say when. / E: You'll know when.
+- After: G: You let go. / E: I said I would. (If he got over before she had said it. E: You flew.)
 
 **Gag: dear / welcome.** (A deer. A doormat.)
-Hints: *It isn't the cab that has to land.* / *Flat out up the ramp. Then she lets go.* / *Gus: start at the far left and drive flat out. Edie: hold CALL until the very top of the ramp, then let go.*
+Hints: *It isn't the cab that has to land.* / *Flat out up the ramp. Then she lets go.* / *Gus: start at the far left and drive flat out. Edie: hold CALL until the very top of the ramp, then let go.* If he is over and she is not: *He's over. Now her.* / *She doesn't need a taxi for that.* / *Edie: run up the ramp and jump (W) at the top.*
 
 ### 1.5 The Cat Flap
 Now **he** has TAXI. A wall he cannot pass, with a cat flap. Behind it a tunnel 30 high runs under a thick carpet (velvet), with three gratings. He walks above. A word only reaches her through a grating.
@@ -92,7 +97,7 @@ Now **he** has TAXI. A wall he cannot pass, with a cat flap. Behind it a tunnel 
 
 **Gag: the cat's / pyjamas.**
 **Won over:** the Tall Hat. One scene late: "…HA! DEER!"
-Hints: *Gus has the taxi this time.* / *Gus: hold CALL. Edie: drive through the flap.* / *Gus: hold CALL. Edie: hold right.* The tunnel: *Carpet swallows words.* / *Bare boards don't. Nor do gratings.* / *Gus: hold CALL on the bare boards until she has rolled in. Then over a grating, and walk ahead of her to the next. Edie: roll while you can hear him. Honk (jump key) at the paw.* His door: *That was his door.* / *He can walk through now.* / *Gus: walk right, through the door.*
+Hints: *Gus has the taxi this time.* / *Gus: hold CALL. Edie: drive through the flap.* / *Gus: hold CALL. Edie: hold right.* The tunnel: *Carpet swallows words.* / *Bare boards don't. Nor do gratings.* / *Gus: hold CALL on the bare boards until she has rolled in. Let go, walk on to a grating, and call again. Then the next grating. Edie: roll while you can hear him. Honk (W) at the paw.* His door: *That was his door.* / *He can walk through now.* / *Gus: walk right, through the door.*
 
 *Curtain. A newspaper: THE EVENING CHESTNUT. One dry paragraph made from what really happened.*
 
@@ -116,7 +121,7 @@ They owe thirteen years' rent. **Mrs Pickles** (`landlady`) is a light sleeper. 
 
 ### 2.1 Attic Room
 E has ANVIL, G has FEATHER, once they have heard what they owe.
-*Tried:* attic y 168, thin (3) at x 240 to 336, and rotten: an anvil anywhere on it goes through. Under it a landing, y 296, x 96 to 440. Under that the hall, y 424. Mrs Pickles's best china is laid out on the hall floor from x 446 to 632, and as far as the last handle, 648, until the stairs are down: a hand's breadth further than anybody can jump. At x 794, a bolt.
+*Tried:* attic y 168, thin (3) at x 240 to 336, and rotten: an anvil anywhere on it goes through. Under it a landing, y 296, x 96 to 440. Under that the hall, y 424. Mrs Pickles's best china is laid out on the hall floor from x 446 to 632, and as far as the last handle, 648, until the stairs are down: a hand's breadth further than anybody can jump. At x 794, a bolt, and a feather that floats past it catches its rope. Each anvil that only stands on the rotten boards is one of three clangs; a hop goes through at once. There are no hint cards until they have heard about the rent.
 
 - MRS P *(off)*: Mr Bolster! There's the matter of the RENT!
 - G: How much do we owe? / E: Since when? / G: Since we left. / E: Thirteen years.
@@ -132,16 +137,16 @@ Hints, floor: *The floor's not what it was.* / *A hop, and then something heavy.
 
 ### 2.2 The Dumb Waiter
 One FEATHER card between them; it starts with G. A cupboard with a shaft in it, and beside it a little lift for dinners.
-*Tried:* upper floor y 168, lower floor y 296. The shaft is x 330 to 470, boxed in, with one way in: a hatch 40 high on its left side, so only a feather gets through and nobody rides. The lift is on the same side, at x 220. Cards can only be laid in the lift's tray (`G.Hands` with a `spot`); it leaves by itself 30 ticks after a card is laid, from either floor. A card nobody wants comes back, after 300 ticks if there is somebody near it and 100 if not; and the lift comes for anybody who stands beside it with a card and waits. So either may go first and no order of play strands them. In the lower floor there is an open well, x 640 to 790, down to a laundry basket at y 424, with steam coming up it that no feather gets through by itself. Anybody who jumps in is thrown out again, wearing something.
+*Tried:* upper floor y 168, lower floor y 296. The shaft is x 330 to 470, boxed in, with one way in: a hatch 40 high on its left side, so only a feather gets through and nobody rides. The lift is on the same side, at x 220. Cards can only be laid in the lift's tray (`G.Hands` with a `spot`); it leaves by itself 30 ticks after a card is laid, from either floor. A card nobody wants comes back, after 300 ticks if there is somebody near it and 100 if not; and the lift comes for anybody who stands beside it with a card and waits. So either may go first and no order of play strands them. In the lower floor there is an open well, x 640 to 790, down to a laundry basket at y 424, with steam coming up it that no feather gets through by itself. Anybody who jumps in is thrown out again, wearing something. The basket is springy, and an unseen lid and a door keep short cuts shut.
 *He floats her down. The card follows by lift. She floats him.*
 
 - G: One feather. / E: Two of us. / G: After you. / E: No, after YOU. *(Neither can go second.)*
 - Whoever is down first: Send it down!
-- When the card is taken, the lift goes back up with a cup of tea. G: It's sent me tea.
+- When the card is taken, the lift goes back up with a cup of tea, twice as fast, to whoever is upstairs. G: It's sent me tea.
 - The last flight has no lift and needs none: she has the card, so she hops aboard and they go together, into the laundry. G: After you. / E: After US. … E: I thought you were a feather. / G: I'm a feather with a PASSENGER.
 
 **Gag: mouse / big cheese.**
-Hints: *Whoever goes first can't hold the card.* / *The lift takes more than dinners.* / *Gus: hold CALL while Edie goes in at the hatch. Then stand by the lift and bow (↓). Edie: take the card and hold CALL for him.* Last flight: *It's a big feather.* / *There's room on top.* / *Edie: hold CALL and hop on to him. Gus: steer over the edge.* If he has the card down there: *Somebody small ought to have that.* / *It'll go in the lift again.* / *Gus: stand by the lift, bow (↓), and walk away. Edie: wait for it to come back, and take it.*
+Hints: *Whoever goes first can't hold the card.* / *The lift takes more than dinners.* / *Gus: hold CALL while Edie goes in at the hatch. Then stand by the lift and bow (↓). Edie: take the card and hold CALL for him.* The other way round, if she has it or he is down first: *Edie: hold CALL while Gus goes in at the hatch. Then stand by the lift and bow (S). Gus: take the card and hold CALL for her.* While the lift has it: *Gus: wait by the lift, and take the card when it comes back. Then hold CALL while Edie goes in at the hatch.* Last flight: *It's a big feather.* / *There's room on top.* / *Edie: hold CALL and hop on to him. Gus: steer over the edge.* If he has the card down there: *Somebody small ought to have that.* / *It'll go in the lift again.* / *Gus: stand by the lift, bow (↓), and walk away. Edie: wait for it to come back, and take it.*
 
 ### 2.3 Engaged
 A hall of its own, full height. Stairs at the left (x 130). **Mrs Pickles** knits in a chair at x 650, in front of the only door (x 806). A telephone on the back wall at x 606, so she answers it with her back to the room. **Both have LAMP.**
@@ -156,7 +161,7 @@ Turning into lamps, one after the other, gets them across the hall but not past 
 - If they go up without ever having tried the door. G: We never tried the front door. / E: It's locked. / G: How do you know? / E: I've met her.
 
 No gag: the beeps are the gag.
-Hints: *She only had one lamp. She'll never notice two.* / *What always makes a telephone noise in here?* / *Creep up beside her as lamps. Then both press CALL at the SAME time, and run.* Up: *There's a floor above this one.* / *He's taller when he's a lamp.* / *Gus: stand by the hall lamp. Edie: get up on his hat and hold CALL. At the top, jump right.* The top: *Stairs. Put away at ten.* / *There's the bolt.* / *Edie: walk right, to the bolt. Gus: walk up the stairs.*
+Hints: *She only had one lamp. She'll never notice two.* / *What always makes a telephone noise in here?* / *Creep up beside her as lamps. Then both press CALL at the SAME time, and run.* If she is up on the gallery, he is not, and Mrs Pickles is awake: *She'll see him on the stairs.* / *Not if the telephone rings again.* / *Edie: walk right, to the bolt. Gus: go halfway up the stairs. Then both press CALL at the SAME time, and Gus runs.* Up: *There's a floor above this one.* / *He's taller when he's a lamp.* / *Gus: stand by the hall lamp. Edie: get up on his hat and hold CALL. At the top, jump right.* The top: *Stairs. Put away at ten.* / *There's the bolt.* / *Edie: walk right, to the bolt. Gus: walk up the stairs.* (*Edie and Gus: walk up the stairs*, if she has come down again.)
 
 ### 2.4 The Ironing Board
 A bedroom, full height. E has ANVIL.
@@ -170,11 +175,12 @@ A bedroom, full height. E has ANVIL.
 - The wardrobe has come open as well. It has shelves, so if she climbs down she can get up again.
 
 **Gag: wet blanket / drip.**
-Hints: *What comes down must send something up.* / *He's not heavy enough. Yet.* / *Edie: stand on the low end. Gus: hop off the drawers over the high end. Edie: hold CALL while he's in the air.* On top: *Two cards. One pair of hands.* / *Put one down first.* / *Edie: bow (S) to lay ANVIL down, then walk into the card in the window.* The window: *There's a draught.* / *It would lift something light.* / *Edie: hold CALL. Gus: hold right, and go over the wardrobe.* If she has come down without a card: *She's put something down.* / *It's heavy. It didn't stay up there.* / *Edie: walk into the ANVIL card on the floor to pick it up.* If he is out and she is not: *Last one out.* / *The window's still open.* / *Edie: walk right, out of the window.* or *Edie: jump up the shelves in the wardrobe, and walk out of the window.*
+Hints: *What comes down must send something up.* / *He's not heavy enough. Yet.* / *Edie: stand on the low end. Gus: hop off the drawers over the high end. Edie: hold CALL while he's in the air.* On top: *Two cards. One pair of hands.* / *Put one down first.* / *Edie: bow (S) to lay ANVIL down, then walk into the card in the window.* Between the two: *That's one hand free.* / *It's only a card that keeps the window shut.* / *Edie: walk into the card in the window.* The window: *There's a draught.* / *It would lift something light.* / *Edie: hold CALL. Gus: hold right, and go over the wardrobe.* If she has come down without a card: *She's put something down.* / *It's heavy. It didn't stay up there.* / *Edie: walk into the ANVIL card on the floor to pick it up.* If he is out and she is not: *Last one out.* / *The window's still open.* / *Edie: walk right, out of the window.* or *Edie: jump up the shelves in the wardrobe, and walk out of the window.*
 
 ### 2.5 Up and Down
 The stairwell. E has ANVIL, G has FEATHER.
 *Tried:* a shaft x 420 to 574, full height, with a skylight at the top. Thin floors (3) across its left half, x 420 to 504, at y 168 and y 296. E starts on a grating on the right half, x 504 to 574, at y 296. G starts at the top, and gets into the bath at x 462.
+On her half, at y 168, there is a shelf with a geyser (TEPID) that she has to steer round. He may call from about 10 to about 130 ticks after the second floor breaks.
 *She calls ANVIL and he goes down through both floors, bath and all. The crash comes first. Then the wind: when the second floor breaks, a gust goes up the shaft for 220 ticks (`{ x: 420, y: -200, w: 154, h: 640, fy: -0.09 }`). He is sitting in the bath at the bottom when he calls FEATHER, and she rides it out.*
 If she is not out when it drops, the boards swing shut and a lift brings him and the bath back up. G: Again? / E: Again. If she has come down with the draught, she is put back on her grating.
 
@@ -189,7 +195,7 @@ Hints: *There's a bath on the landing.* / *It's his bath night.* / *Gus: walk ri
 - She comes down by the porch and his hat.
 
 **Gag: door / ajar.**
-**Won over:** Mrs Pickles, in the front row, with the bill. It is a very long bill. It has tonight on it: so many floors, so much china, so many times shouted at. She stamps it OVERDUE. MRS P: I'll WAIT.
+**Won over:** Mrs Pickles, in the front row, with the bill. It is a very long bill. It has tonight on it: so many floors, so much china, so many times shouted at. She gets up to stamp it OVERDUE. MRS P: I'll WAIT. She sits down, and knits.
 Hints: *He can't hear you.* / *Louder.* / *Edie: press CALL.* Him: *She's still up there.* / *Tell her about the door.* / *Gus: press CALL.* Then: *That's everybody out.* / *It's easier down than up.* / *Edie: drop to the porch, then to the street. Then both stand on the crosses.*
 
 ---
@@ -220,12 +226,13 @@ Hints, until he is the moon: *There's a new word on Edie's card.* / *Edie: HOLD 
 
 ### 3.2 The Rocks
 The scenery rolls past. Rocks just under the water; velvet sails hung out to dry between her and the moon.
-*Tried:* roll 1.6 a tick for 4,200 units; a sail (`cloth`) 72 wide every 340, from y 206 to 326; one rock in the middle of each gap but the first, ten in all, clear once the water under the bath is up by 40, and up by 22 from then on. **When the bath is on a rock the scenery stops, until the water lifts it off.** A flat cloud (`w.ledge(96, 190, 768, { skin: 'none' })`, drawn as a cloud) catches him when a sail eats his word, so it costs him a sit-down and not a swim. About 50 seconds, and about sixteen words lost and said again; never home with either of them idle.
+*Tried:* roll 1.6 a tick for 3,520 units; a sail (`cloth`) 72 wide every 340, from y 206 to 326; one rock in each gap but the first, clear once the water under the bath is up by 40, and up by 22 from then on. The first rock and the last few come right behind a sail, while the sea is down. **When the bath is on a rock the scenery stops, until the water lifts it off**; and a sail that hangs between two people who are stuck slides on along its line, so there is always a gap to be heard in. A flat cloud (`w.ledge(96, 190, 768, { skin: 'none' })`, drawn as a cloud) catches him when a sail eats his word, so it costs him a sit-down and not a swim. About 45 seconds, and about sixteen words lost and said again; never home with either of them idle. If the bath is stuck and nobody has called for a second and a half, her key lights: `[CALL: E]` *again*.
 *He watches the rocks and brings the water up over them. She keeps the bath where he can hear her: in the gaps between the sails.* Each bump costs a rubber duck, which follows them.
 
 - G: Keep talking! / E: What about? / G: ANYTHING!
 - E: Was that a rock? / G: It WAS. … *(stuck for a fifth of a second)* E: We've stopped. / G: I'll get the sea.
 - Half way. E: Can you see where we're going? / G: I can see where we've BEEN. *(If there are ducks:)* E: What's it like? / G: …Ducks.
+- Near the end, with a sail between them, so that he does not hear it. E: I kept your number. / G: WHAT? / E: I said MOON!
 
 **Gag: none**; straight on.
 Hints: *Velvet between you and the moon, and he can't hear you.* / *Say it again in the gap.* / *Gus: stay over the bath and hold ↑ at rocks. Edie: call again as soon as a sail has gone by.*
@@ -278,7 +285,7 @@ Hints: *Heavy things don't blow away.* / *Hide behind him when Derek winds up.* 
 
 - Two voices in the queue: THE TALL HAT: But why a TAXI? / MRS PICKLES: Drink your tea.
 - E: Where's the… the… / G: Knife. **One cuts. The other one chooses.** Edie moves the knife `[A D]` `[CALL]`; Gus picks a half `[← →]` `[CALL]`. *(big half)* G: I'm bigger. / *(small half)* E: You've left the good half. / G: Have I. / *(fair)* G: You've measured that.
-- E: Is that your meter running? / G: Might be. / E: How much is it? / G: I've stopped looking. *(From here it ticks, very faintly, until 8.3.)*
+- E: Is that your meter running? / G: Might be. / E: How much is it? / G: I've stopped looking. *(It ticks, very faintly, to the end of the interval, and again from 8.1 to 8.3.)*
 - A roll of paper falls out of his coat and undoes itself. TUCK & BOLSTER, FORTY TOWNS. `[CALL: E]` E: What's that? / G: Wallpaper.
 - A ticket falls out of her hat. `[CALL: G]` G: What's that? / E: Bookmark.
   *(Each of them has to ask. The one with the secret can only watch it happen.)*
@@ -321,8 +328,8 @@ A calm look first: one order, the near table, the door wedged open with a loaf (
 - After the turn. G: Where did the tables go? / E: I've GOT them. You're cooking.
 
 **Gag: soup / fly.**
-Hints: *Stand by a word to pick it up.* / *Stand in the doorway. They can hear you from there.* / *Cook: walk to the picture in the bubble, come back to the door, hold CALL. Waiter: stand on the hot plate, then slide to that table and stay there.*
-Later stretches have first and second cards of their own (*A candle doesn't care for a draught.* / *When the tablecloths flutter, stand still.* and *Two tables. Either will wait.* / *Soup slops if it's rushed. The Special bounces.* and *Same job. You've swapped.* / *Gus: stand in the doorway to be heard. Edie: hot plate first.*) and the same third one, with a word about the dish in hand.
+Hints: *Stand by a word to pick it up.* / *Stand in the doorway. They can hear you from there.* / *Cook: stand under the same picture in the KITCHEN, come back to the door, hold CALL. Waiter: stand on the hot plate, then slide to that table and stay there.*
+Later stretches have first and second cards of their own (*A candle doesn't care for a draught.* / *When the tablecloths flutter, stand still.* and *Two tables. Either will wait.* / *Soup slops if it's rushed. The Special bounces.* and *Same job. You've swapped.* / *Gus: stand in the doorway to be heard. Edie: hot plate first.* and *Two more, and then a sit-down.*) and the same third one, with a word about the dish in hand.
 
 ### 4.2 Second Sitting
 Same job, faster, one dish at a time, and now the bell goes after **every** dish. Cook, waiter, cook, waiter. Now every order is also something else, and the dish answers back. Stop calling and they stop arguing; call again and the line is said again.
@@ -344,7 +351,7 @@ Hints: *Same job. Look at the bubble.* / *The bell goes after every dish. Look w
 
 ### 4.3 Table Nine
 One long table, right in the middle, one severe diner (`nine`) with opera glasses. She wants **soup by candlelight.** Both of them are on the table, between a pepper mill and a bottle, and cannot get out of her reach. E has SOUP, G has CANDLE; the keys light 45 ticks apart.
-*Eight spoonfuls of 60 ticks, counted by eight spoons embroidered on the cloth. A dropped word stops the spoon in the air, and she looks at whoever dropped it; it never takes one back. On the third spoon a draught (45 ticks of warning, 40 of blowing): the candle leans away from it. On the sixth, the fly from the last joke: the soup steams at it (jump key).* So neither of them only holds.
+*Eight spoonfuls of 60 ticks, counted by eight spoons embroidered on the cloth. A dropped word stops the spoon in the air, and she looks at whoever dropped it; it never takes one back. On the third, the sixth and the eighth spoon a draught (45 ticks of warning, 40 of blowing): the candle leans away from it. The second of the three comes from the other side, and is a guest. DINER: Ah… ah… / TCHOO! And on the sixth, the fly from the last joke: the soup steams at it (jump key).* So neither of them only holds.
 - TABLE NINE: Soup. By CANDLELIGHT. … *(at last)* …Adequate. *(The House goes wild. Roses.)*
 - She gets up and goes before the joke, and turns up in the House, front row.
 
@@ -352,15 +359,17 @@ One long table, right in the middle, one severe diner (`nine`) with opera glasse
 **Won over:** Table Nine, from her seat: …Good egg.
 Hints: *One of you is dinner. One of you is lighting.* / *Soup first, then the candle. Not in the same breath.* / *Edie: hold CALL. Gus: wait a second, then hold CALL. Nobody let go. Lean away from the draught. Steam at the fly.*
 
-*Curtain. THE EVENING CHESTNUT, late edition: who took which half of the sandwich, what the special was called, and how many dishes went back.*
+*Curtain. THE EVENING CHESTNUT, late edition: who took which half of the sandwich, what the special was called, how many dishes went back, and that Table Nine had to be helped to a better seat.*
 
 ---
 
 ## Wings 4
 *No bench now, only the door to the stage.* CALL gives nothing at all, not even dots.
-- E: Your collar's up. / G: Is it. *(He lets her fix it: she has to walk over and bow.)*
+- E: Your collar's up. / G: Is it. *(He stands still and lets her fix it: she has to walk over and bow.)* `[BOW: E]` *closer*, and beside him *his collar*.
 - G: Table six. / E: Don't.
 - Miss Cue, off: …Beginners, please. Sorry. I'd lost my place.
+
+Hints: *He won't do it himself.* / *It takes the other one. Go to him, and bow.* / *Edie: stand beside him, and press the key for BOW (S).*
 
 ---
 
@@ -421,8 +430,8 @@ Then the big finish.
 - In the prompt box, the white glove turns over the pages. Wrong page. Wrong page. It goes down.
 - Her card says THE FLYING ▇▇▇▇▇, the ink still wet, and in small print: *Don't tell them.* She knows the word. So does her player. Pressing gives only "…". One giggle. Again: "…". A whole row.
 - The band vamps. The band stops. Three seconds is a long time. G: Call me a…
-- On the floor, in the next giggle, a card lights up: **DUMMY.** She has to walk to it. She already has a card in her hand. `[BOW: E]` She puts the word down. `[CALL: E]`
-- **E: You're a DUMMY!** He folds up on the chair with a hinged jaw. **Her keys work him**: A D turn his head, W works his jaw. DUMMY *(in her voice)*: Gottle o' geer! / Who's a silly boy? / and then, every tap: Call me a… call me a… call me a… Each gets a bigger laugh than the last.
+- On the floor, in the next giggle, a card lights up: **DUMMY.** She has to walk to it. She already has a card in her hand. `[BOW: E]` She puts the word down. `[CALL: E]` *(Nobody makes her. If she waits more than 25 seconds before she says it, the game remembers: see 7.4.)*
+- **E: You're a DUMMY!** He folds up on the chair with a hinged jaw. **Her keys work him**: A D turn his head, W works his jaw. DUMMY *(in her voice)*: Gottle o' geer! / Who's a silly boy? / and then, every tap: Call me a… call me a… call me a… Each gets a bigger laugh than the last. `[JUMP: E]` *his mouth*, until she has done it twice.
 - *Gus's keys do one thing: the Dummy's eyes slide towards whichever he presses. Nobody mentions it.*
 - It ends after six of her presses or 1,200 ticks. The lights go to him. He has his keys back; his first steps are slow. One thing is lit: EXIT, and the clock over it says eleven. Nothing else on the stage does anything.
 - *(as he goes)* E: Gus? …It got a laugh.
@@ -430,7 +439,7 @@ Then the big finish.
 Hints: *They were very good.* / *Whichever key is lit.* / *Whoever's CALL key is lit: press it.* The big finish: *She knows the word. Her card says not to tell.* / *Edie: try saying it.* / *Edie: press the key under your card.* The other card: *There's another card.* / *Edie's hands are full. She could put one down.* / *Edie: walk to the card on the left, bow (S) to put yours down, and you'll pick the other one up.* Then: *It's a word. It'll do.* / *Edie has a card that works.* / *Edie: hold CALL.* And: *Her hand's up his back.* / *Edie: hold CALL, and work him.* / *Edie: hold CALL and tap jump. Left and right turn his head.* At the end: *One thing is lit.* / *The way out.* / *Gus: walk to the right.*
 
 ### 6.2 Tonight
-Curtain up. The same chair. The same card. A full House, all the regulars in front. The EXIT door stands open an inch, with light behind it.
+Curtain up. The same chair. The same card. A full House, all the regulars in front. The EXIT door stands open an inch, with light behind it. The clock over it says ten.
 - THE TALL HAT *(fondly)*: Do the DUMMY! *(Beat.)* …It was always my favourite.
 - She has DUMMY. It works, for as long as anyone likes, and the laugh is thinner every time: a roar, a laugh, a chuckle, one person, a cough. It opens nothing.
 - *Answer: she bows, and the card goes down on the chair, face down, and stays down.* His keys, his choice. If he walks to the door, he shuts it. *Then he sits down beside her* `[↓]`.
@@ -461,7 +470,7 @@ Hints: *It isn't getting any funnier.* / *She could put it down.* / *Edie: bow (
   3. She walks into a hook at x 700 and a painted flat comes down (`w.ramp(330, 424, 620, 174)`). He walks up it.
   *It is the first time all night that pressing together is right.*
 
-Hints: *She still has the word.* / *Edie: say it.* / *Edie: press CALL.* His: *So does he.* / *Gus: try yours.* / *Gus: press CALL.* The door: *Just the two of them, then.* / *There's a rope only he can reach, and a gap only she can get through.* / *Gus: hold ↑ under the rope. Edie: walk under the door and into the thing on the wall.* And: *That's his way in.* / *Gus can come through now.* / *Gus: let go of the rope and walk right.* The gallery: *They used to go higher than this.* / *Both together, for once.* / *Gus: stand just to the left of the gallery. Edie: get up on his hat. Then BOTH press jump at the same moment.* The flat: *That'll hold him.* / *Gus can walk up the back of the scenery.* / *Gus: walk up to the right.*
+Hints: *She still has the word.* / *Edie: say it.* / *Edie: press CALL.* His: *So does he.* / *Gus: try yours.* / *Gus: press CALL.* The door: *Just the two of them, then.* / *There's a rope only he can reach, and a gap only she can get through.* / *Gus: hold ↑ under the rope. Edie: walk under the door and into the thing on the wall.* And: *That's his way in.* / *Gus can come through now.* / *Gus: let go of the rope and walk right.* The gallery: *They used to go higher than this.* / *Both together, for once.* / *Gus: stand just to the left of the gallery. Edie: get up on his hat. Then BOTH press jump (W and ↑) at the same moment.* The flat: *That'll hold him.* / *Gus can walk up the back of the scenery.* / *Gus: walk up to the right.*
 
 ### 7.2 The Pit
 The orchestra pit, x 175 to 785. **CALL makes a plank, with what you say painted on it. The longer you hold, the more you say, and the longer the plank.** Four planks of 90 (two seconds) and a last one of 250 (three and a half), because it is the longest thing anybody says all night. Let go early and it is 40 long, and snaps half a second after somebody steps on it: back to the last whole one.
@@ -476,7 +485,7 @@ Hints: *There's nothing to walk on but what gets said.* / *Say it. All of it.* /
 
 ### 7.3 Between the Beeps
 - E: Eleven o'clock. / G: On the dot. / E: What did you get? `[CALL: E] [CALL: G]`
-- *The first press of each starts the engaged tone, and this time it does not stop: beep 36, gap 40. **In the gaps between the beeps a word gets through.** A press that starts in a gap adds one word to your own line; a press on a beep is swallowed by it.* They cannot hear each other; the players can see both. (`w.hush = true`.) Both lines come out the same:
+- *The first press of each starts the engaged tone, and this time it does not stop: beep 36, gap 40. **In the gaps between the beeps a word gets through.** A press that starts in a gap adds one word to your own line; a press on a beep is swallowed by it, and the word can be seen going to pieces.* They cannot hear each other; the players can see both. (`w.hush = true`.) Both lines come out the same:
   I / RANG. / YOU / WERE / ENGAGED.
 - *(Silence. They look at each other.)*
 - E: I thought you were talking to somebody. / G: I thought YOU were.
@@ -488,7 +497,7 @@ Hints: *Every time, that noise.* / *There's a gap between the beeps.* / *Both: p
 
 ### 7.4 The Word
 - *One key lights, and it is his.* G: And now. Call me a… *(From habit. It has gone again. This time he is looking at her.)*
-- E: I had it. That night. / G: I know.
+- E: I had it. That night. / G: I know. *(If she put off saying DUMMY in 6.1:)* G: You waited. / E: Not long enough.
 - His key goes out. **Only one key in the whole game is lit**, and only one player knows the word. Her card: THE FLYING ▇▇▇▇▇, and the small print now says *Tell them.*
 - `[CALL: E]` The paint comes off letter by letter while she holds. **E: You're THE FLYING (PUDDING)!**
 - Colour starts at her and runs down the string to him, and then along the boards and up the walls.
@@ -500,7 +509,7 @@ Hints: *Old habits.* / *There's one key lit, and it's his.* / *Gus: press CALL.*
 The big finish that nobody ever saw. One ride in eight pictures, about nine seconds each if nobody drops anything, and every picture is something they have already done. The scenery comes to them; between pictures it is snatched away sideways and nobody lets go. The name board says THE FLYING, and then whatever her player wrote down in the first act. Nobody is ever cued within 45 ticks of the last call. A fall puts them back at the last firm place, never further. Music: `finish`, which goes on underneath without a join.
 1. **Rooftops** (7.5). E: You're a TAXI! She rides, and jumps the washing. Cats and chimneys get out of the way.
 2. **A tunnel** (7.51), which is only there while they look at it. **G: LAMP.** He drives, she leans. The paw is back, and longer. E: Same cat. / G: Same arm. Honk.
-3. **Down through the boarding house** (7.52). **E: ANVIL**, through two floors, and then three. G: I've found the cellar. The boiler goes up.
+3. **Down through the boarding house** (7.52). **E: ANVIL**, through two floors, and then three. G: I've found the cellar. The boiler goes up. She comes down through the holes he made. The lift hangs in the cellar behind a gate, with a notice on every floor, OUT OF ORDER, until both of them are down there.
 4. **And up again.** **G: FEATHER.** She floats up through the holes he made; he hauls himself up in the lift. Tea? / E: Can't stop! (…Tea?)
 5. **The sea** (7.53). He went out through the roof, so he is standing on a cloud. **E: MOON.** She paddles the bath, and he lifts the water over two walls. After the first one there is a wind behind them. E: Who's doing that? / G: Derek. He's missed his bus.
 6. **A restaurant** (7.54) with one long table. **G: SOUP.** She slides the length of it and fills five bowls on the way. TABLE NINE: …Prompt. Through a hatch marked DISHES ONLY, and the bell opens the door for him.
@@ -514,10 +523,10 @@ The big finish that nobody ever saw. One ride in eight pictures, about nine seco
 Hints, picture by picture (nobody wants to wait in the middle of this, so they come in half the time):
 1. *The big finish. She has the first word.* / *Edie: say it, and hang on. Gus: drive.* / *Edie: hold CALL and ride on the roof. Gus: hold right. Edie: jump the washing.* Once they are rolling, the first two are *Don't stop.* / *Edie: hold on. Gus: drive.*
 2. *It's dark in there.* / *She rides on top, and she's the headlamp.* / *Edie: hold CALL on his roof. Gus: wait a second, hold CALL, then drive. Edie: lean right.* Inside: *Light first. Then wheels.* / *Lean right, drive right, and mind the cat.* / *Both: keep holding CALL. Edie: hold right to light the way. Gus: hold right. Honk (↑) at the paw.*
-3. *What goes down?* / *He should be something heavy. Where the floor is thin.* / *Edie: hold CALL on the thin boards. Gus: hop (↑). Let go when he lands, walk to the next thin floor, and again.*
+3. *What goes down?* / *He should be something heavy. Where the floor is thin.* / *Edie: hold CALL on the thin boards. Gus: hop (↑). Let go when he lands, walk to the next thin floor, and again.* If he is in the cellar and she is not: *He's down there on his own.* / *She could come down, too.* / *Edie: jump down through the holes he made. Gus: wait for her in the cellar.*
 4. *Hot air goes up.* / *So does a lift, with one person in it. And a feather weighs nothing.* / *Gus: walk to the lift on the right. Hold CALL and pull the rope (↑). Edie: float up through the holes he made.*
 5. *That's the sea. It still likes him.* / *Paddle. And shine at the walls.* / *Edie: hold CALL and paddle right. Gus: float along over the bath, and hold ↑ to lift her over the walls.* With the wind behind them, the first two are *That's a following wind.* / *It isn't going to stop. Nor are you.* The quay: *And that's dry land.* / *Bring him down on it.* / *Edie: let go of CALL when Gus is over the quay. Both run right.*
-6. *That hole in the wall is for dishes.* / *She's a dish. You only have to say so.* / *Gus: hold CALL and don't let go. Edie: slide right, all along the table and through the hatch.* The stable: *That's a stable. Somebody's trying to sleep.* / *He can't jump. A sheep can.* / *Gus: let go, and walk right. Edie: jump the bales and hold CALL. Gus: trot right and hop (↑).*
+6. *That hole in the wall is for dishes.* / *She's a dish. You only have to say so.* / *Gus: hold CALL, don't let go, and keep up with her. Edie: slide right, all along the table and through the hatch.* The stable: *That's a stable. Somebody's trying to sleep.* / *He can't jump. A sheep can.* / *Gus: let go, and walk right. Edie: jump the bales and hold CALL. Gus: trot right and hop (↑).*
 7. *They have done this before. It was narrower.* / *Flat out up the ramp. Then she lets go.* / *Edie: hold CALL on his roof. Gus: from the far left, hold right. Edie: let go at the very top of the ramp.*
 8. *It's only six inches.* / *She's a very small moon. It's a very small gutter.* / *Gus: hold CALL. Edie: float over the cab and hold W. Gus: walk right when it's level.* And: *She's still up there.* / *Bring her down on the pavement.* / *Edie: float right. Gus: let go. Both stand on the pavement.*
 
@@ -527,20 +536,21 @@ Hints, picture by picture (nobody wants to wait in the middle of this, so they c
 *It has been on the programme all night.*
 
 ### 8.1 Stage Door
-A side street, wet. His taxi, with the meter running. No tricks: only walking.
-- G: Can I drop you? / E: You've dropped me NINE times. *(the true number; if none:* You haven't dropped me yet. I'll walk.*)*
+A side street, wet. His taxi, with the meter running. No tricks: only walking. The picture draws back as they part, as far as it can; past that, whoever is in front is held, and after a second of pushing: Are you coming? / I'm WALKING.
+- G: Can I drop you? / E: You've dropped me NINE times. *(the true number; if none:* You haven't dropped me yet. I'll walk. *or, if she is sitting on his hat,* Keep walking.*)*
 - G: What time's your train? / E: Eleven. / G: Ah.
-- She looks at the ticket, and puts it in his top pocket. E: What train? / G: You'll lose your place. / E: I know where I was.
-- Rain. He puts his hat on her. It comes down over her eyes. G: Nice hat. / E *(inside it)*: Same hat.
+- If one of them is riding on the other's hat when they get to the lamp: This is my stop. *(And gets down.)*
+- She looks at the ticket, and puts it in his top pocket `[BOW: E]` *his pocket*. E: What train? / G: You'll lose your place. / E: I know where I was.
+- Rain. He puts his hat on her `[BOW: G]` *the hat*. It comes down over her eyes. G: Nice hat. / E *(inside it)*: Same hat.
 - G: Ring me. / E: When? / G: You know when.
 - They walk off opposite ways. If neither of them does. G: Go on, then. / E: I'm going. / G: So am I. / E: Good. The one who looks back first is up to them.
 
-Hints: *Home is that way. ←* / *Walk together. They only talk when they're together.* / *Both walk left, as far as the lamp on the corner.* The ticket and the hat: *BOW does more than bow.* / *Stand close, and bow.* / *Edie: stand beside him, and press the key for BOW.* The corner: *Somebody has to go first.* / *Edie lives that way ←, and Gus lives that way →.* / *Edie: walk left, out of the picture. Gus: walk right, to his taxi.*
+Hints: *Home is that way. ←* / *Walk together. They only talk when they're together.* / *Both walk left, as far as the lamp on the corner.* The ticket and the hat: *BOW does more than bow.* / *Stand close, and bow.* / *Edie: stand beside him, and press the key for BOW.* (Or Gus: stand beside her.) The corner: *Somebody has to go first.* / *Edie lives that way ←, and Gus lives that way →.* / *Edie: walk left, out of the picture. Gus: walk right, to his taxi.*
 
 ### 8.2 Two Windows
 The title screen again: two telephones, two lamps, a town between them. She is still wearing the hat. A clock strikes eleven. **No prompt. No lit keys. Nothing.**
-- *Both ring:* two lights leave, meet in the middle. Beep, beep, beep. *The next night. Eleven o'clock.* Then: *Thursday.* Then: *They kept this up for thirteen years.*
-- *Nobody rings* (480 ticks): *Nobody rang. Both were in.*
+- *Both ring:* two lights leave, meet in the middle. Beep, beep, beep. *The next night. Eleven o'clock.* Then: *Thursday.* Then: *They'd kept this up for thirteen years.* Then: *Another Thursday.* Then: *Both in. Both engaged.*
+- *Nobody rings* (480 ticks): *Nobody rang. Both were in.* / *Nobody rang. Both were still in.* / *Both of them looked at the telephone.* / *It is only a telephone.*
 - *One rings and the other lets it alone:* the light crosses the whole town, 300 ticks. If the other starts a press before it lands: beep, beep, beep.
 - It lands. And then a sound the game has never made: **a telephone rings.** That lamp lights. Now they may press.
 - "Hello?" / The one who rang: "(NAME). It's only me." and the line that has been waiting since the interval. Then `[CALL]` for the other: "(NAME)." and theirs.
@@ -560,6 +570,13 @@ Hints *(there is no nudge: the first card is blank, and does not come up)*: *One
 
 Hints: *It wants one number.* / *Turn your dial till you both say the same. CALL says why.* / *Left is fewer, right is more. Stop on the same number, and leave it there.* The last press: *Both of you.* / *Together.* / *Both press CALL at the same moment. Count to three.*
 
-**Credits** as a playbill, with their numbers. THE FUNNY ONE: Edie Tuck. THE FUNNY ONE: Gus Bolster. BOOKED BY MISS CUE, *who has found her place.* HOUSE RULE: *(whoever rang)* RINGS.
+### 8.4 The Bill
+In front of the curtain, on a playbill let down on strings, with the two of them free to walk about under it. Each is wearing the other's hat. `[BOW: E] [BOW: G]`, and every bow gets a cheer.
+- E: Nice hat. / G: Same hat.
+- *First page:* THE FUNNY ONE: Edie Tuck. THE FUNNY ONE: Gus Bolster. WITH THE FLYING (PUDDING). HOUSE RULE: (NAME) RINGS. *(Whoever rang in 8.2, by the name the other one uses.)* IN THE FRONT ROW: everybody they won over. *Booked by MISS CUE, who has found her place.*
+- *Second page:* THE NUMBERS. How often each dropped the other, how often somebody bowed over it, how often both spoke at once, perfect pauses, words held up, nights it took, towns, who looked back first, the longest word held. Then where the question about the telephone comes from, what it is set in, and that *the words, the pictures, the music and the program were made by an AI.*
+- *A page turns when both of them have pressed CALL* (the keys light after 110 ticks, *next* and then *good night*), so that nobody is hurried by the quicker reader. After 40 seconds, or 60 for the last, it turns by itself.
+
+### 8.5 Much Later
 Black. A long pause. One window, very far away, lights up.
 THE TALL HAT: …OH! TAXI!

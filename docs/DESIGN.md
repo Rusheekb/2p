@@ -133,25 +133,27 @@ Between each, a visit to the wings, where there is no audience and CALL only giv
 ## 8. Rules for every scene
 
 1. **Hands-off test.** If either player lets go of the keys, the scene cannot be finished.
-2. **Nobody holds CALL for more than about eight seconds** without having to move, choose or watch for something. Swap who is what at least once a scene.
+2. **Nobody holds CALL for more than about eight seconds** without having to move, choose or watch for something. They swap who is what from one scene to the next, and inside a scene where it can be done.
 3. Teach a word as a joke, use it, twist it, call it back later with another word.
 4. Failure costs two seconds, is funny, and shows what slipped. No scene asks for more than 20 seconds to be redone.
 5. Nothing required needs more than CALL plus one other key per person.
-6. Hints by Miss Cue, on cards: after 55 seconds a nudge, at 95 a clue, at 140 the answer. Twice as fast in the first scene of all, and in the big finish. Asking for one in the menu brings the next at once. Any scene can be skipped from the menu without comment.
+6. Hints by Miss Cue, on cards: after 55 seconds a nudge, at 95 a clue, at 140 the answer. Twice as fast in the first scene of all, and in the big finish. The answer comes back every 45 seconds, and after the third time a card says that there is a way past. Asking for one in the menu brings the next at once. Any scene can be skipped from the menu without comment.
 7. Lines are short, said over movement, never during the hard bit. A fact that matters is told once by the hands, once by a line, once by an object.
 8. Nobody explains the moral.
 9. The three beeps mean "you both spoke at once" and nothing else, ever: not errors, not falls, not menus.
 10. A lost word happens to everybody once, the prompter included, and never because of age.
 
 ### The closing gag
-Every scene ends on one old joke or saying, sawn in half. One player says the first half and turns their partner into it. The other says the second half back. (`src/art/guises.js` has them all.)
+Eighteen scenes, most of them in the first five acts, end on an old joke or saying, sawn in half. One player says the first half and turns their partner into it. The other says the second half back. (`src/core/gags.js` has them all, and `src/art/guises.js` what they look like.)
 
-| Pause before the second half | What the House does |
+| From the first half to the second | What the House does |
 |---|---|
-| under about 0.6 s | a chuckle |
-| 0.6 to 2.2 s | brings the house down; they lean forward while they wait |
-| about 4 s | somebody coughs |
-| both at once | three beeps, and start again |
+| under half a second: both at once | three beeps, and start again |
+| half a second to 1 s | a chuckle |
+| 1 to 3.6 s | brings the house down; they lean forward while they wait |
+| longer | about half of that; at 5 s somebody coughs |
+
+The second key lights after half a second. The first time a pair is too quick, just right or too late, the prompter says so on a card, once each.
 
 ## 9. Tone
 

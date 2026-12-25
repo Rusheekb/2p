@@ -38,7 +38,7 @@ const root = path.join(__dirname, '..');
     const n = g => { if (!g) return 0; const r = g.next(); return r.done ? 0 : r.value | 0; };
     if (d.game) d.game = { ui: ask ? { write: o => game.ui.write(o) } : null };                            // nobody is here to type
     let card = 0; F.step = () => {
-      if (ask && game.ui.writing) { F.t++; F.said = ''; if (++card > 120) { card = 0; const f = document.querySelector('#write form'), i = f.querySelector('input'); i.value = i.value || i.placeholder || 'KEITH'; f.requestSubmit(); } return; }
+      if (ask && game.ui.writing) { F.t++; F.said = ''; if (++card > 120) { card = 0; const f = document.querySelector('#write .line'), i = f.querySelector('input'); i.value = i.value || i.placeholder || 'KEITH'; f.querySelector('button').click(); } return; }
       const w = d.world; if (w !== wd) { wd = w; const two = mods.mine[d.def.id] || {}; play = { e: two.edie && two.edie(w.edie, w, d), g: two.gus && two.gus(w.gus, w, d) }; man = { e: K.manners(w.edie, w, d), g: K.manners(w.gus, w, d) }; }
       const own = (pair.own || mods.mine.own), who = d.sheet || d.gag || (d.marksAt && !own) ? man : play, v = game.view; v.before(d); d.step(n(who.e), n(who.g)); F.t++; F.said = '';
       if (d.index !== F.at) { F.at = d.index; F.opened = F.t; }

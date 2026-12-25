@@ -93,12 +93,13 @@
     }
     /* A line of writing, for the cards that ask for one. Returns nothing: calls back with the text. */
     write(o) {
-      const box = document.getElementById('write'), input = el('input', { type: 'text', maxlength: o.max || 24, 'aria-label': o.label || 'Write here', autocomplete: 'off', spellcheck: 'false' }); input.value = o.value || '';
+      const box = document.getElementById('write'), input = el('input', { type: 'text', maxlength: o.max || 24, 'aria-label': o.label || 'Write here', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'done' }); input.value = o.value || '';
       const done = v => { this.unwrite(); document.getElementById('stage').focus(); o.done(String(v || '').trim().slice(0, o.max || 24)); };
+      const send = () => { if (this.writing === input && input.value.trim()) done(input.value); };          // no <form>: a page inside a frame may not be allowed to send one
       this.writing = input; this.pen = false; this.still = 0; this.kept = '';
       /* Somebody is still leaning on a key when the card comes up. That is not writing. */
-      input.addEventListener('keydown', e => { if (e.repeat && (e.code === 'Enter' || e.key.length === 1) || e.code === 'Space' && !input.value.trim()) e.preventDefault(); });
-      box.replaceChildren(el('p', { class: 'ask' }, o.ask), ...(o.note ? [el('p', { class: 'dim' }, o.note)] : []), el('form', { onsubmit: e => { e.preventDefault(); if (input.value.trim()) done(input.value); } }, input, el('button', { type: 'submit' }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));
+      input.addEventListener('keydown', e => { if (e.repeat && (e.code === 'Enter' || e.key.length === 1) || e.code === 'Space' && !input.value.trim()) e.preventDefault(); else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+      box.replaceChildren(el('p', { class: 'ask' }, o.ask), ...(o.note ? [el('p', { class: 'dim' }, o.note)] : []), el('div', { class: 'line' }, input, el('button', { type: 'button', onclick: send }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));
       box.hidden = false;
       /* They are running about when the card comes up, and that is not writing either. The pen comes out when their hands have been quiet for half a second. */
       const wait = n => { if (this.writing !== input || this.pen) return; this.still = G.input.down.size && n < 30 ? 0 : this.still + 1; if (this.still > 3) this.kept = ''; if (this.still > 5 || n > 40) input.focus(); else setTimeout(() => wait(n + 1), 100); };

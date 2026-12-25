@@ -33,7 +33,7 @@ You need two people and a computer. Download or clone this folder and open `inde
 - **Stopping and starting.** It saves after every scene. The running order, in the menu, starts any act you have already reached.
 - **Stuck?** The prompter puts up a card if you have been at it for a while: first a nudge, then a clue, then what to do. The menu has "Ask the prompter for a hint", and "Skip this scene. Nobody will mention it."
 
-If two of you do not play games equally often, the menu can help either of you separately: words that last a moment longer after you let go, and a CALL key that is press-on, press-off instead of held. There are also larger speech, no shaking or flashing, separate sound levels, and new keys for everything.
+If two of you do not play games equally often, the menu can help either of you separately: words that last a moment longer after you let go, and a CALL key that is press-on, press-off instead of held. It can also do larger speech, no shaking or flashing, separate sound levels, and new keys for everything.
 
 **Does the keyboard drop keys?** Many cheap ones cannot feel four keys at once. The menu has a test. If yours fails it, use press-on, press-off, or give one of you a gamepad.
 

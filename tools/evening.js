@@ -29,7 +29,7 @@ const LIMIT = 60 * 60 * 6;                                           // six minu
     E.step = () => {
       const d = game.d, w = d.world, id = d.def.id;
       if (d.index !== E.at) { E.at = d.index; E.t = 0; E.log.push({ id, ticks: 0, falls: 0 }); }
-      if (game.ui.writing) { const f = document.querySelector('#write form'), i = f.querySelector('input'); if (!i.value) i.value = who[E.all % 2] === 'edie' ? 'Gravy' : 'Trousers'; f.requestSubmit(); }
+      if (game.ui.writing) { const f = document.querySelector('#write .line'), i = f.querySelector('input'); if (!i.value) i.value = who[E.all % 2] === 'edie' ? 'Gravy' : 'Trousers'; f.querySelector('button').click(); }
       if (w !== world) { world = w; const p = pairs[id]; play = p ? { edie: p.edie && p.edie(w.edie, w, d), gus: p.gus && p.gus(w.gus, w, d) } : { edie: plain(), gus: plain() }; man = { edie: K.manners(w.edie, w, d), gus: K.manners(w.gus, w, d) }; }
       const own = pairs[id] && pairs[id].own, turn = d.sheet || d.gag || (d.marksAt && !own) ? man : play; let a = 0, c = 0;
       try { a = next(turn.edie); c = next(turn.gus); } catch (e) { E.bad = id + ' at tick ' + E.t + ': ' + e.message; return; }

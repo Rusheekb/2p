@@ -38,7 +38,7 @@ A Split Fiction designer [described](https://gameindustrylibrary.com/documents/s
 
 *How sure:* it is one good designer's reading of his testers, on a split screen. On one shared screen both people see everything, so what they know is hard to split.
 
-*In this game:* in 3.4, *Lighthouse*, Edie is the light, going ahead from post to post, and Gus paddles where she points it. She decides what can be seen, he decides when to let go of her so that she can jump to the next. For a real secret, one player shuts their eyes (*Wings 1*). Most scenes end on an old joke sawn in half, and waiting 0.6 to 2.2 seconds before the second half "brings the house down".
+*In this game:* in 3.4, *Lighthouse*, Edie is the light, going ahead from post to post, and Gus paddles where she points it. She decides what can be seen, he decides when to let go of her so that she can jump to the next. For a real secret, one player shuts their eyes (*Wings 1*). Most scenes of the first five acts end on an old joke sawn in half, and leaving 1 to 3.6 seconds between the halves "brings the house down".
 
 ### 4. Nobody is a passenger
 
@@ -67,7 +67,7 @@ As we read them, critics praise story carried by play. LEGO Voyagers has "no wor
 
 *How sure:* sure that reviewers say so: the checks found [16 quotes](research/verification-A.md) about these two games again, word for word.
 
-*In this game:* nobody explains the moral (rule 8), and nothing runs longer than 20 seconds without something to press. (We measured it: the longest is about 15 seconds, at the very end.) The two quietest scenes are in the players' hands as well: in 6.2 they can bow to the last of the audience as it goes home, and in 7.3 each line waits until the player who has to say it presses the key. A fact that matters is told three ways: by the hands, by a line and by an object (rule 7). In 7.2, *The Pit*, the apology is the puzzle: the longer you hold CALL, the more of the sentence you say, and the longer your partner's plank.
+*In this game:* nobody explains the moral (rule 8), and nothing runs longer than 20 seconds without something to press. (We measured it: the longest is about 15 seconds, at the very end.) The two quietest scenes are in the players' hands as well: in 6.2 they can bow to the last of the audience as it goes home, and in 7.3 the last five lines of the quarrel each wait until the player who has to say it presses the key. A fact that matters is told three ways: by the hands, by a line and by an object (rule 7). In 7.2, *The Pit*, the apology is the puzzle: the longer you hold CALL, the more of the sentence you say, and the longer your partner's plank.
 
 ### 7. Some players resent an ending they cannot refuse
 
