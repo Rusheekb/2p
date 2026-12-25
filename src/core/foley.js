@@ -244,7 +244,7 @@
   P.plop = (h, o) => { const at = (o && o.at) || 0; h.hit('plop', 0.24, (d, sr, r) => { blip(d, sr, 0.004, 330, 1, 0.1); blip(d, sr, 0.09, 620, 0.35, 0.07); puff(d, sr, r, { f: 1100, q: 0.6, long: 0.03, a: 0.3 }); }, { at, gain: 0.42 }); };
   P.drip = h => { h.hit('drip', 0.14, (d, sr) => blip(d, sr, 0.002, 940, 1, 0.08), { gain: 0.32 }); h.hit('drip', 0.14, () => {}, { at: 0.3, gain: 0.12, rate: 1.12 }); };
   const GLOOP = (d, sr, r) => { blip(d, sr, 0.004, 180, 1, 0.14); blip(d, sr, 0.12, 240, 0.8, 0.11); blip(d, sr, 0.22, 205, 0.5, 0.13); puff(d, sr, r, { type: 'lp', f: 700, long: 0.16, a: 0.5, rise: 0.03 }); };
-  P.gloop = (h, o) => { const at = (o && o.at) || 0; h.hit('gloop', 0.4, GLOOP, { at, gain: 0.4 }); };
+  P.gloop = (h, o) => { const at = (o && o.at) || 0; h.hit('gloop', 0.4, GLOOP, { at, gain: 0.4 * ((o && o.v) || 1) }); };
   P.splash = (h, o) => { const at = (o && o.at) || 0, small = o && o.small, k = h.r.int(0, 1); h.hit('splash' + k, 1.1, (d, sr, r) => { puff(d, sr, r, { f: 1100, q: 0.35, long: 0.36, a: 0.9, rise: 0.012 }); puff(d, sr, r, { type: 'hp', f: 2600, long: 0.24, a: 0.35, rise: 0.02 }); blip(d, sr, 0.01, 210, 1.1, 0.16); for (let i = 0; i < 22; i++) blip(d, sr, 0.07 + 0.85 * Math.pow(r.next(), 1.5), r.range(420, 1500), r.range(0.1, 0.35), r.range(0.03, 0.07)); }, { at, gain: small ? 0.2 : 0.5, rate: small ? 1.5 : h.big ? 0.92 : 1.12 }); };
   P.pour = h => h.hit('pour', 1.1, (d, sr, r) => { for (let i = 0; i < 60; i++) { const u = r.next(); blip(d, sr, u, lerp(330, 760, u) * r.range(0.8, 1.3), r.range(0.15, 0.6) * Math.sin(Math.PI * clamp(u, 0.03, 0.97)), 0.05); } puff(d, sr, r, { f: 1600, q: 0.5, long: 0.9, a: 0.12, rise: 0.1 }); }, { gain: 0.3 });
   P.slurp = (h, o) => { const t = (o && o.at) || 0, v = (o && o.v) || 1; h.air({ f: [[t, 500], [t + 0.2, 900], [t + 0.42, 2300]], q: 4, a: [[t, 0], [t + 0.05, 0.3 * v], [t + 0.38, 0.4 * v], [t + 0.44, 0]] }); };
@@ -339,7 +339,7 @@
   P.adored = h => { for (let i = 0; i < 12; i++) thud(h, 190 + (i % 4) * 26, 0.03, 1.1 + i * 0.055 + h.r.range(-0.03, 0.03), h.r.range(0.05, 0.12)); };          // a dozen roses, coming down on a tablecloth
   P.sizzle = h => h.hit('sizzle', 0.8, (d, sr, r) => { for (let i = 0; i < 70; i++) puff(d, sr, r, { at: 0.76 * Math.pow(r.next(), 1.4), type: 'hp', f: 3000, long: r.range(0.003, 0.012), a: r.range(0.1, 0.8) }); puff(d, sr, r, { type: 'hp', f: 4200, long: 0.7, a: 0.22, rise: 0.02 }); }, { gain: 0.16 });
   P.snuff = h => { h.air({ type: 'lowpass', f: [[0, 1900], [0.17, 300]], a: [[0, 0], [0.02, 0.26], [0.18, 0]] }); h.air({ type: 'highpass', f: [[0.12, 3200], [0.4, 4200]], a: [[0.12, 0], [0.16, 0.05], [0.42, 0]] }); };
-  P.slop = h => { P.gloop(h); P.splash(h, { small: true, at: 0.04 }); };
+  P.slop = (h, o) => { if (o && o.act === 7) { P.gloop(h, { v: 0.22 }); return; } P.gloop(h); P.splash(h, { small: true, at: 0.04 }); };          // in the ride there is a whole tableful of it
   P.spoonful = h => { ting(h, 2100, 0.12, 0, 0.08); P.slurp(h, { at: 0.16, v: 0.5 }); };
   P.cloche = h => { ting(h, 932, 0.7, 0, 0.14); ting(h, 1397, 0.5, 0.01, 0.09); h.air({ f: [[0, 900], [0.2, 2200]], q: 0.8, a: [[0, 0], [0.1, 0.07], [0.22, 0]] }); };
   P.gong = h => { h.hit('gong', 2.6, (d, sr, r) => { ring(d, sr, [[131, 0.7, 2.4], [214, 0.8, 2], [349, 0.6, 1.5], [467, 0.45, 1.1], [623, 0.35, 0.8], [905, 0.2, 0.5], [1310, 0.12, 0.3]]); puff(d, sr, r, { type: 'lp', f: 500, long: 0.05, a: 0.6, rise: 0.006 }); }, { gain: 0.4 }); };
