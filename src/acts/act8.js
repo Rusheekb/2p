@@ -111,7 +111,7 @@
   /* ---- the telephones ----
      The picture from the very beginning. s.up is how far each receiver is off its hook, s.lit how bright each lamp is. */
   const AT = { edie: { x: 318, y: 316 }, gus: { x: 642, y: 282 } }, KEYS = { edie: { x: 232, y: 452 }, gus: { x: 728, y: 452 } };
-  const BY = { edie: { x: 388, y: 318, side: -1, mouth: { x: 300, y: 336 } }, gus: { x: 574, y: 286, side: 1, mouth: { x: 664, y: 306 } } };          // on their own side of the poster
+  const BY = { edie: { x: 388, y: 318, side: -1, mouth: { x: 300, y: 336, below: true } }, gus: { x: 574, y: 286, side: 1, mouth: { x: 664, y: 306, below: true } } };          // on their own side of the poster
   const HOUR = 660, LAMPS = 15;                                    // eleven o'clock, in minutes; and how many of the town's windows are ever lit
   const home = () => ({ t: 0, off: { edie: false, gus: false }, up: { edie: 0, gus: 0 }, lit: { edie: 0, gus: 0 }, litTo: { edie: 0, gus: 0 }, ring: { edie: 0, gus: 0 }, light: null, clock: HOUR - 2, day: 0, cap: '', say: '', capA: 0, third: 0, thirdTo: 0, town: LAMPS, stars: 3, face: 1, glove: null, card: 0, word: { edie: 0, gus: 0 }, join: 0 });
   function tend(d) {

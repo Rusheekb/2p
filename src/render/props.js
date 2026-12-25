@@ -49,13 +49,13 @@
   }
   /* One line of speech, over the head at (x, y). Returns the box used, so that two never overlap.
      side: -1 or 1 to talk from beside somebody, because there is somebody else standing on them, or no room above.
-     mouth: where the tail goes if the balloon hangs level with the head. */
+     mouth: where the tail goes if the balloon hangs level with the head; with below, also if it hangs over it. */
   props.balloon = function (r, n, x, y, up, side, mouth, gap) {
     const c = r.c, size = (n.big ? 21 : 15.6) * (r.textScale || 1), o = props.layout(c, n.text, size, n.big ? 330 : 236);
     const padx = 12, pady = 7, w = o.w + padx * 2, h = o.h + pady * 2, S = G.STAGE;
     const cx = clamp(x + (side || 0) * (w / 2 + (gap || 18)), S.x + w / 2 + 6, S.r - w / 2 - 6), by = Math.max(y - 13 - (up || 0), S.y + 42 + h), top = by - h;
     const tin = clamp(n.t / 7, 0, 1), out = clamp((n.life - n.t) / 7, 0, 1), k = ease.back(tin) * (0.6 + 0.4 * out);
-    x += (side || 0) * 12; const beside = !!mouth && y < by + 5 && (mouth.x < cx - w / 2 || mouth.x > cx + w / 2); if (beside) { x = mouth.x; y = mouth.y; }
+    x += (side || 0) * 12; const beside = !!mouth && y < by + 5 && (mouth.x < cx - w / 2 || mouth.x > cx + w / 2); if (beside || mouth && mouth.below && mouth.y > by) { x = mouth.x; y = mouth.y; }
     c.save(); c.globalAlpha = Math.min(1, tin * 2) * out; c.translate(x, y); c.scale(k, k); c.translate(-x, -y);
     c.lineJoin = 'round';
     blob(c, cx - w / 2 + 2, top + 2.6, w, h, x + 1, y + 1, beside); c.fillStyle = 'rgba(27,20,16,0.28)'; c.fill();
