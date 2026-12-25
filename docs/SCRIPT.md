@@ -165,7 +165,7 @@ A bedroom, full height. E has ANVIL.
 
 - E: You go down, I go up. / G: Every time? / E: Every time.
 - E: I'm on the wardrobe! / G: What's it like? / E: DUSTY!
-- Up there is a **FEATHER** card, folded into the window to stop it rattling. She already has one card, so she has to put it down: `[BOW: E]`. *(It is the only time her player learns to lay a card down before act 6 needs it.)* An anvil does not stay on a wardrobe, even on a card: it slides off and goes through the ironing. People downstairs knock on the ceiling.
+- Up there is a **FEATHER** card, folded into the window to stop it rattling. She already has one card, so she has to put it down: `[BOW: E]`. *(It is the only time her player learns to lay a card down before act 6 needs it.)* An anvil does not stay on a wardrobe, even on a card: it slides off and goes through the ironing, which leaves a clean shirt with a hole in it the shape of an anvil. The people downstairs knock on their ceiling.
 - She takes the FEATHER out, the window flies open, and the whole room breathes out (`fx .045, fy −.085`). She calls him a feather and up he goes, over the wardrobe. E: Breathe in.
 - The wardrobe has come open as well. It has shelves, so if she climbs down she can get up again.
 

@@ -12,20 +12,21 @@
 
   /* ---- words in balloons ----
      WORDS IN CAPITALS are set in fat type, because that is how you hear them. */
-  const laid = new Map();
+  const laid = new Map(), isBig = w => /[A-Z]{2,}/.test(w) && w === w.toUpperCase();
   props.layout = function (c, text, size, max) {
     const key = size + '|' + max + '|' + text; let o = laid.get(key); if (o) return o;
-    const runs = []; const words = String(text).split(' ');
-    const isBig = w => /[A-Z]{2,}/.test(w) && w === w.toUpperCase();
-    const space = size * 0.27; let line = [], w = 0, wide = 0;
-    for (const word of words) {
-      const big = isBig(word), font = big ? G.font(size * 0.86, 'fat') : G.font(size, 'text'); c.font = font;
-      const ww = c.measureText(word).width, need = w ? w + space + ww : ww;
-      if (w && need > max) { runs.push({ line, w }); wide = Math.max(wide, w); line = []; w = 0; }
-      line.push({ word, font, x: w ? w + space : 0, w: ww }); w = w ? w + space + ww : ww;
-    }
-    runs.push({ line, w }); wide = Math.max(wide, w);
-    o = { runs, w: wide, h: runs.length * size * 1.14, size };
+    const space = size * 0.27, words = String(text).split(' ').map(word => { const font = c.font = isBig(word) ? G.font(size * 0.86, 'fat') : G.font(size, 'text'); return { word, font, w: c.measureText(word).width }; });
+    const set = max => {
+      const runs = []; let line = [], w = 0, wide = 0;
+      for (const k of words) {
+        if (w && w + space + k.w > max) { runs.push({ line, w }); wide = Math.max(wide, w); line = []; w = 0; }
+        const x = w ? w + space : 0; line.push({ word: k.word, font: k.font, x, w: k.w }); w = x + k.w;
+      }
+      runs.push({ line, w }); return { runs, w: Math.max(wide, w), h: runs.length * size * 1.14, size };
+    };
+    o = set(max);
+    /* As narrow as it goes without another line, so that the lines come out even and no word is left on its own. */
+    for (let lo = o.w * 0.5, hi = o.w, i = 0; o.runs.length > 1 && i < 7; i++) { const mid = (lo + hi) / 2, q = set(mid); if (q.runs.length > o.runs.length) lo = mid; else { hi = mid; o = q; } }
     if (laid.size > 500) laid.clear();
     laid.set(key, o); return o;
   };
@@ -34,28 +35,33 @@
     o.runs.forEach((run, i) => { const x0 = align === 'left' ? x : x - run.w / 2; for (const k of run.line) { c.font = k.font; c.fillText(k.word, x0 + k.x, y + (i + 0.82) * o.size * 1.14 - o.size * 0.06); } });
   };
 
-  function blob(c, x, y, w, h, tx, ty) {
-    /* a cut-card balloon, not quite square, with a tail towards whoever is talking */
-    const r = Math.min(13, h / 2), b = y + h, l = x, rt = x + w, tail = clamp(tx, l + r + 7, rt - r - 7);
-    c.beginPath(); c.moveTo(l + r, y + 1); c.quadraticCurveTo(x + w / 2, y - 1.6, rt - r, y + 1); c.quadraticCurveTo(rt, y, rt, y + r); c.quadraticCurveTo(rt + 1.4, y + h / 2, rt, b - r); c.quadraticCurveTo(rt, b, rt - r, b);
-    if (ty > b) { c.lineTo(tail + 7, b); c.quadraticCurveTo(tail + 3, b + (ty - b) * 0.5, tx, ty); c.quadraticCurveTo(tail - 5, b + (ty - b) * 0.45, tail - 5, b); }
-    c.lineTo(l + r, b); c.quadraticCurveTo(l, b, l, b - r); c.quadraticCurveTo(l - 1.4, y + h / 2, l, y + r); c.quadraticCurveTo(l, y, l + r, y + 1);
-    if (ty < y) { /* spoken from above */ }
-    c.closePath();
+  function blob(c, x, y, w, h, tx, ty, beside) {
+    /* a cut-card balloon, not quite square, with a tail towards whoever is talking: out of the bottom, or out of the side if they are beside it */
+    const b = y + h, l = x, rt = x + w, r = Math.min(13, beside ? h / 2 - 5 : h / 2), tail = clamp(tx, l + r + 7, rt - r - 7), m = clamp(ty, y + r + 5, b - r - 5);
+    const prong = (e, a, z) => { c.lineTo(e, a); c.quadraticCurveTo((e + tx) / 2, (a + ty) / 2 + (z - a) * 0.3, tx, ty); c.quadraticCurveTo((e + tx) / 2, (z + ty) / 2 + (z - a) * 0.1, e, z); };
+    c.beginPath(); c.moveTo(l + r, y + 1); c.quadraticCurveTo(x + w / 2, y - 1.6, rt - r, y + 1); c.quadraticCurveTo(rt, y, rt, y + r);
+    if (beside && tx > rt) { prong(rt, m - 5, m + 5); c.lineTo(rt, b - r); } else c.quadraticCurveTo(rt + 1.4, y + h / 2, rt, b - r);
+    c.quadraticCurveTo(rt, b, rt - r, b);
+    if (!beside && ty > b) { c.lineTo(tail + 7, b); c.quadraticCurveTo(tail + 3, b + (ty - b) * 0.5, tx, ty); c.quadraticCurveTo(tail - 5, b + (ty - b) * 0.45, tail - 5, b); }
+    c.lineTo(l + r, b); c.quadraticCurveTo(l, b, l, b - r);
+    if (beside && tx < l) { prong(l, m + 5, m - 5); c.lineTo(l, y + r); } else c.quadraticCurveTo(l - 1.4, y + h / 2, l, y + r);
+    c.quadraticCurveTo(l, y, l + r, y + 1); c.closePath();
   }
-  /* One line of speech. (x, y) is the mouth. Returns the box used, so that two never overlap.
-     side: -1 or 1 to talk from beside somebody, because there is somebody else standing on them. */
-  props.balloon = function (r, n, x, y, up, side) {
+  /* One line of speech, over the head at (x, y). Returns the box used, so that two never overlap.
+     side: -1 or 1 to talk from beside somebody, because there is somebody else standing on them, or no room above.
+     mouth: where the tail goes if the balloon hangs level with the head. */
+  props.balloon = function (r, n, x, y, up, side, mouth, gap) {
     const c = r.c, size = (n.big ? 21 : 15.6) * (r.textScale || 1), o = props.layout(c, n.text, size, n.big ? 330 : 236);
     const padx = 12, pady = 7, w = o.w + padx * 2, h = o.h + pady * 2, S = G.STAGE;
-    const cx = clamp(x + (side || 0) * (w / 2 + 18), S.x + w / 2 + 6, S.r - w / 2 - 6), by = Math.max(y - 13 - (up || 0), S.y + 42 + h), top = by - h;
+    const cx = clamp(x + (side || 0) * (w / 2 + (gap || 18)), S.x + w / 2 + 6, S.r - w / 2 - 6), by = Math.max(y - 13 - (up || 0), S.y + 42 + h), top = by - h;
     const tin = clamp(n.t / 7, 0, 1), out = clamp((n.life - n.t) / 7, 0, 1), k = ease.back(tin) * (0.6 + 0.4 * out);
-    x += (side || 0) * 12; c.save(); c.globalAlpha = Math.min(1, tin * 2) * out; c.translate(x, y); c.scale(k, k); c.translate(-x, -y);
+    x += (side || 0) * 12; const beside = !!mouth && y < by + 5 && (mouth.x < cx - w / 2 || mouth.x > cx + w / 2); if (beside) { x = mouth.x; y = mouth.y; }
+    c.save(); c.globalAlpha = Math.min(1, tin * 2) * out; c.translate(x, y); c.scale(k, k); c.translate(-x, -y);
     c.lineJoin = 'round';
-    blob(c, cx - w / 2 + 2, top + 2.6, w, h, x + 1, y + 1); c.fillStyle = 'rgba(27,20,16,0.28)'; c.fill();
-    blob(c, cx - w / 2, top, w, h, x, y); c.lineWidth = 4.6; c.strokeStyle = PAL.card; c.stroke(); c.fillStyle = PAL.card; c.fill();
+    blob(c, cx - w / 2 + 2, top + 2.6, w, h, x + 1, y + 1, beside); c.fillStyle = 'rgba(27,20,16,0.28)'; c.fill();
+    blob(c, cx - w / 2, top, w, h, x, y, beside); c.lineWidth = 4.6; c.strokeStyle = PAL.card; c.stroke(); c.fillStyle = PAL.card; c.fill();
     c.lineWidth = 1.5; c.strokeStyle = PAL.ink; c.stroke();
-    if (SHADE[n.who]) { c.save(); blob(c, cx - w / 2, top, w, h, x, y); c.clip(); c.lineWidth = 6.4; c.strokeStyle = PAL[SHADE[n.who]]; c.globalAlpha *= 0.85; c.stroke(); c.restore(); }
+    if (SHADE[n.who]) { c.save(); blob(c, cx - w / 2, top, w, h, x, y, beside); c.clip(); c.lineWidth = 6.4; c.strokeStyle = PAL[SHADE[n.who]]; c.globalAlpha *= 0.85; c.stroke(); c.restore(); }
     props.setText(c, o, cx, top + pady - 1);
     c.restore();
     return { x: cx - w / 2, y: top, w, h };
@@ -89,7 +95,7 @@
     const lit = r.d.lit[who]; if (!lit) return;
     const seat = who === 'edie' ? 0 : 1, c = r.c, bob = Math.sin(r.t * 0.12) * 1.6, keys = lit.key === 'LR' ? ['L', 'R'] : [lit.key];
     const caps = keys.map(k => G.input.label(seat, k)); const S = G.STAGE;
-    x = clamp(x, S.x + 60, S.r - 60);
+    const half = props.promptWidth(r, who) / 2; x = clamp(x, S.x + half + 4, S.r - half - 4);
     c.save(); c.translate(0, bob);
     let tw = 0; if (lit.note) { c.font = G.font(16, 'text', 'italic'); tw = c.measureText(lit.note).width + 9; }
     const widths = caps.map(l => { c.font = G.font(16.8, 'gothic'); return Math.max(26, c.measureText(l).width + 14) + 4; }), all = tw + widths.reduce((a, b) => a + b, 0);

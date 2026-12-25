@@ -106,9 +106,6 @@ test('people who never let go of CALL', () => {
   const glued = id => function* (me, w, d) { const g = bots[id][me.id](me, w, d); let told = false; for (;;) { const k = g.next().value | 0, lit = d.lit[me.id]; if (w.nine && lit && lit.note === 'let go') told = true; yield told ? k : k | C; } };
   for (const id of ALL) sat(id, { edie: glued(id), gus: glued(id) });
 });
-test('the prompter takes her card away once they have got going', () => {
-  let shown = 0, up = 0; sat('4.1', both('4.1', function* () { yield* K.wait(60 * 65); }), { watch(t, d, w) { if (d.cueText) shown++; up = d.cueText && w.players.some(p => p.shape) ? up + 1 : 0; assert.ok(up < 70, 'they cannot see the door for it'); } }); assert.ok(shown > 60);
-});
 test('what the script does gets as far as the orchestra pit', () => {
   const [one, two, nine] = ALL.map(id => sat(id, bots[id]).kinds); assert.strictEqual(one.order, 8); assert.strictEqual(two.order, 7); assert.ok(one.turntable >= 2); assert.strictEqual(two.turntable, 6); assert.strictEqual(nine.draught, 1);
 });

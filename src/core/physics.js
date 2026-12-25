@@ -33,7 +33,7 @@
       this.slip = o.slip || 0;
       this.belt = o.belt || 0;
       this.hung = !!o.hung;
-      this.skin = o.skin || (this.hush ? 'velvet' : 'board');
+      this.skin = o.skin || (this.hush ? 'velvet' : this.thin ? 'thin' : 'board');
       this.tag = o.tag || '';
       this.ent = o.ent || null;
       this.seed = o.seed === undefined ? this.id : o.seed;

@@ -104,8 +104,7 @@
   const HAT = { x: 716, y: 462 };
   const tall = {
     seen(v, e) { if (e.kind === 'line' && e.who === 'hatman') v.house.tall.hop = 2.6; },
-    edge(v) { G.art5.stoop(v); },
-    after(v, d) { const n = d.lines.find(q => q.who === 'hatman'); if (n) G.art5.tall(v, Math.min(1, n.t / 14, Math.max(0, n.life - n.t) / 24)); G.art5.cue(v, d); },
+    after(v, d) { const n = d.lines.find(q => q.who === 'hatman'); if (n) G.art5.tall(v, Math.min(1, n.t / 14, Math.max(0, n.life - n.t) / 24)); },
   };
 
   /* The joke goes as usual, and the House does not. Then one cough, and the band knows better than to come back in. */
@@ -122,7 +121,7 @@
       w.teacher = w.add(new Teacher({ x: 134, layer: 'back' }));
       w.edie.place(198, F, -1); w.gus.place(246, F, -1);
     },
-    seen: tall.seen, edge: tall.edge, after: tall.after,
+    seen: tall.seen, after: tall.after,
     heard(d, e) {
       const w = d.world, U = w.gus;
       if (e.kind === 'shy' && U.shape === 'SHEEP' && !d.lines.some(n => n.who === 'gus')) { d.speak('gus', 'Baa?', { life: 66, mood: 'worry' }); d.sfx('baa', { who: 'gus', x: U.cx }); }
@@ -307,8 +306,7 @@
       if (e.kind === 'beeps') { d.sfx('ruler', { x: w.teacher.x }); w.teacher.pose = 'stern'; w.teacher.until = w.tick + 90; d.speak('teacher', 'One at a TIME!', { mood: 'shout', life: 92 }); }
       if (e.kind === 'sat' && !w.sat) { w.sat = true; d.chat([['teacher', 'One at a TIME!', { mood: 'shout' }]]); }
     },
-    edge: tall.edge,
-    after(v, d) { const s = d.world.suit; if (s.open && !s.done && !d.change) G.art5.turning(v, s); G.art5.cue(v, d); },
+    after(v, d) { const s = d.world.suit; if (s.open && !s.done && !d.change) G.art5.turning(v, s); },
     *play(d, w) {
       const E = w.edie, U = w.gus, s = w.suit, T = w.teacher, K = w.kings; d.voices.teacher = T.mouth;
       for (const p of w.players) { p.still = true; p.mayCall = true; }
@@ -450,7 +448,7 @@
     },
     /* Dust goes back with the floor. */
     seen(v, e) { tall.seen(v, e); const c = v.d && v.d.world.camel; if (!c || !(c.go > 1) || !['step', 'puff', 'crash'].includes(e.kind)) return; if (e.kind === 'step') { const h = c.part(e.who); v.puff(c.x + (h === c.f ? ARM : -ARM) - 8, F, 1 + Math.round(c.gear * 3), 0.6 + c.gear * 0.6); } for (const f of v.fx) if (f.kind === 'puff' && !f.t && !f.swept) { f.swept = true; f.vx -= c.go * 0.8; } },
-    edge: tall.edge, after: tall.after,
+    after: tall.after,
     heard(d, e) { const w = d.world; if (e.kind === 'bow' && w.onBow) w.onBow(w[e.who]); },
   });
   /* What is left of a camel. */

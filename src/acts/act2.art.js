@@ -41,7 +41,7 @@
   function cut(k, x, y, w, h) { k.shape(P.rect(x, y, w, h), { tint: 'rose', w: 1.2 }); k.hatch(P.rect(x, y, w, h), { tone: () => 0.8, gap: 3.4, w: 0.9, angle: 0.125 }); }
   function notice(k, x, y, w, lines, o) {
     o = Object.assign({ size: 7.6, tint: 'card', turn: 0 }, o); const h = lines.length * o.size * 1.18 + 8;
-    k.at(x, y, () => { k.shape(P.rect(-w / 2, 0, w, h), { tint: o.tint, w: 1 }); lines.forEach((t, i) => { k.c.font = G.font(o.size, 'fat'); k.text(t, 0, 4 + (i + 0.86) * o.size * 1.18, o.size, { font: 'fat', sx: Math.min(1, (w - 8) / k.c.measureText(t).width) }); }); for (const q of [-1, 1]) k.solid(P.circle(q * (w / 2 - 3), 3, 1), 'ink'); }, 0, o.turn);
+    k.at(x, y, () => { k.shape(P.rect(-w / 2, 0, w, h), { tint: o.tint, w: 1 }); lines.forEach((t, i) => { k.c.font = G.font(o.size, 'fat'); const q = Math.min(1, (w - 8) / k.c.measureText(t).width), z = Math.min(1, q / 0.84); k.text(t, 0, 4 + (i + 0.86 - (1 - z) * 0.3) * o.size * 1.18, o.size * z, { font: 'fat', sx: q / z }); }); for (const q of [-1, 1]) k.solid(P.circle(q * (w / 2 - 3), 3, 1), 'ink'); }, 0, o.turn);
   }
   function framed(k, x, y, w, h, tint, f, cord) { if (cord !== false) k.line(`M${x - w * 0.3} ${y - h / 2 - 4}L${x} ${y - h / 2 - 18}L${x + w * 0.3} ${y - h / 2 - 4}`, 0.8); k.shape(P.rect(x - w / 2 - 5, y - h / 2 - 5, w + 10, h + 10), { tint: 'honey', tone: 'br', gap: 1.8, hw: 0.7, w: 1.2 }); k.shape(P.rect(x - w / 2, y - h / 2, w, h), { tint, w: 0.9 }); clipped(k, P.rect(x - w / 2, y - h / 2, w, h), () => k.at(x, y, f)); }
   /* The late Mr Pickles, who is on every floor and approves of none of it. */
@@ -100,7 +100,7 @@
   /* The bolt that lets them down. It is the only new brass in the house. */
   A.bolt = (r, o) => {
     const c = r.c, x = o.x + o.w / 2, y = o.y + o.h / 2, u = o.done ? ease.back(1 - o.throwT / 20) : 0;
-    if (o.up) { rope(c, [[x, y - 14], [x, o.up], [o.to, o.up]], 1.6); put(c, pulley(), x, o.up); }
+    if (o.up) { const sway = o.caught ? o.throwT / 20 * 13 * Math.cos((20 - o.throwT) * 0.55) : 0; rope(c, [[x, y - 14], ...(sway ? [[x + sway, clamp(o.caught, o.up + 20, y - 26)]] : []), [x, o.up], [o.to, o.up]], 1.6); put(c, pulley(), x, o.up); }
     if (!o.done) { const p = 0.5 + 0.5 * Math.sin(r.t * 0.09), g = c.createRadialGradient(x, y, 4, x, y, 42); g.addColorStop(0, `rgba(255,222,130,${0.5 + 0.25 * p})`); g.addColorStop(1, 'rgba(255,222,130,0)'); c.fillStyle = g; c.fillRect(x - 44, y - 44, 88, 88); }
     put(c, pic('bolt/plate', -13, -19, 26, 38, k => { k.shape(P.rect(-12, -18, 24, 36, 3), { tint: 'iron', tone: 'br', gap: 1.7, hw: 0.9, w: 1.5 }); for (const [a, b] of [[-8.4, -14.4], [8.4, -14.4], [-8.4, 14.4], [8.4, 14.4]]) k.shape(P.circle(a, b, 1.4), { tint: 'pearl', w: 0.5 }); for (const yy of [-12, 8]) k.shape(P.rect(-6.4, yy, 12.8, 4.4, 1), { tint: 'pearl', w: 0.9 }); }), x, y);
     put(c, pic('bolt/bar', -9, -22, 20, 34, k => { k.shape(P.rect(-3, -21, 6, 31, 2), { tint: 'straw', tone: 'r', gap: 1.2, hw: 0.7, w: 1.2 }); k.shape('M2 -4H9V1H2Z', { tint: 'crimson', w: 1 }); k.shape(P.circle(8, -1.6, 3.4), { tint: 'crimson', tone: 'round', gap: 1.1, hw: 0.7, w: 1.1 }); }, { card: 1 }), x, y + lerp(-4, 9, u));
@@ -114,32 +114,6 @@
     const s = o.solid, c = r.c, x0 = s.x, x1 = s.x + s.w, y = s.y;
     if (s.on) { const n = 3 - s.thin, p = r.world.on(s)[0]; c.save(); c.strokeStyle = PAL.ink; c.lineCap = 'round'; for (let i = 0; i < 2 + n * 4; i++) { const x = x0 + ((i * 37 + 13) % (s.w - 12)) + 6; c.lineWidth = 0.8 + n * 0.5; c.beginPath(); c.moveTo(x, y + 0.5); c.lineTo(x + ((i % 3) - 1) * 4, y + 6); c.lineTo(x + ((i % 2) * 2 - 1) * 4, y + 12); c.stroke(); } if (p && p.id === 'gus' && Math.sin(r.t * 0.5) > 0.2) { c.lineWidth = 1; for (const q of [-1, 1]) { c.beginPath(); c.moveTo(p.cx + q * 24, y + 15); c.lineTo(p.cx + q * 27, y + 20); c.stroke(); } } c.restore(); return; }
     for (const [x, f] of [[x0, 1], [x1, -1]]) put(c, pic('stub', -1, -2, 20, 22, k => { k.shape('M0 0H13L8 3L16 5.4L7 7.4L11 12H0Z', { tint: 'honey', tone: 'b', gap: 1.5, hw: 0.8, w: 1.2 }); k.shape('M3 11L6 20L8 11Z', { tint: 'honey', w: 0.9 }); }, { card: 1 }), x, y, { sx: f });
-  };
-
-  /* On the top floor there is no room over anybody's hat, so a voice goes beside it, and here is the tail to go with it. */
-  const size = n => { const r = G.game && G.game.view; if (!r) return [160, 34]; const o = G.props.layout(r.c, n.text, (n.big ? 21 : 15.6) * r.textScale, n.big ? 330 : 236); return [o.w + 24, o.h + 14]; };
-  const seen = p => !p.away && !p.shape && !p.unseen && !p.guise, HIGH = S.y + 42;
-  const squeezed = (d, n) => { const p = d.world[n.who]; return seen(p) && (n.who === 'gus' ? p.y < 104 : p.y < 98 || HIGH + size(n)[1] > p.y + 10 || (p.y < 150 && seen(p.mate) && p.mate.y < 104)); };
-  A.beside = (d, who, side) => {
-    const p = d.world[who], q = p.mate, n = d.lines.find(l => l.who === who); if (!n || n.big || !squeezed(d, n)) return null;
-    /* The view will not have it across the other one's face, so go past. His words can go over her head; hers cannot go over his. */
-    const [w, h] = size(n), gap = who === 'gus' ? 27 : 20, hits = (x0, x1) => seen(q) && HIGH + h > q.y - 3 && HIGH < q.y + 32 && x1 > q.cx - 18 && x0 < q.cx + 18, crosses = (s, g) => hits(p.cx + (s > 0 ? g : -g - w), p.cx + (s > 0 ? g + w : -g));
-    const mid = clamp(p.cx, S.x + w / 2 + 6, S.r - w / 2 - 6); if (p.y >= 98 && HIGH + h <= p.y + 10 && !hits(mid - w / 2, mid + w / 2)) return null;      // she is short: over her own hat will do
-    if (who === 'edie' && seen(q) && q.y < 104) side = p.cx >= q.cx ? 1 : -1;
-    for (const s of [side, -side]) { const g = crosses(s, gap) ? Math.max(gap, (q.cx - p.cx) * s + 20) : gap; if (g < gap + (who === 'gus' ? 120 : 12) && (s > 0 ? p.cx + g + w + 7 <= S.r : p.cx - g - w - 7 >= S.x)) return { x: p.cx + s * (w / 2 + g), y: 96 }; }
-    if (who === 'edie' && seen(q) && q.y < 104) { n.up = -13; return { x: p.cx - side * (w / 2 + gap), y: q.y + 48 + h }; }           // and failing that, under his chin
-    return { x: p.cx + side * (w / 2 + gap), y: 96 };
-  };
-  A.aside = (d, n) => { const q = n.left || G.game.view.pos(d.world[n.who]), [w] = size(n), y = n.left ? q.y : q.y - d.world[n.who].h; return { x: q.x + (q.x - w - 30 < S.x ? 1 : -1) * (w / 2 + 22), y: y + 25 }; };
-  const spur = (c, ex, y, tx, ty, left, k) => { c.save(); c.globalAlpha = k; c.lineJoin = 'round'; const path = () => { c.beginPath(); c.moveTo(ex, y - 6); c.quadraticCurveTo((ex + tx) / 2, y, tx, ty); c.quadraticCurveTo((ex + tx) / 2, y + 6, ex, y + 5); }; path(); c.strokeStyle = PAL.card; c.lineWidth = 4.4; c.stroke(); c.fillStyle = PAL.card; c.fill(); path(); c.strokeStyle = PAL.ink; c.lineWidth = 1.5; c.stroke(); c.fillStyle = PAL.card; c.fillRect(left ? ex + 2.2 : ex - 7, y - 5, 4.8, 9.4); c.restore(); }, fades = n => clamp(n.t / 7, 0, 1) * clamp((n.life - n.t) / 7, 0, 1);
-  A.tail = (r, d) => {
-    const v = d.voices.landlady, m = v && v.door && d.lines.find(l => l.who === 'landlady' && !l.at), mb = m && (r.boxes || []).find(q => q.who === 'landlady'); if (mb) spur(r.c, mb.x + mb.w - 1.4, mb.y + mb.h * 0.55, v.door, mb.y + mb.h * 0.8, false, fades(m));      // through a door
-    for (const who of ['gus', 'edie']) {
-      const p = d.world[who], n = d.lines.find(l => l.who === who), b = (r.boxes || []).find(q => q.who === who); if (!n || !b || (n.aside ? n.left : n.at || n.big || !squeezed(d, n))) continue;
-      const c = r.c, q = r.pos(p), left = b.x > q.x; if (!left && b.x + b.w > q.x) continue;
-      const ex = left ? b.x + 1.4 : b.x + b.w - 1.4, o = p.mate, past = who === 'gus' && seen(o) && (o.cx - q.x) * (left ? 1 : -1) > 0 && Math.abs(o.cx - q.x) < Math.abs(ex - q.x) + 12, y = Math.min(b.y + b.h * (n.aside ? 0.5 : 0.6), past ? o.y - 13 : S.H), tx = q.x + (left ? 1 : -1) * (who === 'gus' ? 15 : 12), ty = q.y - (who === 'gus' ? 55 : n.aside ? 34 : 29); if (Math.abs(ex - tx) > (past ? 136 : 40)) continue;
-      spur(c, ex, y, tx, ty, left, fades(n));
-    }
   };
 
   /* ---- 2.1 Attic Room ---- */
@@ -304,7 +278,7 @@
     /* ten o'clock, and what is not allowed after it */
     k.at(216, F, () => { k.shape('M-18 0V-10H18V0Z', { tint: 'umber', w: 1.1 }); k.shape(P.rect(-14, -84, 28, 74), { tint: 'sienna', tone: 'r', gap: 2.2, hw: 0.8, w: 1.3 }); k.shape(P.rect(-9, -76, 18, 56, 2), { tint: 'night', w: 1 }); k.line('M0 -74V-40', 1.4, { color: 'straw' }); k.shape(P.circle(0, -36, 6), { tint: 'gamboge', w: 0.9 }); k.shape('M-19 -84V-118Q-19 -132 0 -138Q19 -132 19 -118V-84Z', { tint: 'sienna', tone: 'r', gap: 2.2, hw: 0.8, w: 1.3 }); k.shape(P.circle(0, -106, 14), { tint: 'card', w: 1.1 }); for (let i = 0; i < 12; i++) k.solid(P.circle(Math.cos(i / 12 * TAU) * 11, -106 + Math.sin(i / 12 * TAU) * 11, 0.9), 'ink'); k.line('M0 -106L-6.4 -110', 1.8); k.line('M0 -106V-117', 1.2); });
     pickles(k, 312, 236, 1.24, true);
-    k.at(424, 158, () => { k.shape(P.rect(-47, 0, 94, 118), { tint: 'card', w: 1.2 }); k.line(P.rect(-43, 4, 86, 110), 0.7); k.text('HOUSE RULES', 0, 17, 10.4, { font: 'fat', sx: 0.86 }); ['NO CATS', 'NO COOKING', 'NO TURNS AFTER TEN', 'NO VISITORS', 'NO SINGING', 'NO LODGERS'].forEach((t, i) => { k.c.font = G.font(9.6, 'text'); k.text(`${i + 1}. ${t}`, -38, 32 + i * 14.4, 9.6, { font: 'text', align: 'left', sx: Math.min(1, 74 / k.c.measureText(`${i + 1}. ${t}`).width) }); }); });
+    k.at(424, 152, () => { k.shape(P.rect(-47, 0, 94, 127), { tint: 'card', w: 1.2 }); k.line(P.rect(-43, 4, 86, 119), 0.7); k.text('HOUSE RULES', 0, 17, 10.4, { font: 'fat', sx: 0.86 }); ['1. NO CATS', '2. NO COOKING', '3. NO TURNS', 'AFTER TEN', '4. NO VISITORS', '5. NO SINGING', '6. NO LODGERS'].forEach((t, i) => k.text(t, i === 3 ? -29.5 : -38, 32 + i * 13.8, 9.6, { font: 'text', align: 'left' })); });
     gasLamp(k, 504, 246); gasLamp(k, 700, 250); k.at(740, F, () => { k.shape('M-9 0L-11 -34H11L9 0Z', { tint: 'sienna', tone: 'r', gap: 2, hw: 0.7, w: 1.1 }); k.line('M-5 -34L-8 -62Q-12 -66 -13 -60', 2); k.shape('M2 -34L4 -66L8 -34Z', { tint: 'night', w: 1 }); k.line('M4 -66V-72', 1.6); });
   }, { haze: 0.24 });
   G.SETS.rooms3 = { cloth: rooms3 };
@@ -399,12 +373,12 @@
     k.solid('M306 424V300Q306 286 314 286Q322 286 322 300V352H494V330Q494 320 501 320Q508 320 508 330V424Z', 'prussian', 0.17); notice(k, 410, 316, 62, ['BED EXTRA'], { size: 8.4 }); dado(k, 90, F, 552, 34, '#8fa8a5');
     k.shape(P.rect(97, 214, 54, 5), { tint: 'sand', w: 1.1 }); for (const [x, q] of [[104, 9], [144, -9]]) k.shape(`M${x} 219V231L${x + q} 219Z`, { tint: 'umber', w: 0.9 }); notice(k, 124, 234, 46, ['NO CATS'], { size: 7.4 }); pickles(k, 232, 196, 0.94);
     /* the last man in here was a professor. He had the right idea and he was too thin. */
-    k.at(414, 156, () => {
+    k.at(405, 151, () => {
       k.shape(P.rect(-72, -54, 144, 112), { tint: 'card', w: 1.2 }); for (const q of [-1, 1]) k.solid(P.circle(q * 67, -49, 1.7), 'crimson'); k.text('FIG. 1', -46, -39, 9.4, { font: 'fat' });
       k.line('M-60 32H62', 1.4); k.line('M-20 32L-13 22L-6 32Z', 1.3); k.line('M-48 10L22 31', 2.2); k.line('M-49 5L-44 -5L-39 4M-44 -5V-17M-52 -17L-44 -13L-36 -17', 1.3); k.line(P.circle(-44, -20.4, 3.2), 1.2); k.line('M-50 -24H-38M-47.4 -24V-31H-40.6V-24', 1.3); k.line('M-58 -18V-6M-30 -18V-6', 1); k.line('M16 28L19 20L23 29M19 20V11M13 14L19 13L25 10', 1.3); k.line(P.circle(19, 8, 3), 1.2);
       k.shape(P.rect(40, -22, 20, 54), { tint: 'sand', w: 1.2 }); k.line('M50 -22V32', 0.9); for (const [x, y] of [[20, 0], [22, -7], [26, -11.6], [31, -11], [35, -6.4]]) k.solid(P.circle(x, y, 1.2), 'crimson'); k.solid(P.star(39, 1, 7, 2.6, 7), 'crimson'); k.text('?', 50, -26, 17, { font: 'fat', color: 'crimson' }); k.text('W × D = OW', 0, 49, 12, { font: 'text' });
     }, 0, -0.025);
-    gasLamp(k, 316, 226); notice(k, 520, 204, 54, ['WAY OUT', 'BEHIND', 'WARDROBE'], { size: 9 }); k.line('M506 252H534M527 246L535 252L527 258', 2.4); boots(k, 540, F);
+    gasLamp(k, 316, 226); notice(k, 516, 204, 62, ['WAY OUT', 'BEHIND', 'WARDROBE'], { size: 9 }); k.line('M506 252H534M527 246L535 252L527 258', 2.4); boots(k, 540, F);
     /* the passage, and a bath with somebody in it */
     k.shape(P.rect(640, S.y - 6, 230, F - S.y + 6), { tint: '#e3d9bd', w: 0, blots: 14 }); wall.tiles(k, 646, 252, 224, F - 252); k.shape(P.rect(640, 247, 230, 6), { tint: 'sap', w: 0.9 }); boardSkirt(k, 640, F, 230); for (const w of [9, 6.4]) k.line('M676 34V236Q676 246 686 246H708', w, { color: w > 7 ? 'ink' : 'pearl', even: true }); for (const y of [90, 170]) k.shape(P.rect(669, y, 14, 7, 1), { tint: 'pearl', w: 0.9 });
     door(k, 740, F, null, { w: 50, h: 104, tint: '#8aa39a' }); notice(k, 740, 290, 54, ['BATH'], { size: 13 }); k.shape(P.rect(720, 352, 40, 11, 2), { tint: 'crimson', w: 1 }); k.text('ENGAGED', 740, 360.4, 7.6, { font: 'fat', color: 'card', sx: 0.86 });
@@ -470,6 +444,18 @@
     sheet(); c.strokeStyle = PAL.card; c.lineWidth = 4.6; c.stroke(); c.fillStyle = PAL.rose; c.fill(); c.save(); c.clip(); c.strokeStyle = PAL.carmine; c.lineWidth = 2; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(622 + i * 5, 74); c.quadraticCurveTo(lerp(620 + i * 5, 650, b), lerp(112, 84 + i * 8, b), lerp(618 + i * 5, 688, b) + s, lerp(154, 96 + i * 8, b) + q); c.stroke(); } c.restore(); sheet(); c.strokeStyle = PAL.ink; c.lineWidth = 1.6; c.stroke(); c.restore();
   };
   function snore(r, x, y, s) { const c = r.c; s = s || 1; c.save(); c.fillStyle = PAL.ink; c.textAlign = 'center'; for (let i = 0; i < 3; i++) { const u = (r.t * 0.006 + i / 3 + y * 0.01) % 1; c.globalAlpha = Math.sin(u * Math.PI); c.font = G.font((9 + u * 13) * s, 'fat'); c.fillText('z', x + (u * 26 + Math.sin(u * 7) * 4) * s, y - u * 52 * s); } c.restore(); }
+
+  /* The ironing. It has been done very nicely, and then an anvil goes through it. */
+  A.shirt = (r, o) => {
+    const c = r.c, t = o.t + r.a, turn = 0.02 * Math.sin(r.t * 0.03) + (o.hole ? 0.6 * Math.exp(-t * 0.022) * Math.sin(t * 0.19) : 0) - o.blown * (0.16 + 0.05 * Math.sin(r.t * 0.31)), anvil = 'M-9 26H12V31Q10 36 4 37V41L8 45V48H-8V45L-4 41V37Q-12 35 -14 29L-9 30Z';
+    put(c, pic('shirt/' + (o.hole ? 1 : 0), -23, -5, 46, 68, k => {
+      k.line('M-13 12L0 6L13 12Z', 2.2, { color: 'umber' }); k.line('M0 6V2Q4 1 3 -1.6Q1 -4 -1.6 -2', 1.4);
+      k.shape('M-7 8L-16 13L-21 33L-13 36L-12 30L-13 60Q0 63 13 60L12 30L13 36L21 33L16 13L7 8Q0 14 -7 8Z', { tint: 'card', tone: 'r', dark: 0.5, gap: 2, hw: 0.7, w: 1.4 });
+      for (const x of [-8.6, -4.4, 4.4, 8.6]) k.line(`M${x} 14L${x * 1.08} 60`, 1.2, { color: 'sky' }); k.line('M0 12V60', 0.9); for (const y of [18, 54]) k.solid(P.circle(1.8, y, 0.9), 'ink'); k.shape('M-7 8Q0 14 7 8L5 5H-5Z', { tint: 'card', w: 1.1 });
+      if (o.hole) { k.c.save(); k.c.globalCompositeOperation = 'destination-out'; k.solid(anvil, '#000'); k.c.restore(); k.line(anvil, 1.5); for (const [x, y] of [[-6, 26], [3, 26], [6, 48], [-3, 48]]) k.line(`M${x} ${y}l1.4 ${y < 30 ? 3.4 : -3}`, 0.8); }
+    }, { card: 0 }), o.x, o.y, { turn });
+    c.save(); c.fillStyle = PAL.ink; c.beginPath(); c.arc(o.x, o.y - 1.6, 1.9, 0, TAU); c.fill(); c.restore();
+  };
 
   /* FEATHER, folded once and jammed in the window to stop the noise. */
   A.wedge = (r, o) => {
@@ -609,7 +595,7 @@
     c.fillStyle = 'rgba(255,214,120,0.3)'; c.fillRect(406, 324, 48, 100); c.fillStyle = g; c.beginPath(); c.moveTo(406, F - 90); c.lineTo(454, F - 90); c.lineTo(500, F); c.lineTo(374, F); c.closePath(); c.fill();
     put(c, pic('front/leaf', -2, -104, 50, 106, k => { k.shape(P.rect(0, -100, 46, 100), { tint: 'crimson', tone: 'r', gap: 2.2, hw: 0.8, w: 1.4 }); for (const [y, h] of [[-92, 36], [-48, 38]]) for (const q of [6, 26]) k.line(P.rect(q, y, 14, h), 0.9); k.shape(P.circle(39, -50, 2.8), { tint: 'gamboge', w: 0.9 }); }), 406, F, { sx: 0.3 + Math.sin(r.t * 0.025) * 0.05 });
     put(c, pic('front/porch', 360, 298, 140, 128, k => { for (const x of [370, 490]) { k.shape(P.rect(x - 4, 316, 8, 108), { tint: 'card', tone: 'r', gap: 1.8, hw: 0.7, w: 1.4 }); k.shape(P.rect(x - 7, 416, 14, 8), { tint: 'pearl', w: 1.1 }); } k.shape('M366 304H494V309Q492 316 484 317H376Q368 316 366 309Z', { tint: 'card', tone: 'b', gap: 1.8, hw: 0.8, w: 1.6 }); }), 0, 0);
-    put(c, pic('front/note', -21, -2, 42, 44, k => notice(k, 0, 0, 38, ['GONE', 'TO THE', 'THEATRE'], { size: 8.6 })), 472, 344, { turn: Math.sin(r.t * 0.06) * 0.05 });
+    put(c, pic('front/note', -26, -2, 52, 44, k => notice(k, 0, 0, 48, ['GONE', 'TO THE', 'THEATRE'], { size: 8.6 })), 472, 344, { turn: Math.sin(r.t * 0.06) * 0.05 });
   };
 
   /* ---- the bill ----  it comes down from the flies, over the stage, over the footlights, and into her hand */
@@ -645,7 +631,7 @@
     c.strokeStyle = PAL.rose; c.globalAlpha = 0.7; c.lineWidth = 0.9; for (const q of [-4, 0, 4]) { c.beginPath(); c.moveTo(hx + q, hy - 5 * big); c.lineTo(hx + q, hy + 1); c.stroke(); } c.restore();
   }
   A.bill = (r, d, low) => {
-    const b = d.world.bill; if (!b) return; const c = r.c, x = 268 + Math.max(0, d.memo.regulars.indexOf('landlady')) * 106, end = lerp(52, 476, b.out), seam = S.floor, q = lerp(19, 7, b.out), t = b.up ? b.up + r.a : 0, since = t - 43, dx = since > 0 ? Math.sin(since * 1.5) * 5 * Math.exp(-since / 9) : 0;
+    const b = d.world.bill; if (!b) return; const c = r.c, x = 268 + Math.max(0, d.memo.regulars.indexOf('landlady')) * 106, end = lerp(52, 476, b.out), seam = S.floor, q = lerp(19, 7, b.out), t = b.up ? b.up + r.a : 0, since = t - 43, dx = since > 0 && !r.calm ? Math.sin(since * 1.5) * 5 * Math.exp(-since / 9) : 0;
     if (b.out > 0) {
       c.save(); c.beginPath(); if (low) c.rect(0, seam, S.W, 200); else c.rect(0, 0, S.W, seam + 1); c.clip(); c.save(); c.beginPath(); c.rect(x - 130, 30, 260, end - 30); c.clip(); c.fillStyle = 'rgba(27,20,16,0.22)'; c.fillRect(x - 98, 30, 208, end - 30); put(c, paper(charges(d)), x + dx, 0);
       if (low) { const g = c.createLinearGradient(0, seam, 0, seam + 34); g.addColorStop(0, 'rgba(255,255,250,0.95)'); g.addColorStop(1, 'rgba(255,255,250,0)'); c.fillStyle = g; c.fillRect(x + dx - 103, seam, 206, 34); }          // the footlights stop there, and the paper does not

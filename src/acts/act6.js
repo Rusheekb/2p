@@ -62,8 +62,11 @@
     let early = false, n = 0; yield () => { if (d.hit(b, C)) early = true; return ++n >= 16; };
     d.glow(b, 'C'); d.gag.state = 'second'; if (!early) yield any; d.dim();
     d.lines = d.lines.filter(x => x.who !== a); w[a].guise = g.two; w[a].guiseT = d.tick; d.speak(b, g.second, { life: 130, big: true, up: 16 }); d.emit('turn', { who: a, word: g.two, gag: true });
-    d.gag.state = 'done'; d.gag.t = 0; yield 5; d.emit('rimshot', {}); d.laugh(1); d.clap(1);
-    const long = g.long || 138; for (let i = 5; i < long; i += 1.45) { d.gag.t = i; for (const [at, sound, who] of g.cues || []) if (at > i - 1.45 && at <= i) d.sfx(sound, { who }); yield 1; }
+    d.gag.state = 'done'; d.gag.t = 0; const long = g.long || 138, FAST = 1.45, drum = Math.round(G.beat(g.second) / FAST); let t = 0;
+    for (let i = FAST; i < long; i += FAST) {
+      d.gag.t = i; t++; if (t === drum) d.emit('rimshot', {}); if (t === drum + 10) { d.laugh(1); d.clap(1); }
+      for (const [at, sound, who] of g.cues || []) if (at > i - FAST && at <= i) d.sfx(sound, { who }); yield 1;
+    }
     for (const p of w.players) p.guise = null; d.gag = null; d.hush();
   }
 
@@ -80,7 +83,7 @@
       const E = w.edie, U = w.gus, A = w.arm;
       d.cards(null, null); d.still(true);
       yield* d.number(6, 'The Dummy', 'As performed here, thirteen years ago tonight.');
-      d.clap(1); yield 50; d.speak('edie', 'Evening!', { mood: 'glad', life: 80 }); yield 26; d.speak('gus', 'EVENING!', { mood: 'glad', life: 80 }); d.laugh(0.7); yield 60;
+      d.clap(1); yield 50; d.speak('edie', 'Evening!', { mood: 'glad', life: 80 }); yield 26; d.speak('gus', 'EVENING!', { mood: 'glad', life: 80 }); d.laugh(0.7, 22); yield 60;
       d.hint('They were very good.', 'Whichever key is lit.', 'Whoever’s CALL key is lit: press it.');
       for (const n of G.bestGags(d.memo)) { yield* quick(d, w, n); yield 8; }
       d.hint(); E.mood = 'glad'; d.clap(0.8); yield 40;
@@ -92,7 +95,7 @@
       d.cards('FLYING', null); w.show = { t: 0 }; U.mood = 'plain'; U.pose = null; yield 46;
       d.glow('edie', 'C'); d.hint('She knows the word. Her card says not to tell.', 'Edie: try saying it.', 'Edie: press the key under your card.');
       let n = 0, idle = 0, asked = 0; w.box = { t: 0, page: 0, up: 0 };                     // Miss Cue, looking for the place
-      const giggle = s => { d.house.lean = 0.4; d.laugh(s); d.emit('giggle', { size: s }); };
+      const giggle = s => { d.house.lean = 0.4; d.fork(function* () { yield 24; d.laugh(s); d.emit('giggle', { size: s }); }); };
       const again = () => { asked = 90; d.lines = d.lines.filter(x => x.who !== 'gus'); d.speak('gus', 'Call me a…', { life: 84, mood: 'worry' }); };
       yield () => {
         idle++; if (asked) asked--;
@@ -113,8 +116,8 @@
       w.show = null; yield () => U.shape === 'DUMMY';
 
       /* and it brings the house down */
-      d.dim(); d.hush(); E.face = 1; d.speak('edie', 'You’re a DUMMY!', { big: true, mood: 'glad', life: 100 }); yield 10; d.emit('rimshot', {}); d.laugh(1); d.clap(0.7); d.band('bignight', { level: 1, speed: 1.1 }); yield 74;
-      let left = 1200, last = 0; A.tap = k => { last = k; d.laugh(Math.min(1, 0.55 + k * 0.1)); if (k > 3) d.clap(0.5 + k * 0.08); if (k > 1 && d.lit.edie && d.lit.edie.key === 'J') d.dim(); };
+      d.dim(); d.hush(); E.face = 1; d.speak('edie', 'You’re a DUMMY!', { big: true, mood: 'glad', life: 100 }); yield 26; d.emit('rimshot', {}); yield G.CYMBAL; d.laugh(1); d.clap(0.7); d.band('bignight', { level: 1, speed: 1.1 }); yield 60;
+      let left = 1200, last = 0; A.tap = k => { last = k; d.fork(function* () { yield 24; d.laugh(Math.min(1, 0.55 + k * 0.1)); if (k > 3) d.clap(0.5 + k * 0.08); }); if (k > 1 && d.lit.edie && d.lit.edie.key === 'J') d.dim(); };
       if (U.shape) d.glow('edie', 'J', 'his mouth');
       d.hint('Her hand’s up his back.', 'Edie: hold CALL, and work him.', 'Edie: hold CALL and tap jump. Left and right turn his head.');
       yield () => {
@@ -148,10 +151,10 @@
     *play(d, w) {
       const E = w.edie, U = w.gus, A = w.arm;
       d.curtain = d.curtainTo = 0; d.cards('DUMMY', null); d.still(true); yield 60; yield* d.curtainUp(); d.clap(0.4); yield 70;
-      d.heckle('hatman', 'Do the DUMMY!', { life: 130, mood: 'glad' }); d.laugh(0.25); yield 170; d.heckle('hatman', '…It was always my favourite.', { life: 150 }); yield 60; d.still(false);
+      d.heckle('hatman', 'Do the DUMMY!', { life: 130, mood: 'glad' }); d.laugh(0.25, 'Do the DUMMY!'); yield 170; d.heckle('hatman', '…It was always my favourite.', { life: 150 }); yield 60; d.still(false);
       d.hint('It isn’t getting any funnier.', 'She could put it down.', 'Edie: bow (S) by the chair to put the card down. Then Gus: sit beside her (↓).');
       const size = [1, 0.6, 0.3, 0.08]; let k = 0;
-      A.tap = () => { const s = size[k++]; if (s) { d.laugh(s); d.house.lean = 0; } else if (k === 5) d.emit('cough', {}); if (k === 7) d.ask(); };
+      A.tap = () => { const s = size[k++]; if (s) { d.laugh(s, 30); d.house.lean = 0; } else if (k === 5) d.fork(function* () { yield 70; d.emit('cough', {}); }); if (k === 7) d.ask(); };
       yield () => {
         if (U.shape && k < 1 && !d.lit.edie) d.glow('edie', 'J', 'his mouth'); else if ((!U.shape || k) && d.lit.edie) d.dim();
         if (!w.shutIt && U.cx > DOOR - 34 && !U.shape) { w.shutIt = true; w.door.to = 0; d.sfx('door', { open: false }); }

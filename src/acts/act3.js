@@ -8,10 +8,11 @@
   const talking = d => d.jobs.some(j => j.chat);
   const noise = (w, name, x) => w.emit('sfx', { name, x });
   const seen = (view, e) => G.art3.seen(view, e);
-  /* A moon hangs too high for words over its head: they go under its chin; or beside it, if there is somebody coming up underneath. */
+  /* A moon hangs too high for words over its head: they go under its chin; or beside it, if there is somebody coming up underneath: on his left, because his keys are on the right. */
   const chin = (p, o) => Object.assign({ at() { const up = p.shape === 'MOON' || p.y < 140; this.up = up ? -54 : 0; return { x: p.cx, y: up ? p.feet : p.y - 4 }; } }, o);
-  const below = (p, b, o) => Object.assign({ at() { const q = G.art3.below(p, b.x); this.up = q.up; return q; } }, o);
-  const aside = (p, o) => { let s = 0; return Object.assign({ at() { const q = G.art3.aside(p, s); s = q.s; this.up = q.up; return q; } }, o); };
+  const aside = o => Object.assign({ side: -1 }, o);
+  /* Under a shelf with a fish on it, they stand clear of the fish. */
+  const below = (p, b, o) => Object.assign({ at() { return { x: p.cx, y: p.y - 4, push: G.art3.below(p, b.x) }; } }, o);
 
   /* ---- the sea ----
      Painted card on rollers. It comes up to have a look at the moon. */
@@ -112,13 +113,13 @@
       d.cards('MOON', null); d.glow('edie', 'C', 'hold');
       d.hint('There’s a new word on Edie’s card.', 'Edie: HOLD the key under your card.', 'Edie: press and hold the lit key. Keep holding.');
       yield () => U.shape;
-      d.dim(); d.laugh(0.5);
+      d.dim(); d.laugh(0.5, 20);
       d.hint('The sea follows the moon about.', 'Hold ↑ to pull the water higher.', 'Edie: hold CALL and paddle right. Gus: float over the wall and hold ↑ until she’s across.');
-      d.chat([['gus', 'What’s my motivation?', chin(U)], ['edie', 'You’re the moon.', aboard(w)], ['gus', 'And?', aside(U)], ['edie', 'Go up. Be round.', aboard(w)]]);
+      d.chat([50, ['gus', 'What’s my motivation?', chin(U)], ['edie', 'You’re the moon.', aboard(w)], ['gus', 'And?', aside()], ['edie', 'Go up. Be round.', aboard(w)]]);
       let far = 0, up = 0, rowed = 0, said = 0; key.show('LR', 'float'); d.glow('edie', 'LR', 'paddle');
       const patter = () => {                                                  // in this order, and only when there is room
         if (talking(d)) return;
-        if (!said && (w.over || sea.amp > 60)) { said = 1; d.chat([['gus', 'The sea likes me.', aside(U, { mood: 'glad' })], ['edie', 'Everybody likes you.', aboard(w)]]); }
+        if (!said && (w.over || sea.amp > 60)) { said = 1; d.chat([['gus', 'The sea likes me.', aside({ mood: 'glad' })], ['edie', 'Everybody likes you.', aboard(w)]]); }
         else if (said === 1 && U.shape) { said = 2; d.chat([30, ['edie', 'Left a bit.', aboard(w)]]); }
       };
       yield () => {
@@ -126,10 +127,10 @@
         if (rowed > 40) d.dim(); if (far > 90 && key.key === 'LR') key.show('J', 'pull'); if (up > 40) key.show(null);
         patter(); return tub.x > 520;
       };
-      w.over = true; key.show(null); d.dim(); d.sfx('found'); d.laugh(0.3);
+      w.over = true; key.show(null); d.dim(); d.sfx('found'); d.laugh(0.3, 18);
       d.hint('That’s a quay, over there.', 'She can put him down now. Gently.', 'Edie: paddle right until the bath bumps the quay. Let go of CALL when Gus is over it.');
       yield () => { patter(); return tub.x > 596; };
-      tub.cork(w, 3.2, -10.4); d.laugh(0.6);
+      tub.cork(w, 3.2, -10.4); d.laugh(0.6, 16);
       yield () => { patter(); return said && !talking(d) && both(w, p => p.x > 638); };
       d.hint(); d.marks(650, 790, Q, Q); if (said < 2) { yield 24; yield* d.say('edie', 'Left a bit.'); }             // the actor's left, that is
       yield* d.closing('fish');
@@ -167,9 +168,10 @@
       /* said when it is true, once each, and never on top of each other */
       const patter = () => {
         if (talking(d)) return;
-        if (w.hushed && !said.hush) { said.hush = 1; d.chat([['gus', 'Keep talking!', aside(U, { mood: 'shout' })], ['edie', 'What about?', aboard(w)], ['gus', 'ANYTHING!', aside(U, { mood: 'shout' })]]); }
-        else if (w.bumped && !said.rock) { said.rock = 1; d.laugh(0.4); d.chat([['edie', 'Was that a rock?', aboard(w, { mood: 'worry' })], ['gus', 'It WAS.', aside(U)], 24]); }
-        else if (said.rock && !said.stuck && stuck > 12) { said.stuck = 1; d.chat([['edie', 'We’ve stopped.', aboard(w)], ['gus', 'I’ll get the sea.', aside(U, { mood: 'smug' })]]); }
+        if (w.hushed && !said.hush) { said.hush = 1; d.chat([['gus', 'Keep talking!', aside({ mood: 'shout' })], ['edie', 'What about?', aboard(w)], ['gus', 'ANYTHING!', aside({ mood: 'shout' })]]); }
+        else if (w.bumped && !said.rock) { said.rock = 1; d.chat([['edie', 'Was that a rock?', aboard(w, { mood: 'worry' })], () => d.laugh(0.4, 'It WAS.'), ['gus', 'It WAS.', aside()], 24]); }
+        else if (said.rock && !said.stuck && stuck > 12) { said.stuck = 1; d.chat([['edie', 'We’ve stopped.', aboard(w)], ['gus', 'I’ll get the sea.', aside({ mood: 'smug' })]]); }
+        else if (!said.far && way.at > 2200 && U.shape && !tub.aground) { said.far = 1; d.chat([['edie', 'Can you see where we’re going?', aboard(w)], ['gus', 'I can see where we’ve BEEN.', aside({ mood: 'smug' })], ...(tub.ducks.length ? [['edie', 'What’s it like?', aboard(w)], 16, ['gus', '…Ducks.', aside()]] : [])]); }
       };
       yield () => {
         stuck = tub.aground ? stuck + 1 : 0; if (w.bumped && !tub.aground) w.freed = true; key.show(tub.aground && !w.freed ? 'J' : null, 'pull');
@@ -220,7 +222,7 @@
       d.cards(null, 'MOON'); yield 26; d.glow('gus', 'C', 'hold');
       const help = () => d.hint('He’s too big. He’d have the fish out.', 'It only has to come up an inch.', 'Gus: hold CALL. Edie: float right over the bowl and hold W. Gus: reach (↑).'); help();
       yield () => E.shape;
-      d.dim(); d.speak('gus', 'You’re a MOON!', { big: true, mood: 'glad', life: 104 }); yield 12; d.laugh(0.6); yield 58;
+      d.dim(); d.speak('gus', 'You’re a MOON!', { big: true, mood: 'glad', life: 104 }); d.laugh(0.6, 'You’re a MOON!'); yield 84;
       U.mood = 'shout'; yield 38; U.mood = 'plain'; yield* d.say('edie', 'Don’t.', chin(E, { mood: 'shut' }));
       let asked = false, said = false; const small = () => { if (said) return; said = true; d.chat([12, ['gus', 'It’s a very small tide.', below(U, bowl)], ['edie', 'Is it enough?', chin(E)]]); };
       yield () => {
@@ -278,7 +280,7 @@
     },
     heard(d, e) {
       const w = d.world, b = w.bath; if (w.bed.on) return;
-      if (e.kind === 'fall' && e.why === 'bath' && !w.nice) { w.nice = true; d.laugh(0.6); d.chat([14, ['edie', 'Room for a small one?', { at: () => (w.edie.away ? { x: b.x - 18, y: b.at - 78 } : { x: w.edie.cx, y: w.edie.y - 4 }) }], ['gus', 'It’s a nice bath.', { mood: 'smug' }]]); }
+      if (e.kind === 'fall' && e.why === 'bath' && !w.nice) { w.nice = true; d.laugh(0.4, 16); d.chat([48, ['edie', 'Room for a small one?', { at: () => (w.edie.away ? { x: b.x - 18, y: b.at - 78 } : { x: w.edie.cx, y: w.edie.y - 4 }) }], () => d.laugh(0.5, 'It’s a nice bath.'), ['gus', 'It’s a nice bath.', { mood: 'smug' }]]); }
       if (e.kind === 'turn' && e.who === 'edie' && !talking(d)) {
         w.ups = (w.ups || 0) + 1;
         if (w.ups === 1) d.chat([['gus', 'Is that all of it?', keel(b)], ['edie', 'You’ve ASKED me that.']]);
@@ -310,7 +312,6 @@
       d.dim(); d.hint(); key.show(null); w.teeth.off = true; tub.drive = null; tub.aground = true; w.bed.on = true; w.sea.to = 419; d.light.darkTo = 0.6; d.light.footTo = 0.4; d.sfx('shipbell'); d.clap(0.4); yield 30; d.sfx('crank');
       yield () => { for (const s of w.posts) if (s.on && s.y < F) w.moveSolid(s, 0, Math.min(2, F - s.y)); return w.posts.every(s => s.y >= F) && w.sea.y >= 419; };
       for (const s of w.posts.slice()) w.drop(s); tub.empty(); d.sfx('clunk'); yield 20;
-      d.hint('Dry land. More or less.', 'Somebody is going to have to walk.', 'Both walk to your marks in the middle of the stage.');
       d.marks(410, 550);
       /* the one joke of the evening that nobody laughs at */
       w.add({ step() { if (d.gag && d.gag.state === 'done' && d.gag.t === 118) d.emit('cough', {}); } });
@@ -399,9 +400,9 @@
     },
     heard(d, e) {
       const w = d.world;
-      if (e.kind === 'mercy') { d.heckle('mother', 'Derek! Give them a CHANCE.', { at: MUM, life: 170, mood: 'shout' }); d.laugh(0.5); }
+      if (e.kind === 'mercy') { d.heckle('mother', 'Derek! Give them a CHANCE.', { at: MUM, life: 170, mood: 'shout' }); d.laugh(0.5, 'Derek! Give them a CHANCE.'); }
       if (e.kind === 'caught') { d.sfx('flutter'); d.speak('edie', 'Catch.', { life: 66 }); }
-      if (e.kind === 'flap' && !w.flown && !w.chatting) { w.flown = true; d.laugh(0.7); d.chat([['gus', 'Don’t let go!', { mood: 'shout', at: () => ({ x: w.edie.cx + 70, y: F - 74 }) }], ['edie', 'YOU’RE holding ME!']]); }
+      if (e.kind === 'flap' && !w.flown && !w.chatting) { w.flown = true; d.laugh(0.7, 16); d.chat([['gus', 'Don’t let go!', { mood: 'shout', at: () => ({ x: w.edie.cx + 70, y: F - 74 }) }], ['edie', 'YOU’RE holding ME!']]); }
     },
     *play(d, w) {
       const E = w.edie, U = w.gus, blow = w.blow, helm = w.helm;

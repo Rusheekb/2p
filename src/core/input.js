@@ -12,7 +12,7 @@
   ];
   /* Never bound: Shift, Ctrl, Alt and Tab belong to the browser or the system. */
   const NEVER = /^(Shift|Control|Alt|Meta|Tab|Escape|F\d+|Slash|Quote|CapsLock|ContextMenu)/;
-  const PADNAMES = { L: '◀', R: '▶', J: 'A', B: '▼', C: 'X' };
+  const PADNAMES = { L: '◀', R: '▶', J: 'A', B: '▼', C: 'X' }, TOUCHNAMES = { L: '◀', R: '▶', J: '▲', B: '▼', C: 'CALL' };
 
   const clone = k => k.map(s => Object.fromEntries(Object.entries(s).map(([a, v]) => [a, v.slice()])));
 
@@ -102,6 +102,7 @@
           if (seat >= 0) { this.pads[seat] = pad.index; this.tell('padjoin', { seat, pad: pad.index }); }
         }
         if (seat >= 0) { raw[seat] |= m; if (m) this.used[seat] = 'pad'; if (m & ~was.m) this.tell('pad', { seat, m: m & ~was.m }); }
+        else if (claim === false && m & ~was.m) this.tell('pad', { seat, m: m & ~was.m });          // nobody's yet, but it can work the menu
       }
       return raw;
     }
@@ -146,9 +147,13 @@
     /* What to print on a prompt for this seat. */
     label(seat, act) {
       if (this.used[seat] === 'pad' && this.pads[seat] !== null) return PADNAMES[act];
+      if (this.used[seat] === 'touch') return TOUCHNAMES[act];
       const half = this.pads[0] !== null && this.pads[1] === null ? 1 : seat;
       return keyName(this.keys[half][act][0]);
     }
+    keysOnly() { return this.used.every(u => u !== 'pad' && u !== 'touch') && !this.latch[0] && !this.latch[1]; }          // both on one keyboard, and holding
+    /* How to get to the menu from where they are sitting. */
+    door() { return this.used.includes('pad') ? 'Press START' : this.used.includes('touch') ? 'Touch the three lines at the top' : 'Press ESC'; }
     save() { return { keys: this.keys, latch: this.latch }; }
     load(d) {
       if (!d) return;

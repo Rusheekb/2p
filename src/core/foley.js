@@ -592,7 +592,7 @@
       case 'rimshot':
         S.roll = 0; A.loop('drumroll', 0); A.sfx('rimshot'); if (!all.some(k => k.kind === 'gag')) resume(A, 100);
         if (S.open) { S.open = 0; S.busy = 0.4; A.vamp(false); } return;
-      case 'gag': { const g = (G.GAGS && G.GAGS[e.name]) || {}; resume(A, g.quiet ? 210 : (g.long || 138) - 16, g.quiet ? 0.2 : undefined); return; }
+      case 'gag': { const g = (G.GAGS && G.GAGS[e.name]) || {}; resume(A, g.quiet ? 210 : (g.long || 138) - 6 - (e.at || 10), g.quiet ? 0.2 : undefined); return; }
       case 'turn': if (e.gag) { S.roll = S.roll === 1 ? 2 : 0; A.loop('drumroll', 0); A.sfx('turn', Object.assign(o, { word: e.word, gag: true })); return; } S.busy = 1; A.sfx('turn', Object.assign(o, { word: e.word })); follow(A, e); return;
       case 'puff': case 'burst': case 'jolt': case 'squash': return;
       /* nothing to say. Unless they were only turning a page */
@@ -639,8 +639,8 @@
      and then the band waits, like everybody else, to hear whether the joke still works. */
   function scene(A, e, d) {
     const def = (d && d.def) || {}; S.falls = 0; S.roll = 0; S.busy = 0; S.card = false; S.ride = Math.max(0, RIDE.findIndex(x => x[2] === own(RIDING, def.id))); S.base = typeof def.level === 'number' ? def.level : null; S.open = def.id === '1.1' ? 1 : 0;
-    /* A telephone left off the hook stays off until the act is over; and a scene tried again starts as it started. */
-    if (S.id === def.id) { A.engaged(!!S.line, S.line); A.phone(S.bell); } else { if (S.act !== def.act) { A.engaged(false); A.phone(false); } S.line = A.lineOn; S.bell = A.bellOn; } S.id = def.id; S.act = def.act;
+    /* A telephone left off the hook stays off until the act is over. A bell never rings on into another scene. And a scene tried again starts as it started. */
+    if (S.id === def.id) { A.engaged(!!S.line, S.line); A.phone(S.bell); } else { A.phone(false); if (S.act !== def.act) A.engaged(false); S.line = A.lineOn; S.bell = false; } S.id = def.id; S.act = def.act;
     A.muffle(def.muffle || 0); const name = e.music !== undefined ? e.music : S.off || A.playing; S.off = null; A.vamp(false); if (S.open) A.music(null, { fade: 1 }); else play(A, name, { speed: def.speed || 1, part: name === 'finish' ? (def.id === '7.56' ? 'street' : own(RIDING, def.id)) : undefined, after: def.id !== '7.56' });
     const beds = def.beds || own(PLACES, String(def.set)) || {}; for (const n in B) { const v = beds[n] || 0; if (v || A.bedAt[n]) A.loop(n, v); } S.beds = beds; S.gone = d && d.house ? d.house.empty || 0 : 0; S.going = 0;
   }

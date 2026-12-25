@@ -9,6 +9,7 @@ function* turn(d, n) { let still = 0; while (still < (n || 34)) { still = d.cue 
 function* climb(me, x) { while (me.cx < x) { if (me.ground && Math.abs(me.vx) < 0.4) { yield R; for (let i = 0; i < 16; i++) yield R | J; } yield R; } }
 
 module.exports = {
+  memo: { regulars: ['hatman'] },
   '2.1': {
     *edie(me, w, d) {
       const g = w.gus;

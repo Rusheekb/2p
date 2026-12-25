@@ -17,7 +17,7 @@
     constructor(canvas) {
       this.canvas = canvas; this.c = canvas.getContext('2d', { alpha: false });
       this.t = 0; this.a = 1; this.K = 1; this.textScale = 1; this.calm = false; this.rng = new Rng(31);
-      this.fx = []; this.shake = 0; this.house = new T.House(8); this.cueUp = 0; this.cueText = '';
+      this.fx = []; this.shake = 0; this.fine = 1; this.house = new T.House(8); this.cueUp = 0; this.cueText = ''; this.sides = new WeakMap(); this.apart = new WeakMap(); this.low = {}; this.run = {};
       this.reset();
     }
     reset() {
@@ -27,7 +27,7 @@
     }
     /* The canvas keeps the shape of the picture, 16 by 9, whatever the window does. */
     size(cssW, cssH, dpr) {
-      const w = Math.max(200, Math.min(cssW, cssH * 16 / 9)), k = clamp((w * dpr) / S.W, 0.4, 2.4), W = Math.round(S.W * k), H = Math.round(S.H * k);
+      const w = Math.max(200, Math.min(cssW, cssH * 16 / 9)), k = clamp((w * dpr) / S.W, 0.4, 2.4) * this.fine, W = Math.round(S.W * k), H = Math.round(S.H * k);
       this.canvas.style.width = w + 'px'; this.canvas.style.height = (w * 9 / 16) + 'px';
       if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
       this.K = W / S.W;
@@ -109,7 +109,7 @@
       c.fillStyle = '#120c0a'; c.fillRect(0, 0, S.W, S.H);
       c.save(); c.beginPath(); c.rect(S.x, S.y, S.w, S.floor + 31 - S.y); c.clip(); c.translate(jx, jy);
       this.stage(d, dt);
-      this.darkness(d);
+      this.darkness(d); this.tape(d, true);
       if (this.rush) this.strings(d);
       if (!d.change) { this.strings(d); for (const t of w.things) if (t.glow) t.glow(this); if (G.SETS[d.set] && G.SETS[d.set].glow) G.SETS[d.set].glow(this); }
       c.restore();
@@ -152,7 +152,7 @@
     /* The set, the props and the people. When the scene changes, the old one goes up on its strings. */
     stage(d, dt) {
       const c = this.c, w = d.world, ch = d.change, set = G.SETS[d.set] || {};
-      if (ch && ch.whip) { this.whip(d, ch, dt); return; }
+      this.run = {}; if (ch && ch.whip) { this.whip(d, ch, dt); return; }
       if (!ch) { this.cloth(set, d, 0); this.pit(set); this.items(w, 'back'); this.solids(w, true); this.items(w, 'mid'); this.tape(d); this.people(w, dt); this.items(w, 'front'); this.effects(); for (const t of w.things) if (t.over) t.over(this); if (set.front) set.front(this); return; }
       const t = ch.t + this.a, out = ease.in(clamp(t / 30, 0, 1)), u = clamp((t - 22) / 44, 0, 1), down = 1 - ease.back(u) * 1;
       this.cloth(set, d, 0);
@@ -207,14 +207,17 @@
       put(this.c, s, n.x0, top);
     }
 
-    /* Two crosses of tape: stand here for the joke. */
-    tape(d) {
+    /* Two crosses of tape: stand here for the joke. The arrows go over everything, the dark as well. */
+    tape(d, arrows) {
       const m = d.marksAt; if (!m) return; const c = this.c, w = d.world;
-      m.t = (m.t || 0) + 1;
+      if (!arrows) m.t = (m.t || 0) + 1;
       for (const who of ['edie', 'gus']) {
         const q = m[who], on = d.ready(who), tint = G.props.SHADE[who];
+        if (arrows) {
+          if (!on && !d.gag && w[who] && !w[who].away) { const y = q.y - 30 - Math.abs(Math.sin(this.t * 0.08)) * 9; c.save(); c.globalAlpha = clamp(m.t / 20, 0, 1); put(c, keep('tape/arrow/' + who, () => bake(-10, -20, 20, 22, k => k.shape('M-4 -19H4V-9H9L0 1L-9 -9H-4Z', { tint, tone: 'r', gap: 1.4, hw: 0.7, w: 1.3 }), { seed: 18 })), q.x, y); c.restore(); }
+          continue;
+        }
         put(c, keep('tape/' + who, () => bake(-14, -7, 28, 9, k => { k.shape('M-12 -5.4L-8.6 -6.4L12 -0.6L9 0.8Z', { tint, w: 0.9 }); k.shape('M12 -5.4L8.6 -6.4L-12 -0.6L-9 0.8Z', { tint, w: 0.9 }); }, { card: 0.8, seed: 17 })), q.x, q.y);
-        if (!on && !d.gag && w[who] && !w[who].away) { const y = q.y - 30 - Math.abs(Math.sin(this.t * 0.08)) * 9; c.save(); c.globalAlpha = clamp(m.t / 20, 0, 1); put(c, keep('tape/arrow/' + who, () => bake(-10, -20, 20, 22, k => k.shape('M-4 -19H4V-9H9L0 1L-9 -9H-4Z', { tint, tone: 'r', gap: 1.4, hw: 0.7, w: 1.3 }), { seed: 18 })), q.x, y); c.restore(); }
       }
     }
 
@@ -230,6 +233,11 @@
       const g = this.d && this.d.gag, def = g && g.state === 'done' && p.guise && G.GAGS[g.name]; if (!def || !def.act) return {};
       return (def.act(g.t + this.a, p.world[g.b].cx - p.world[g.a].cx) || {})[p.id === g.a ? 'a' : 'b'] || {};
     }
+    /* Where somebody is, the closing joke included. */
+    at(p) { const q = this.pos(p), m = this.business(p); return m.dx || m.dy ? { x: q.x + (m.dx || 0), y: q.y + (m.dy || 0) } : q; }
+    /* Whose face there is to be seen, and where. The sea has a face of its own up there. */
+    faced(p) { return !p.away && (!p.unseen || p.tub || p.sunk > 0) && (!p.shape || p.shape === 'MOON'); }
+    faceOf(p) { const q = this.pos(p); return p.shape ? { face: p.id, x: q.x - p.w / 2, y: q.y - p.h, w: p.w, h: p.h } : { face: p.id, x: q.x - 13, y: q.y - p.h + 2 + (p.sunk || 0), w: 26, h: 25 }; }
     /* Whoever is holding a word turns to the person they are holding. */
     facing(p) { const dx = p.mate.cx - p.cx; return p.call && !p.shape && !p.pose && !p.reaching && Math.abs(p.vx) < 0.15 && Math.abs(dx) > 16 ? Math.sign(dx) : p.face; }
     person(p, dt) {
@@ -260,7 +268,7 @@
     bustle(d, ch, u, dt) {
       const w = d.world, k = ease.inOut(u);
       for (const p of [w.gus, w.edie]) {
-        const a = ch.last[p.id], x = lerp(a[0], p.cx, k), hop = Math.abs(a[1] - p.feet) > 20 ? 60 + Math.abs(a[1] - p.feet) * 0.3 : 0, y = lerp(a[1], p.feet, k) - Math.sin(u * Math.PI) * hop, dx = p.cx - a[0], moving = u > 0 && u < 1 && Math.abs(dx) > 8, pup = this.puppet(p.id);
+        const a = ch.last[p.id], x = lerp(a[0], p.cx, k), hop = Math.abs(a[1] - p.feet) > 20 ? 60 + Math.abs(a[1] - p.feet) * 0.3 : 0, y = lerp(a[1], p.feet, k) - Math.sin(u * Math.PI) * hop, dx = p.cx - a[0], moving = u > 0 && u < 1 && Math.abs(dx) > 8, pup = this.puppet(p.id); this.run[p.id] = { x, y };
         const view = { vx: moving ? Math.sign(dx) * clamp(Math.abs(dx) / 40, 1.2, 4) : 0, vy: 0, ground: !hop || !moving, face: moving ? Math.sign(dx) : p.face, bow: 0, mood: 'plain', cx: x, y: y - p.h, feet: y, stand: false };
         pup.update(view, dt); this.shadow(x, y, p.w); pup.draw(this.c, x, y, view);
       }
@@ -272,8 +280,8 @@
       for (const part of ['line', 'tag']) for (const p of w.players) {
         const call = p.call, q = p.mate; if (!call || p.away || q.away) continue;
         const a = this.pos(p), b = this.pos(q), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.puppet(p.id).hand({ cx: a.x, feet: a.y, face: this.facing(p) });
-        const top = b.y - q.h, fly = call.state === 'fly' ? (call.t + this.a) / G.TIMES.FLY : 1;
-        G.props.string(this, p.id, hand.x, hand.y, b.x, top - 3, call.word, { part, fly, fray: clamp(call.quiet / G.TIMES.QUIET, 0, 1), taut: clamp((call.on || 0) / 20, 0, 1), text: d.printed ? d.printed(call.word) : call.word });
+        const top = b.y - q.h - 3, low = part === 'line' ? clamp((hand.y - b.y) / 26, 0, 1) : 0, fly = call.state === 'fly' ? (call.t + this.a) / G.TIMES.FLY : 1;      // to somebody overhead it comes up from below, and not across the face
+        G.props.string(this, p.id, hand.x, hand.y, b.x - (p.ground === q && p.shape ? q.w / 2 + 34 : 0), lerp(top, b.y - 3, low), call.word, { part, fly, fray: clamp(call.quiet / G.TIMES.QUIET, 0, 1), taut: clamp((call.on || 0) / 20, 0, 1), text: d.printed ? d.printed(call.word) : call.word });
       }
     }
 
@@ -282,9 +290,10 @@
       const l = d.light, w = d.world, amount = clamp(l.dark, 0, 0.96); if (amount <= 0.01) return;
       const pools = [];
       if (!d.change) for (const b of w.beams || []) { pools.push({ x: b.x, y: b.y, r: b.glow * 1.25, tint: T.GEL.lamp }); if (b.reach) pools.push({ x: b.x, y: b.y, cone: { a: b.a, half: b.half, reach: b.reach }, tint: T.GEL.lamp }); }
+      if (d.marksAt && !d.gag) for (const who of ['edie', 'gus']) pools.push({ x: d.marksAt[who].x, y: d.marksAt[who].y - 6, r: 34, k: 0.8 });
       for (const t of w.things) if (t.light) { const q = t.light(this); if (Array.isArray(q)) pools.push(...q); else if (q) pools.push(q); }
       /* The lights go where the business goes. Both on one place is too much, so then there is less of each. */
-      const lit = p => { const q = this.pos(p), m = this.business(p); return { x: q.x + (m.dx || 0), y: q.y + (m.dy || 0) * 0.6 }; }, spots = l.spots * (1 - 0.42 * Math.max(0, 1 - Math.abs(lit(w.edie).x - lit(w.gus).x) / 150));
+      const lit = p => { const q = (d.change && this.run[p.id]) || this.pos(p), m = this.business(p); return { x: q.x + (m.dx || 0), y: q.y + (m.dy || 0) * 0.6 }; }, spots = l.spots * (1 - 0.42 * Math.max(0, 1 - Math.abs(lit(w.edie).x - lit(w.gus).x) / 150));
       for (const p of w.players) if (!p.away) { const q = lit(p); if (l.spots > 0.01) pools.push({ x: q.x, y: q.y - 44, r: 104, k: spots, tint: T.GEL[p.id] }); pools.push({ x: q.x, y: q.y - p.h / 2, r: 46, k: 0.34 * (1 - l.spots) }); }
       T.dark(this.c, amount, pools, l.tone);
       if (l.spots > 0.01) { const c = this.c; c.save(); c.globalCompositeOperation = 'lighter'; for (const p of w.players) { const q = lit(p), sx = p.id === 'edie' ? 130 : 830, g = c.createLinearGradient(sx, S.y, q.x, q.y - 40), t = T.GEL[p.id]; g.addColorStop(0, t.replace('A', (0.02 * spots).toFixed(3))); g.addColorStop(1, t.replace('A', (0.13 * spots).toFixed(3))); c.fillStyle = g; c.beginPath(); c.moveTo(sx - 5, S.y - 10); c.lineTo(sx + 5, S.y - 10); c.lineTo(q.x + 70, q.y - 30); c.lineTo(q.x - 70, q.y - 30); c.closePath(); c.fill(); } c.restore(); }
@@ -318,51 +327,63 @@
       for (let i = 0; i < 3; i++) {
         const t = f.t + this.a - i * 36; if (t < 0 || t > 40) continue;
         const k = t < 6 ? ease.back(t / 6) : t > 30 ? 1 - (t - 30) / 10 : 1, x = f.x + (i - 1) * 96;
-        G.props.beep(this, x, f.y + (i === 1 ? -8 : 0), k, (i - 1) * 0.08);
+        let y = f.y + (i === 1 ? -8 : 0); for (const b of (this.boxes || []).slice().sort((p, q) => p.y - q.y)) if (x > b.x - 46 && x < b.x + b.w + 46 && y > b.y - 34 && y < b.y + b.h + 34) y = b.y + b.h + 34;      // not over what somebody is saying
+        G.props.beep(this, x, y, k, (i - 1) * 0.08);
       }
     }
 
     /* ---- words on the screen ---- */
     words(d) {
-      const w = d.world, used = d.def.bare || d.gag ? [] : w.players.filter(p => !p.away && !p.unseen && !p.shape).map(p => { const q = this.pos(p); return { face: p.id, x: q.x - 13, y: q.y - p.h + 2, w: 26, h: 25 }; });      // nobody talks across anybody's face
+      const w = d.world, used = d.def.bare || d.gag ? [] : w.players.filter(p => this.faced(p)).map(p => this.faceOf(p));      // nobody talks across anybody's face
       const list = d.lines.slice().sort((p, q) => q.t - p.t), hung = [];
       for (let i = list.length - 1; i >= 0; i--) {
-        const n = list[i], p = w[n.who]; let x, y, side = 0;
+        const n = list[i], p = w[n.who], gap = p && p.shape ? Math.max(18, p.w / 2 + 8) : 18; let x, y, side = 0;
         const at = typeof n.at === 'function' ? n.at() : n.at || (d.voices && d.voices[n.who]) || null;
-        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h - (p.sunk || 0)) + tag, o = this.seenAt(q.x, q.y - h - 4); x = o.x; y = o.y; if (p.away) y = S.floor; else if (p.mate.ground === p && !p.mate.away && !p.mate.unseen) side = x > S.W / 2 ? -1 : 1; } else { x = 480; y = 200; }
-        let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
-        let bx, by; for (let k = 0; k < 5; k++) { bx = clamp(x + side * (bw / 2 + 18), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2; by = Math.max(y - 13 - up, S.y + 42 + bh) - bh; const hit = k < 4 && used.find(u => u.face !== n.who && bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
-        used.push({ x: bx, y: by, w: bw, h: bh }); hung.push([by, n, x, y, up, side]);
+        if (at) { x = at.x; y = at.y; } else if (p) { const q = this.at(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? G.guiseTall(p.guise) : p.h - (p.sunk || 0)) + tag, o = this.seenAt(q.x, q.y - h - 4); x = o.x; y = o.y; if (p.away) y = S.floor; else if (p.mate.ground === p && !p.mate.away && !p.mate.unseen) side = x > S.W / 2 ? -1 : 1; } else { x = 480; y = 200; }
+        let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14; if (at) side = at.push ? at.push / (bw / 2 + gap) : at.side || this.sides.get(n) || 0;
+        if (p && !at && !side && !p.away && S.y + 42 + bh > y + 6) {          // no room over the head: to one side, away from the other one, and it stays on the side it started on
+          const fits = s => (s < 0 ? x - bw - gap - 6 > S.x : x + bw + gap + 6 < S.r), was = this.sides.get(n), off = n.side || ((p.mate.away ? x > S.W / 2 : p.mate.cx > p.cx) ? -1 : 1);
+          side = was && fits(was) ? was : fits(off) ? off : -off;
+        }
+        let bx, by; for (let k = 0; k < 5; k++) { bx = clamp(x + side * (bw / 2 + gap), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2; by = Math.max(y - 13 - up, S.y + 42 + bh) - bh; const hit = k < 4 && used.find(u => u.face !== n.who && bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; if (p && !side && !p.away) side = hit.x + hit.w / 2 > x ? -1 : 1; else y = hit.y + hit.h + bh + 24; } }
+        if (side && !(at && (at.push || at.side))) this.sides.set(n, side);
+        if (d.gag && p && !at && !p.away) {          // the joke is the thing to look at, so the words keep off it
+          const q = this.at(p.mate), tall = p.mate.guise ? G.guiseTall(p.mate.guise) : p.mate.h;
+          if (by + bh > q.y - tall && by < q.y && bx + bw > q.x - 44 && bx < q.x + 44) { const s = this.apart.get(n) || (x < q.x ? -1 : 1), edge = q.x + s * 44; this.apart.set(n, s); bx = clamp(s < 0 ? edge - bw : edge, S.x + 6, S.r - bw - 6); side = (bx + bw / 2 - x) / (bw / 2 + gap); }
+        }
+        const m = p && !at && !p.away && side ? this.at(p) : null, mouth = m && this.seenAt(m.x + side * (p.shape || p.guise ? gap + 2 - (gap > 18 ? 12 : 0) : n.who === 'gus' ? 15 : 12), m.y - (p.shape || p.guise ? p.h * 0.6 : (n.who === 'gus' ? 55 : 29) - (p.sunk || 0))) || (at && at.side ? { x: at.x, y: at.y } : null);
+        used.push({ x: bx, y: by, w: bw, h: bh }); hung.push([by, n, x, y, up, side, mouth, gap]);
       }
       this.boxes = hung.sort((p, q) => p[0] - q[0]).map(([, n, ...at]) => Object.assign(G.props.balloon(this, n, ...at), { who: n.who }));      // the high ones first, so that their tails go behind the rest
     }
-    /* A lit key goes over its owner's head; if somebody is talking there, above the talk, and if there is no room, at their feet. */
+    /* A lit key goes over its owner's head; if somebody is talking there, above the talk, and if there is no room, or the other one's face is in the way, at their feet. */
     prompts(d) {
       let first = null;
       for (const p of d.world.players) {
-        if (!d.lit[p.id] || p.away) continue;
+        if (!d.lit[p.id] || p.away) { this.low[p.id] = false; continue; }
         if (d.def.keysAt) { const k = d.def.keysAt[p.id]; G.props.prompt(this, p.id, k.x, k.y); continue; }              // a scene may have a place for them
-        const g = this.pos(p), q = this.seenAt(g.x, g.y), head = this.seenAt(g.x, g.y - (p.guise ? 100 : p.h - (p.sunk || 0))), top = head.y - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + 60, S.r - 60);
+        const g = this.pos(p), q = this.seenAt(g.x, g.y), head = this.seenAt(g.x, g.y - (p.guise ? G.guiseTall(p.guise) + 4 : p.h - (p.sunk || 0))), top = head.y - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + w + 4, S.r - w - 4);
         const over = y => (this.boxes || []).filter(b => x - w < b.x + b.w + 4 && x + w > b.x - 4 && y - 20 < b.y + b.h && y + 20 > b.y), ridden = p.mate.ground === p && !p.mate.away;
+        const f = !d.def.bare && !p.mate.away && (p.mate.shape || this.faced(p.mate)) ? this.faceOf(p.mate) : null, near = this.low[p.id] ? 12 : 2, hides = this.low[p.id] = !!f && x - w < f.x + f.w + near && x + w > f.x - near && top - 18 < f.y + f.h + near && top + 18 > f.y - near;
         let y = top; const hit = over(y);
-        if (ridden || top < S.y + 60) y = clamp(q.y + 24, S.y + 66, this.near ? 516 : S.floor + 24);        // somebody is standing where it would go, or it is too high up
+        if (ridden || hides || top < S.y + 60) y = clamp(q.y + 24, S.y + 66, this.near ? 516 : S.floor + 24);        // somebody is standing where it would go, or it is too high up
         else if (hit.length) { const own = hit.every(b => b.who === p.id), above = Math.min(...hit.map(b => b.y)) - 24; y = own && above > S.y + 62 && !over(above).length ? above : Math.min(q.y + 24, this.near ? 516 : S.floor + 24); }
         if (first && Math.abs(first.x - x) < first.w + w + 4 && Math.abs(first.y - y) < 30) y = first.y + (y < first.y && first.y - 32 > S.y + 40 ? -32 : 32);      // two of them side by side
         first = { x, y, w }; G.props.prompt(this, p.id, q.x, y);
       }
     }
+    /* Miss Cue hangs her card over the front of the stage, where it hides nobody's feet. */
     missCue(d) {
-      const c = this.c, u = ease.back(this.cueUp), y = S.floor + 33;
       if (this.cueUp <= 0.01) return;
-      const size = 15.6 * this.textScale, o = G.props.layout(c, this.cueText, size, 330), w = Math.max(150, o.w + 34), h = o.h + 22, cy = y - 24 - h / 2 + (1 - u) * (h + 40);
-      c.save(); c.beginPath(); c.rect(0, 0, S.W, y - 6); c.clip();
-      put(c, keep('cue/hand', () => bake(-16, -20, 32, 66, k => { k.shape('M-8 46V14Q-13 8 -12 0Q-13 -10 -9 -12Q-6 -13 -5.4 -6Q-5 -17 -1.6 -17.6Q1.6 -17.6 2 -7Q4 -16 7 -15Q10 -13.6 8.4 -4Q12 -9 14 -7Q15.6 -5 11 4Q9 10 8 14V46Z', { tint: 'card', tone: 'r', dark: 0.6, gap: 1.7, hw: 0.7, w: 1.4 }); k.shape('M-9 16H9V22H-9Z', { tint: 'crimson', w: 1 }); k.shape(P.circle(0, 19, 1.4), { tint: 'straw', w: 0.6 }); }, { seed: 87 })), 480, cy + h / 2 + 8);
+      const c = this.c, u = ease.back(this.cueUp), size = 15.6 * this.textScale, o = G.props.layout(c, this.cueText, size, 330 * this.textScale), w = Math.max(150, o.w + 34), h = o.h + 22, cy = S.H - 5 - h / 2 + (1 - u) * (h + 10);
+      c.save();
+      put(c, keep('cue/hand', () => bake(-16, -20, 32, 66, k => { k.shape('M-8 46V14Q-13 8 -12 0Q-13 -10 -9 -12Q-6 -13 -5.4 -6Q-5 -17 -1.6 -17.6Q1.6 -17.6 2 -7Q4 -16 7 -15Q10 -13.6 8.4 -4Q12 -9 14 -7Q15.6 -5 11 4Q9 10 8 14V46Z', { tint: 'card', tone: 'r', dark: 0.6, gap: 1.7, hw: 0.7, w: 1.4 }); k.shape('M-9 16H9V22H-9Z', { tint: 'crimson', w: 1 }); k.shape(P.circle(0, 19, 1.4), { tint: 'straw', w: 0.6 }); }, { seed: 87 })), 480, cy - h / 2 + 4);
       c.fillStyle = 'rgba(27,20,16,0.3)'; c.fillRect(480 - w / 2 + 3, cy - h / 2 + 4, w, h); c.fillStyle = PAL.card; c.fillRect(480 - w / 2, cy - h / 2, w, h); c.strokeStyle = PAL.ink; c.lineWidth = 1.7; c.strokeRect(480 - w / 2, cy - h / 2, w, h); c.lineWidth = 0.8; c.strokeRect(480 - w / 2 + 4, cy - h / 2 + 4, w - 8, h - 8);
       G.props.setText(c, o, 480, cy - h / 2 + 11); c.restore();
     }
     /* A card hung in front of the curtain. */
     sheet(d) {
-      const c = this.c, s = d.sheet, u = s.out ? 1 - clamp((this.outT = (this.outT || 0) + 1) / 14, 0, 1) : ease.back(clamp((s.t + this.a) / 22, 0, 1)); if (!s.out) this.outT = 0;
+      const c = this.c, s = d.sheet, u = s.out ? 1 - clamp((this.outT = (this.outT || 0) + this.dt) / 14, 0, 1) : ease.back(clamp((s.t + this.a) / 22, 0, 1)); if (!s.out) this.outT = 0;
       c.save(); c.translate(0, -(1 - u) * 440); G.SHEETS[s.kind](this, s, d); c.restore();
     }
     fades(d) { if (d.fade > 0) { const c = this.c; c.save(); c.globalAlpha = clamp(d.fade, 0, 1); c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); c.restore(); } }

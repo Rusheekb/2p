@@ -1,4 +1,4 @@
-/* evening.js: two pretend players sit down at the real page and play the whole evening, with real key events,
+/* evening.js: two pretend players sit down at the page itself and play the whole evening, by sending it key events,
    from the first telephone call to the last window. It is the only thing here that plays the scenes in order,
    carrying everything over from one to the next, so it finds what the single acts cannot.
 

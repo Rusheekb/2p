@@ -129,14 +129,8 @@
   };
   /* A string to somebody overhead goes across his face, unless he is put back in front of it. */
   A.face = (r, who) => { const p = r.world[who], call = p.mate.call; if ((p.shape === 'MOON' || p.shape === 'LAMP') && !p.away && call && call.state === 'on' && p.cy < p.mate.y) r.person(p, 0); };
-  /* Room for his words: on his left if there is any, because his keys are on the right. */
-  const half = p => { const n = p.world.director.lines.find(q => q.who === p.id); return n ? G.props.layout(view.c, n.text, 15.6 * view.textScale, 236).w / 2 + 12 : 0; };
-  A.aside = (p, s) => {
-    if (p.shape !== 'MOON' && p.y >= 140) return { x: p.cx, y: p.y - 4, up: 0, s };
-    const h = half(p); s = s || (p.cx - 56 - 2 * h > S.x + 6 ? -1 : 1); return { x: p.cx + s * (54 + h), y: p.feet - (s < 0 ? 30 : 8), up: -30, s };
-  };
-  /* The same, for somebody under a shelf with a fish on it. */
-  A.below = (p, x) => { const h = half(p) + 62, to = p.cx < x - 16 ? Math.min(p.cx, x - h) : Math.max(p.cx, x + h), clear = Math.abs(to - p.cx) < 8; return { x: to, y: p.y - (clear ? 4 : 34), up: clear ? 0 : -30 }; };
+  /* How far to one side somebody's words have to go to stand clear of whatever is at x. */
+  A.below = (p, x) => { const n = p.world.director.lines.find(q => q.who === p.id), h = n ? G.props.layout(view.c, n.text, 15.6 * view.textScale, 236).w / 2 + 74 : 62; return (p.cx < x - 16 ? Math.min(p.cx, x - h) : Math.max(p.cx, x + h)) - p.cx; };
   /* Keys at his elbow: there is no room over his head. */
   A.nudge = (r, n) => {
     const p = r.world[n.who]; if (p.away) return; const c = r.c, q = r.pos(p), seat = n.who === 'edie' ? 0 : 1, R = p.shape === 'MOON' ? p.w / 2 : 26, y = q.y - (p.shape === 'MOON' ? R + 11 : 50), ks = n.key === 'LR' ? ['L', 'R'] : [n.key], side = q.x > 700 ? -1 : 1;

@@ -16,7 +16,7 @@
     constructor(opts) {
       const o = opts || {};
       this.rng = new Rng(o.seed || 1);
-      this.tick = 0; this.events = [];
+      this.tick = 0; this.events = []; this.early = []; this.busy = false;
       this.solids = []; this.lines = []; this.things = []; this.winds = [];
       this.lamps = [];                       // fixed lights that glow boards can see by
       this.sky = 104; this.sea = null;
@@ -26,12 +26,13 @@
       this.young = false; this.hush = false;
       this.instead = null;                   // when words are not working: what a press of CALL reports instead
       this.tell = false;                     // may she say the one she was told not to?
-      this.stats = { falls: { edie: 0, gus: 0 }, covers: { edie: 0, gus: 0 }, dropped: { edie: 0, gus: 0 }, bows: { edie: 0, gus: 0 }, calls: { edie: 0, gus: 0 }, honks: 0, beeps: 0, longest: 0, flattened: 0, gags: 0, perfect: 0 };
+      this.stats = { falls: { edie: 0, gus: 0 }, covers: { edie: 0, gus: 0 }, bows: { edie: 0, gus: 0 }, calls: { edie: 0, gus: 0 }, honks: 0, beeps: 0, longest: 0, flattened: 0, gags: 0, perfect: 0 };
       this.edie = new G.Player(this, 'edie'); this.gus = new G.Player(this, 'gus');
       this.players = [this.edie, this.gus];
     }
 
-    emit(kind, d) { this.events.push(Object.assign({ kind, tick: this.tick }, d)); }
+    /* Said between two ticks, by a scene's script for instance, it is heard in the next one. */
+    emit(kind, d) { (this.busy ? this.events : this.early).push(Object.assign({ kind, tick: this.tick }, d)); }
 
     /* ---- building the set ---- */
     solid(x, y, w, h, o) { const s = new Solid(Object.assign({ x, y, w, h, seed: this.solids.length }, o)); this.solids.push(s); return s; }
@@ -61,7 +62,7 @@
 
     /* ---- one tick ---- */
     step(a, b) {
-      this.tick++; this.events.length = 0;
+      this.tick++; this.events = this.early; this.early = []; this.busy = true;
       const { edie, gus } = this;
       this.raw = { edie: this.keysOf(edie, a), gus: this.keysOf(gus, b) };
       for (const s of this.solids) { s.dx = 0; s.dy = 0; }
@@ -79,6 +80,7 @@
       for (const t of this.things) if (t.late) t.late(this);
       for (const e of this.events) this.count(e);
       if (this.things.some(t => t.gone === true)) this.things = this.things.filter(t => t.gone !== true);
+      this.busy = false;
     }
 
     /* ---- calling ----
@@ -98,7 +100,7 @@
       const other = q.call;
       p.call = { word: p.card, t: 0, state: 'fly', quiet: 0 };
       this.emit('call', { who: p.id, word: p.card });
-      if (other && other.t < BEEP && !this.hush) this.beeps(p, q);
+      p.rang = this.tick; if ((other ? other.t < BEEP : this.tick - q.rang < 14) && !this.hush) this.beeps(p, q);
     }
     /* Both at once: neither word gets through. */
     beeps(p, q) {
@@ -176,7 +178,7 @@
     /* ---- accidents ---- */
     /* Something heavy has landed. Thin floors give way, and so do paper people. */
     slam(p, on, v) {
-      if (on && on.thin && p.as.smash) {
+      if (on && on.thin && p.as && p.as.smash) {
         on.thin -= v > 4.2 ? 3 : 1;
         this.emit(on.thin > 0 ? 'crack' : 'smash', { x: p.cx, y: on.y, solid: on.id });
         if (on.thin <= 0) { on.on = false; p.ground = null; p.vy = Math.max(3, v * 0.55); }
@@ -189,12 +191,14 @@
 
     fall(p, why) {
       if (p.away) return;
+      const as = p.shape;
       if (p.call) this.end(p, p.mate, 'fell');
       const by = p.mate.call; if (by) this.end(p.mate, p, 'fell');
+      if (p.linger > 0) { p.linger = 0; p.revert(); }
       p.away = AWAY; p.why = why || 'trap'; p.at = { x: p.cx, tick: this.tick }; p.falls++; p.ground = null; p.flat = 0; p.linger = 0;
       p.vx = p.vy = 0; p.bow = 0;
       this.stats.falls[p.id]++;
-      this.emit('fall', { who: p.id, why: p.why, x: p.cx });
+      this.emit('fall', { who: p.id, why: p.why, x: p.cx, as });
       if (this.onFall) this.onFall(p);
     }
     /* Take a bow. If your partner has just vanished, it was part of the act. */

@@ -15,7 +15,8 @@
       G.input.listeners.push((kind, e) => this.heard(kind, e));
       window.addEventListener('keydown', e => { if (!this.ui.writing) this.ui.key(e, true); }); window.addEventListener('keyup', e => this.ui.key(e, false));
       this.canvas.addEventListener('pointerdown', () => { G.audio.start(); this.canvas.focus(); });
-      window.addEventListener('resize', () => this.size()); document.addEventListener('visibilitychange', () => { if (document.hidden) { G.audio.pause(true); } else { this.then = 0; G.audio.pause(this.paused); } });
+      this.wide = innerWidth; window.addEventListener('resize', () => { if (Math.abs(innerWidth - this.wide) > 80) { this.wide = innerWidth; this.pace = null; this.view.fine = 1; } this.size(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { G.audio.pause(true); } else { this.then = 0; G.audio.pause(this.paused); } });
+      if (globalThis.ResizeObserver) new ResizeObserver(() => this.size()).observe(document.getElementById('house'));        // the touch buttons take some of the room
       this.size();
     }
     load() { let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* no storage: play on without */ } const u = usual(); if (!s || s.v !== 1) return u; s.set = Object.assign(u.set, s.set); s.set.vol = Object.assign(usual().set.vol, s.set.vol); return Object.assign(u, s); }
@@ -30,17 +31,19 @@
     whereabouts(i) { const def = G.SCENES[i], a = def && (this.actName(def.act) || def.title); return a ? 'from “' + a + '”' : 'from where you were'; }
     resume() { const e = this.saved.evening, i = e ? G.sceneAt(e.scene) : -1; if (i < 1) { this.fresh(); return; } this.d.reset(); this.d.restore(e); this.d.keep = this.d.world; this.go(i); }
 
-    begin(i) { this.view.reset(); this.d.done = false; this.d.world = this.d.keep || null; this.d.def = null; this.d.open(i, true); this.lastAct = null; this.arrived(); }
+    begin(i) { this.ui.unwrite(); this.view.reset(); this.d.done = false; this.d.world = this.d.keep || null; this.d.def = null; this.d.open(i, true); this.lastAct = null; this.arrived(); }
     /* Start at any scene. An act begins with its card; anywhere else, the curtain goes up when the scenery is ready. */
     go(i) { const def = G.SCENES[i], d = this.d, own = !!(def.bill || def.bare); d.curtain = 0; d.curtainTo = own ? 0 : 1; d.sheet = null; d.fade = 0; this.begin(i); this.hold = !def.bill && i > 0; }
-    retry() { this.view.reset(); this.d.retry(); this.apply(); }
-    skip() { const d = this.d; d.memo.skipped = (d.memo.skipped || 0) + 1; d.curtain = 1; d.curtainTo = 1; d.sheet = null; d.next(); if (d.done) this.over(); else this.arrived(); }
+    retry() { this.ui.unwrite(); this.view.reset(); this.d.retry(); this.apply(); }
+    skip() { const d = this.d; this.ui.unwrite(); d.memo.skipped = (d.memo.skipped || 0) + 1; d.curtain = 1; d.curtainTo = 1; d.sheet = null; d.next(); if (d.done) this.over(); else this.arrived(); }
     /* The house is dark. The next pair starts with nothing remembered but the settings. */
     over() { this.saved.evening = null; this.d = new G.Director({ help: this.d.help }); this.d.game = this; this.save(); this.go(0); }
     fresh() { this.saved.evening = null; this.d = new G.Director({ help: this.d.help }); this.d.game = this; this.save(); this.go(1); }
 
     heard(kind, e) {
-      if (kind === 'key') { G.audio.start(); if (this.ui.writing) return true; if (e.code === 'Escape' || e.code === 'KeyP' && !this.ui.open) { this.ui.toggle(); return true; } if (e.code === 'KeyH' && !this.ui.open) { this.d.ask(); return true; } return this.ui.open ? 'page' : false; }
+      if (kind === 'key') {
+        G.audio.start(); const ui = this.ui, free = !ui.open && !ui.writing && e.seat < 0; if (e.code === 'Escape' || e.code === 'KeyP' && free) { ui.toggle(); return true; } if (e.code === 'KeyH' && free) { this.d.ask(); return true; }
+        if (ui.writing && !ui.open && !document.getElementById('write').contains(document.activeElement)) ui.writing.focus(); return ui.open || ui.writing ? 'page' : false; }
       if (kind === 'start') { this.ui.toggle(); return true; }
       if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m); }
       if (kind === 'padlost' && !this.ui.open) this.ui.toggle(true);
@@ -67,10 +70,27 @@
     }
     bake() { const t0 = performance.now(); while (this.todo && this.todo.length && performance.now() - t0 < 9) { const [n, m] = this.todo.shift(); try { G.ink.keep(n, m); } catch (e) { /* later, then */ } } }
 
+    /* Inside a frame on another page, no key arrives until somebody has clicked. */
+    heed() {
+      const deaf = !document.hasFocus() && !this.paused && !document.body.classList.contains('touching') && G.input.pads.every(p => p === null);
+      this.deaf = deaf ? (this.deaf || 0) + 1 : 0; const p = document.getElementById('knock'), hide = this.deaf < 30; if (p.hidden !== hide) p.hidden = hide;
+    }
+
+    /* If this machine cannot keep up, draw fewer dots. If that does not help, it was not the dots, and they come back. */
+    keepUp(gap) {
+      const p = this.pace || (this.pace = { n: 0, sum: 0, wait: 90, was: 0 }), v = this.view; if (p.done) return;
+      if (p.wait > 0) { p.wait--; return; }
+      p.sum += gap; if (++p.n < 90) return;
+      const mean = p.sum / p.n; p.n = p.sum = 0;
+      if (p.was && mean > p.was * 0.88) { v.fine = p.fine; p.done = true; this.size(); return; }
+      p.was = 0; if (mean < 25 || v.fine < 0.5) return;
+      p.was = mean; p.fine = v.fine; v.fine *= 0.75; p.wait = 20; this.size();
+    }
+
     frame(now) {
       requestAnimationFrame(t => this.frame(t));
       if (!this.then) this.then = now; const gap = Math.min(now - this.then, 100); this.then = now;
-      G.audio.pump(); if (document.hidden) return;
+      G.audio.pump(); if (document.hidden) return; this.heed();
       const d = this.d, v = this.view; v.busy = !!(this.todo && this.todo.length);
       if (v.busy) this.bake();
       if (this.hold && !v.busy) this.hold = false;
@@ -79,6 +99,7 @@
         while (this.acc >= TICK && n < 5) { this.acc -= TICK; n++; this.tick(); }
         if (n === 5) this.acc = 0;
       } else { this.acc = 0; G.input.readPads(false); }
+      if (!v.busy && !this.hold) this.keepUp(gap);
       if (this.hold && d.def.bare) v.blank(); else v.draw(d, this.paused ? 1 : this.acc / TICK, this.paused ? 0 : gap / TICK);
     }
     tick() {

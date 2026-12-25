@@ -205,22 +205,17 @@
     const q = w.room, c = q.cook && w[q.cook], has = c && (c.mate.shape || c.card), t = q.tables.find(t => t.want && t.want.word === has) || q.tables.find(t => t.want), word = t ? t.want.word : '';
     return LAST + (word === 'SOUP' && !w.steady ? ' Soup: ease off when it slops.' : word === 'CANDLE' && q.windy ? ' Stop while the cloths are moving.' : '');
   }
-  /* The prompter's card comes up right where they are supposed to be standing. Once they have got going it goes down again. */
-  function lowers(d, w) {
-    let up = 0;
-    return busy => { if (!d.cue) return; if (!(d.cueFor > 0)) { up = 0; d.cue[2] = last(w); } else if (busy && ++up > 60) d.cueFor = 0; };
-  }
 
   /* Orders in, and nothing more until they have all been eaten. */
   function* round(d, w, list, o) {
-    const q = w.room, lower = lowers(d, w); o = o || {}; let idle = 0, out = q.out, held = 0;
+    const q = w.room; o = o || {}; let idle = 0, out = q.out, held = 0;
     for (const [i, word] of list) { q.order(i, word); if (list.length > 1) yield 24; }
     yield () => {
       const c = w[q.cook], empty = c && stale(c); if (q.out !== out) { out = q.out; idle = 0; }
       if (o.coach && (q.out === (o.from === undefined ? out : o.from)) || ++idle > 60 * 15) coach(d, w);
       else if (empty && ++held > 50) d.glow(c.id, 'C', 'let go');
       else if (idle === 1 || (held && !empty)) { held = 0; d.dim(); q.point.edie = q.point.gus = null; }
-      lower(w.players.some(p => p.shape) || (q.cook && w[q.cook].card && Math.abs(w[q.cook].cx - q.X(DOOR)) < 34)); if (o.tick) o.tick(); return list.every(([i]) => !q.tables[i].want);
+      if (d.cue && !(d.cueFor > 0)) d.cue[2] = last(w); if (o.tick) o.tick(); return list.every(([i]) => !q.tables[i].want);
     };
     d.dim(); q.point.edie = q.point.gus = null;
   }
@@ -249,7 +244,7 @@
       d.hint('Stand by a word to pick it up.', 'Stand in the doorway. They can hear you from there.', LAST);
       yield* round(d, w, [[0, 'SOUP']], { coach: true });
       d.hint(); yield 34; q.say(q.tables[0], 'Any BREAD with it?', { life: 110 }); yield 62;
-      q.door.wedge = 'out'; q.door.wedgeT = 40; q.door.hold = 0; d.sfx('whoosh', { x: 420 }); yield 38; q.tables[0].bread = q.t; d.sfx('munch', { x: 604 }); d.laugh(0.4); yield 34;
+      q.door.wedge = 'out'; q.door.wedgeT = 40; q.door.hold = 0; d.sfx('whoosh', { x: 420 }); yield 38; q.tables[0].bread = q.t; d.sfx('munch', { x: 604 }); d.laugh(0.4, 14); yield 34;
 
       d.hint('A candle doesn’t care for a draught.', 'When the tablecloths flutter, stand still.', LAST);
       yield* round(d, w, [[1, 'CANDLE']]);
@@ -312,7 +307,7 @@
           if (!on) { if (held) { if (said && held - mark < 46) said--; d.hush(); q.look = null; mark = 0; } held = 0; return; }
           held++; const say = (n2, who, text, o) => { said = n2; mark = held; q.look = who; d.speak(who, text, o); };
           if (said === 0) say(1, c.id, x.ask(d), { at, life: 70 }); else if (said === 1 && held - mark > (mark ? 44 : 0)) say(2, c.id, x.but, { at, life: 126 });
-          else if (said === 2 && held - mark > (mark ? 84 : 20) && (t.ate > 4 || held - mark > 150)) { if (x.back) { say(3, m.id, x.back, { up, life: 130, mood: 'smug' }); if (x.ha) d.fork(function* () { yield 46; d.laugh(x.ha); }); } else { said = 3; q.look = m.id; } }
+          else if (said === 2 && held - mark > (mark ? 84 : 20) && (t.ate > 4 || held - mark > 150)) { if (x.back) { say(3, m.id, x.back, { up, life: 130, mood: 'smug' }); if (x.ha) d.laugh(x.ha, x.back); } else { said = 3; q.look = m.id; } }
         } });
         if (n < 6) { yield 14; yield* revolve(d, w, 54); q.look = null; } else t.lit = true;
       }

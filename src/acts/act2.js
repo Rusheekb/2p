@@ -9,8 +9,6 @@
 
   /* Talk over the top of play, and stop as soon as they have got on with it. */
   function* over(d, gen, got) { d.hush(); const j = d.fork(gen); j.chat = true; yield () => got() || !d.jobs.includes(j); if (d.jobs.includes(j)) { d.hush(); calm(d.world); } }
-  /* On the top floor there is no room over his hat, so what they say up there goes beside them. */
-  const beside = (d, side) => { for (const who of ['edie', 'gus']) Object.defineProperty(d.voices, who, { configurable: true, get: () => (G.art2 ? G.art2.beside(d, who, side || 1) : null) }); };
   /* A lid on the top floor, just out of sight. A jump that turns into a feather halfway goes up for a week, and comes down in the wrong room. */
   const ceiling = w => w.solid(96, -8, 768, 12, { skin: 'none' });
   /* What it is all going to cost. */
@@ -27,7 +25,14 @@
     draw(r) { G.art2.pane(r, this); }
   }
   /* A bolt, and a rope that goes up to the stairs. The same one on every floor. */
-  class Bolt extends G.Switch { draw(r) { G.art2.bolt(r, this); } }
+  class Bolt extends G.Switch {
+    /* a good flight goes over the top of it, so a feather can have it by the rope */
+    step(w) {
+      super.step(w); const p = w.edie; if (this.done || p.shape !== 'FEATHER' || p.away || Math.abs(p.cx - this.x - this.w / 2) > 16 || p.y > this.y + this.h || p.feet < this.up) return;
+      this.done = true; this.throwT = 20; this.caught = p.cy; w.emit('switch', { who: p.id, x: this.x, on: true }); w.emit('puff', { x: p.cx, y: p.cy, n: 3, s: 0.5 }); this.hit(w, p);
+    }
+    draw(r) { G.art2.bolt(r, this); }
+  }
   /* Stairs that are put away at ten: two ropes, and down they come. */
   class Stairs {
     constructor(o) { Object.assign(this, { at: 0, v: 0, going: false, layer: 'mid', t: 0 }, o); }
@@ -57,7 +62,7 @@
     draw(r) { G.art2.boards(r, this); }
   }
   /* where she is when you can only hear her: behind the door in the hall, or behind the one in the attic */
-  const HALL = { x: 716, y: F - 92 }, ATTIC = { x: 712, y: 100, door: 791 };
+  const HALL = { x: 716, y: F - 92 }, ATTIC = { x: 783, y: 100, side: -1 };
 
   /* ---- 2.1 Attic Room ---- */
   /* His bed. It goes where he goes. */
@@ -107,7 +112,7 @@
     },
     *play(d, w) {
       const E = w.edie, U = w.gus, through = () => !w.hole.on, low = p => !p.away && p.ground && p.feet > MID - 4;
-      d.voices.landlady = HALL; beside(d); d.cards(null, null);
+      d.voices.landlady = HALL; d.cards(null, null);
       yield* d.number(2, 'Rooms to Let', 'No cats. No cooking. No turns after ten.'); yield 26;
       /* First what they owe, and then the words. Nobody holding an anvil has ever listened to anything. */
       yield* d.talk([['landlady', 'Mr Bolster! There’s the matter of the RENT!', { mood: 'shout' }]]); w.hall.here = false; d.emit('loop', { name: 'stairs', level: 0.5 });
@@ -138,7 +143,7 @@
       if (e.kind !== 'crockery') return;
       d.world.hall.rattle = 40; d.world.hall.here = true; d.speak('landlady', 'MR BOLSTER!', { at: HALL, big: true, mood: 'shout', life: 96 }); d.laugh(0.45);
     },
-    seen(view, e) { G.art2.crash(view, e); }, after(view, d) { G.art2.tail(view, d); },
+    seen(view, e) { G.art2.crash(view, e); },
   });
 
   /* ---- 2.2 The Dumb Waiter ---- */
@@ -218,27 +223,28 @@
     },
     *play(d, w) {
       const E = w.edie, U = w.gus, low = p => !p.away && p.ground && p.feet > MID - 4, in_ = p => p.cx > 634 && p.feet > F - 112 && !w.washing.tossed[p.id] && (p.feet > F - 4 || p.ground === p.mate);
-      beside(d); d.cards(null, 'FEATHER'); yield 30;
-      d.hint('Whoever goes first can’t hold the card.', 'The lift takes more than dinners.', 'Gus: hold CALL while Edie goes in at the hatch. Then stand by the lift and bow (↓). Edie: take the card and hold CALL for him.');
+      d.cards(null, 'FEATHER'); yield 30;
+      const his = 'Gus: hold CALL while Edie goes in at the hatch. Then stand by the lift and bow (↓). Edie: take the card and hold CALL for him.', hers = 'Edie: hold CALL while Gus goes in at the hatch. Then stand by the lift and bow (S). Gus: take the card and hold CALL for her.', gone = 'Gus: wait by the lift, and take the card when it comes back. Then hold CALL while Edie goes in at the hatch.';
+      const whose = () => { if (d.cue) d.cue[2] = !low(E) && (low(U) || E.card) ? hers : low(E) || U.card ? his : gone; };          // the lift may have it, or have given it to her
+      d.hint('Whoever goes first can’t hold the card.', 'The lift takes more than dinners.', his);
       yield* over(d, function* () { yield* d.talk([['gus', 'One feather.'], ['edie', 'Two of us.'], 16, ['gus', 'After you.'], ['edie', 'No, after YOU.', { mood: 'smug' }]]); }, () => w.tray.card || low(E) || low(U));
-      yield () => low(E) || low(U);
+      yield () => { whose(); return low(E) || low(U); };
       const first = low(E) ? E : U, last = first.mate; d.hush(); calm(w);
       if (!first.card && !w.tray.card && !low(last)) d.speak(first.id, 'Send it down!', { mood: 'shout', life: 130 });
-      yield () => low(E) && low(U);
+      yield () => { whose(); return low(E) && low(U); };
       d.hint(); d.hush(); calm(w); yield 24;
       /* the last flight: no lift, and a cushion of steam that a feather cannot get through by itself */
-      let held = null; const tips = () => { if (held === U.card) return; held = U.card; if (U.card) d.hint('Somebody small ought to have that.', 'It’ll go in the lift again.', 'Gus: stand by the lift, bow (↓), and walk away. Edie: wait for it to come back, and take it.'); else d.hint('It’s a big feather.', 'There’s room on top.', 'Edie: hold CALL and hop on to him. Gus: steer over the edge.'); };
+      let held = null; const tips = () => { if (held === E.card) return; held = E.card; if (!held) d.hint('Somebody small ought to have that.', 'It’ll go in the lift again.', 'Gus: stand by the lift, bow (↓), and walk away. Edie: wait for it to come back, and take it.'); else d.hint('It’s a big feather.', 'There’s room on top.', 'Edie: hold CALL and hop on to him. Gus: steer over the edge.'); };
       held = undefined; d.chat([['gus', 'After you.'], ['edie', 'After US.', { mood: 'smug' }]]);
       yield () => { tips(); return in_(E) && in_(U) && (E.ground === U || U.ground === E || (E.feet > F - 4 && U.feet > F - 4)); };
-      w.washing.done = true; w.steam.on = false; w.washing.squash = 26; w.washing.wears.gus = 330; w.washing.wears.edie = 330; d.hint(); d.hush(); d.sfx('laundry', { x: 715 }); d.laugh(0.6); yield 34;
-      yield* d.talk([['edie', 'I thought you were a feather.'], ['gus', 'I’m a feather with a PASSENGER.', { mood: 'smug' }]]); yield 16;
+      w.washing.done = true; w.steam.on = false; w.washing.squash = 26; w.washing.wears.gus = 330; w.washing.wears.edie = 330; d.hint(); d.hush(); d.sfx('laundry', { x: 715 }); d.laugh(0.35); yield 34;
+      yield* d.talk([['edie', 'I thought you were a feather.'], ['gus', 'I’m a feather with a PASSENGER.', { mood: 'smug' }]]); d.laugh(0.6); yield 40;
       w.swing.let(w); d.marks(424, 566); yield* d.closing('cheese');
     },
     heard(d, e) {
-      const w = d.world; if (e.kind === 'tray' && e.tea && !w.told) { w.told = true; const p = w[w.sent]; if (p && !p.away && p.feet < MID - 60) d.speak(p.id, 'It’s sent me tea.', { mood: 'glad' }); }
+      const w = d.world; if (e.kind === 'tray' && e.tea && !w.told) { w.told = true; const p = w[w.sent]; if (p && !p.away && p.feet < MID - 60) { d.speak(p.id, 'It’s sent me tea.', { mood: 'glad' }); d.fork(function* () { yield 56; d.laugh(0.3); }); } }
       if (e.kind === 'boing' && (w.boings = (w.boings || 0) + 1) < 4) d.laugh(0.6 / w.boings);
     },
-    after(view, d) { G.art2.tail(view, d); },
   });
 
   /* ---- 2.3 Engaged ---- */
@@ -269,7 +275,6 @@
     }
     late(w) {
       /* a quick tap each is near enough together, even if the first of them has already let go */
-      for (const e of w.events.filter(q => q.kind === 'call')) { const o = this.last; this.last = { who: e.who, at: w.tick }; if (o && o.who !== e.who && w.tick - o.at < 14 && !w.events.some(q => q.kind === 'beeps')) w.beeps(w.edie, w.gus); }
       if (w.events.some(e => e.kind === 'beeps')) this.rung(w);
       if (this.tired || !/knit|stop|look/.test(this.state)) return;
       const who = this.seen(w);
@@ -300,37 +305,43 @@
     },
     *play(d, w) {
       const E = w.edie, U = w.gus, P = w.pickles, past = p => p.cx > 730 && p.feet > F - 4, aloft = p => !p.away && p.ground && p.ground !== U && p.feet < 178;
-      d.voices.landlady = { get x() { return P.x; }, y: F - 126 }; beside(d, -1);
+      d.voices.landlady = { get x() { return P.x; }, y: F - 126 };
       d.cards('LAMP', 'LAMP'); yield 20; d.speak('landlady', 'Nobody gets past ME.');
-      d.hint('She only had one lamp. She’ll never notice two.', 'What always makes a telephone noise in here?', 'Creep up beside her as lamps. Then both press CALL at the SAME time, and run.');
-      yield () => both(w, p => past(p) || aloft(p));
+      const first = () => d.hint('She only had one lamp. She’ll never notice two.', 'What always makes a telephone noise in here?', 'Creep up beside her as lamps. Then both press CALL at the SAME time, and run.'); first();
+      /* what he is. She says it when he has been a lift, however far they have got with the rest */
+      let told = false, coughed = false; const whatever = () => {
+        if (!told && w.answered && aloft(E) && !d.lines.some(n => n.who === 'gus' && n.t < 112) && !d.jobs.some(j => j.chat)) { told = true; d.chat([['edie', 'You’re whatever I say you are.', { mood: 'smug' }]]); d.fork(function* () { yield 150; d.emit('cough', {}); coughed = true; }); }
+        return coughed || !w.answered;
+      };
+      let high = false; yield () => {
+        whatever(); if (high !== (aloft(E) && !aloft(U))) { high = !high; if (high) d.hint('She’ll see him on the stairs.', 'Not if the telephone rings again.', 'Edie: walk right, to the bolt. Gus: go halfway up the stairs. Then both press CALL at the SAME time, and Gus runs.'); else first(); }
+        return both(w, p => past(p) || aloft(p));
+      };
       P.nod(w); d.hint();
       /* the clever way: he was a lift before they had ever been to the door */
-      if (both(w, aloft)) { yield 40; yield* d.talk([['gus', 'We never tried the front door.'], ['edie', 'It’s locked.'], ['gus', 'How do you know?'], ['edie', 'I’ve met her.', { mood: 'smug' }]]); d.laugh(0.5); yield 40; return; }
-      yield 30; yield d.until(() => !d.lines.some(n => n.who === 'landlady') && !d.jobs.some(j => j.chat), 240); yield 20; d.sfx('locked', { x: 806 }); w.lock.t = 0; w.lock.tried = true; yield 26;
+      if (both(w, aloft)) { yield whatever; yield 40; yield* d.talk([['gus', 'We never tried the front door.'], ['edie', 'It’s locked.'], ['gus', 'How do you know?'], ['edie', 'I’ve met her.', { mood: 'smug' }]]); d.laugh(0.5); yield 40; return; }
+      yield 30; yield d.until(() => (whatever() || !aloft(E)) && !d.lines.some(n => n.who === 'landlady') && !d.jobs.some(j => j.chat), 420); yield 20; d.sfx('locked', { x: 806 }); w.lock.t = 0; w.lock.tried = true; yield 26;
       yield* d.talk([['gus', 'Locked.'], ['edie', 'She’s got the key round her neck.', { up: 46 }], 18, ['gus', '…Up, then.']]);
-      d.hint('There’s a floor above this one.', 'He’s taller when he’s a lamp.', 'Gus: stand by the hall lamp. Edie: get up on his hat and hold CALL. At the top, jump right.');
-      yield () => aloft(E);
-      yield 24; yield d.until(() => !d.lines.some(n => n.who === 'gus' && n.t < 84), 100); d.chat([['edie', 'You’re whatever I say you are.', { mood: 'smug' }]]); d.fork(function* () { yield 150; d.emit('cough', {}); });
-      d.hint('Stairs. Put away at ten.', 'There’s the bolt.', 'Edie: walk right, to the bolt. Gus: walk up the stairs.');
-      yield () => both(w, aloft);
+      let on = ''; yield () => {
+        const now = w.stairs.at >= 1 && !aloft(E) ? 'down' : aloft(E) ? 'up' : on === 'up' && !E.ground ? on : 'under';          // she may well come down again
+        if (now !== on) { on = now; if (now === 'under') d.hint('There’s a floor above this one.', 'He’s taller when he’s a lamp.', 'Gus: stand by the hall lamp. Edie: get up on his hat and hold CALL. At the top, jump right.'); else d.hint('Stairs. Put away at ten.', 'There’s the bolt.', now === 'up' ? 'Edie: walk right, to the bolt. Gus: walk up the stairs.' : 'Edie and Gus: walk up the stairs.'); }
+        return whatever() && both(w, aloft);
+      };
       d.hint(); yield 40;
     },
     heard(d, e) {
       const w = d.world, P = w.pickles;
       if (e.kind === 'caught') { d.speak('landlady', 'MR BOLSTER!', { big: true, mood: 'shout', life: 104 }); d.laugh(0.4); }
       if (e.kind === 'phoned') d.chat(e.n % 2 ? [22, ['landlady', 'Hello?', { life: 84 }], 18, ['landlady', '…Engaged.', { life: 84 }]] : [22, ['landlady', 'Somebody’s always talking to somebody.', { life: 132 }]]);
-      if (e.kind === 'turn' && e.who === 'gus' && e.word === 'LAMP' && w.edie.ground === w.gus && /doze|sleep/.test(P.state) && !w.lifted) { w.lifted = true;
-        /* said to one side, because she is about to go up; and once she has gone, it stays where she said it */
+      if (e.kind === 'turn' && e.who === 'gus' && e.word === 'LAMP' && w.edie.ground === w.gus && !/knit|stop|look/.test(P.state) && !w.lifted) { w.lifted = true;
         d.fork(function* () {
-          const E = w.edie, U = w.gus, n = d.speak('edie', 'You’re a LAMP!', { big: true, mood: 'glad', life: 74, up: -13, at: () => (G.art2 ? G.art2.aside(d, n) : null) }); n.aside = true;
-          for (let i = 0; i < 74; i++) { if (!n.left && E.ground !== U) n.left = { x: E.cx, y: E.y }; yield 1; }
-          if (U.shape || E.feet < 300) d.speak('gus', 'I’m a LIFT.', { life: 120 });
+          const E = w.edie, U = w.gus; d.speak('edie', 'You’re a LAMP!', { big: true, mood: 'glad', life: 74 }); yield 74;
+          if (!E.away && !U.away && (U.shape || E.feet < 300)) { d.speak('gus', 'I’m a LIFT.', { life: 120 }); yield 40; d.laugh(0.6); w.answered = true; } else w.lifted = false;
         });
       }
+      if (e.kind === 'phoned' && e.n === 1) d.fork(function* () { yield 162; d.laugh(0.5); });          // when she has said what it is
       if (e.kind === 'breeding' && e.n < 3) d.fork(function* () { yield 70; d.laugh(e.n === 1 ? 0.5 : 0.8); });
     },
-    after(view, d) { G.art2.tail(view, d); },
   });
 
   /* ---- 2.4 The Ironing Board ---- */
@@ -375,10 +386,15 @@
     step(w) {
       const c = this.card; if (++this.t < 16) return;
       if (c.x > 532) { c.x = Math.max(532, c.x - 2.8); return; }
-      this.vy = Math.min((this.vy || 0) + 0.42, 11); c.feet += this.vy; if (c.feet < F) return;
-      c.feet = F; c.falls = true; c.idle = 0; this.gone = true; w.emit('sfx', { name: 'clang', x: c.x, v: 9 }); w.emit('jolt', { size: 4 }); w.emit('puff', { x: c.x, y: F, n: 7 }); w.emit('dropped', { x: c.x });
+      this.vy = Math.min((this.vy || 0) + 0.42, 11); c.feet += this.vy; if (c.feet > 316 && !this.torn) { this.torn = true; w.emit('sfx', { name: 'rip', x: c.x }); w.emit('torn', { x: c.x }); } if (c.feet < F) return;
+      c.feet = F; c.falls = true; c.idle = 0; c.by = null; this.gone = true; w.emit('sfx', { name: 'clang', x: c.x, v: 9 }); w.emit('jolt', { size: 4 }); w.emit('puff', { x: c.x, y: F, n: 7 }); w.emit('dropped', { x: c.x });
       const U = w.gus; if (!U.away && !U.shape && !U.flat && U.ground && Math.abs(U.cx - c.x) < 24) w.flatten(U);
     }
+  }
+  /* Somebody's ironing, on a nail, in the way. */
+  class Shirt extends G.Prop {
+    late(w) { if (w.events.some(e => e.kind === 'torn')) { this.hole = true; this.t = 0; } this.blown = approach(this.blown || 0, w.robe.wide ? 1 : 0, 0.05); }
+    draw(r) { G.art2.shirt(r, this); }
   }
   /* The wardrobe, and the window behind it. The draught opens them both. */
   class Wardrobe {
@@ -387,6 +403,8 @@
     step() { this.t++; if (this.wide) { this.wide++; this.open = approach(this.open, 1, 0.07); } if (this.shudder > 0) this.shudder--; }
     late(w) {
       if (w.events.some(e => e.kind === 'slammed')) this.shudder = 26;
+      /* a feather has no room in the corner behind the luggage. The draught picks him up, and then it has */
+      if (this.wide && w.gus.ground && w.events.some(e => e.kind === 'noroom' && e.who === 'gus')) { w.gus.ground = null; w.gus.vy = -6; w.emit('puff', { x: w.gus.cx, y: F, n: 4, s: 0.8 }); }
       const e = w.edie, high = !e.away && e.y < 72; if (high && !this.high) w.emit('puff', { x: e.cx, y: 90, n: 6, s: 0.9 }); this.high = high;          // nobody has dusted the pelmet either
     }
     fly(w) {
@@ -410,7 +428,7 @@
       w.walls(); w.floor(F, [[30, 930]]);
       w.drawers = w.add(new Drawers());
       w.breeze = { on: false, x: 96, y: 112, w: 552, h: 330, fx: 0.045, fy: -0.085, lee: p => p.vy < -1.6 }; w.winds.push(w.breeze);
-      w.see = w.add(new Seesaw()); w.robe = w.add(new Wardrobe()); w.broom = w.add(new Broom({ x: 520, y: F })); w.cat = w.add(new Cat({ x: 124, y: 214 }));   // the see-saw first: the rest of the room listens for it
+      w.see = w.add(new Seesaw()); w.robe = w.add(new Wardrobe()); w.add(new Shirt({ x: 529, y: 266 })); w.broom = w.add(new Broom({ x: 520, y: F })); w.cat = w.add(new Cat({ x: 124, y: 214 }));   // the see-saw first: the rest of the room listens for it
       w.wedge = w.add(new Wedge({ x: 628, feet: F - 240, word: 'FEATHER', only: 'edie', falls: false, taken(w_) { w_.robe.fly(w_); } }));
       w.add(new G.Hands({ spot: (w_, p) => (p.id === 'edie' && p.card === 'ANVIL' && p.feet < F - 236 ? {} : null), laid(w_, p, c) { w_.add(new Heavy(c)); w_.wedge.idle = 34; } }));          // let her straighten up first
       w.returnTo = null; w.edie.place(532, F, -1); w.gus.place(120, F, 1);
@@ -421,7 +439,7 @@
       const first = () => d.hint('What comes down must send something up.', 'He’s not heavy enough. Yet.', 'Edie: stand on the low end. Gus: hop off the drawers over the high end. Edie: hold CALL while he’s in the air.');
       first(); yield* over(d, function* () { yield* d.talk([['edie', 'You go down, I go up.'], ['gus', 'Every time?'], ['edie', 'Every time.', { mood: 'smug' }]]); }, up);
       yield up;
-      d.hint(); d.laugh(0.7); d.clap(0.3); yield 10; let said = false;
+      d.hint(); d.laugh(0.7); d.clap(0.3); yield 10;
       const chat = d.chat([['edie', 'I’m on the wardrobe!', { mood: 'glad' }], ['gus', 'What’s it like?'], ['edie', 'DUSTY!', { mood: 'shut' }]]);
       /* she may well come down again: everything here is asked afresh */
       let was = ''; yield () => {
@@ -429,13 +447,13 @@
         if (now !== was) {
           was = now; if (now !== 'full') d.glow('edie', null);
           if (now === 'down') { if (E.card) first(); else d.hint('She’s put something down.', 'It’s heavy. It didn’t stay up there.', 'Edie: walk into the ANVIL card on the floor to pick it up.'); }
-          else if (now !== 'open') d.hint('Two cards. One pair of hands.', 'Put one down first.', 'Edie: bow (S) to lay ANVIL down, then walk into the card in the window.');
+          else if (now === 'full') d.hint('Two cards. One pair of hands.', 'Put one down first.', 'Edie: bow (S) to lay ANVIL down, then walk into the card in the window.');
+          else if (now === 'empty') d.hint('That’s one hand free.', 'It’s only a card that keeps the window shut.', 'Edie: walk into the card in the window.');
         }
         if (now === 'full' && !d.lit.edie && !d.jobs.includes(chat)) d.glow('edie', 'B', 'put it down');
-        if (now === 'empty' && !said) { said = true; d.laugh(0.4); }
         return now === 'open';
       };
-      d.dim(); d.hush(); calm(w); d.laugh(0.5);
+      d.dim(); d.hush(); calm(w);
       d.hint('There’s a draught.', 'It would lift something light.', 'Edie: hold CALL. Gus: hold right, and go over the wardrobe.');
       yield d.until(() => U.shape === 'FEATHER' && U.feet < F - 60, 60 * 40);
       if (!right(U)) d.speak('edie', 'Breathe in.', { life: 120 });
@@ -446,6 +464,7 @@
     heard(d, e) {
       const w = d.world; if (e.kind === 'sagged' && e.who && !w.polite) { w.polite = true; d.laugh(0.3); }
       if (e.kind === 'slammed' && e.who) d.freeze(3);
+      if (e.kind === 'dropped') d.fork(function* () { yield 9; d.laugh(w.aired ? 0.3 : 0.65); w.aired = true; });          // a beat after the clang, and before the broom
     },
     seen(view, e) { G.art2.slam(view, e); },
   });
@@ -525,7 +544,7 @@
     },
     *play(d, w) {
       const E = w.edie, U = w.gus, B = w.bath; let floor = 0;
-      beside(d, -1); d.cards('ANVIL', 'FEATHER'); yield 10;
+      d.cards('ANVIL', 'FEATHER'); yield 10;
       d.hint('There’s a bath on the landing.', 'It’s his bath night.', 'Gus: walk right, into the bath.');
       yield* over(d, function* () { yield* d.talk([['gus', 'There’s a bath on the landing.', { over: true }], ['edie', 'Get in, then.']]); }, () => U.shape);
       let told = ''; yield () => {
@@ -542,7 +561,6 @@
       const w = d.world; if (e.kind === 'again') d.chat([['gus', 'Again?'], ['edie', 'Again.']]);
       if (e.kind === 'gusted' && w.bath.runs === 1) d.laugh(0.6);
     },
-    after(view, d) { G.art2.tail(view, d); },
   });
 
   /* ---- 2.6 The Front Door ---- */
@@ -557,7 +575,7 @@
     },
     *play(d, w) {
       const E = w.edie, U = w.gus;
-      d.cards(null, null); beside(d); w.instead = 'quiet'; yield 34; E.pose = 'hide'; U.lookAt = { x: 452, y: 130 };
+      d.cards(null, null); w.instead = 'quiet'; yield 34; E.pose = 'hide'; U.lookAt = { x: 452, y: 130 };
       /* she has to shout it herself, and he has to own up */
       yield* d.talk([['edie', 'Gus?'], 26]); E.pose = null;
       d.hint('He can’t hear you.', 'Louder.', 'Edie: press CALL.'); yield* d.when('edie', '…GUS?', { mood: 'worry' }); w.cat.up = 96; yield 22;
@@ -574,7 +592,7 @@
       d.sfx('whoosh'); for (let i = 0; i < 14; i++) { b.out = 1 - (i + 1) / 14; yield 1; } yield 40; d.emit('loop', { name: 'knit', level: 0 });
       yield* d.curtainDown();
     },
-    after(view, d) { G.art2.tail(view, d); G.art2.bill(view, d, true); },
+    after(view, d) { G.art2.bill(view, d, true); },
   });
 
   G.Rooms = { TOP, MID, Landlady, Cat };

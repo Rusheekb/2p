@@ -56,6 +56,20 @@ test('the same tick also bursts', () => {
   const w = room(); assert.equal(heard(w, 'beeps', 3, C, C).length, 1);
 });
 
+test('two quick taps are still two people speaking at once', () => {
+  const tap = (at, long) => i => (i >= at && i < at + long ? C : 0);
+  for (const gap of [1, 5, 10, 13]) assert.equal(heard(room(), 'beeps', 40, tap(0, 3), tap(gap, 3)).length, 1, gap + ' ticks apart');
+  assert.equal(heard(room(), 'beeps', 60, tap(0, 3), tap(20, 3)).length, 0, 'but one after the other is conversation');
+  assert.equal(heard(room(), 'beeps', 90, tap(0, 40), tap(41, 40)).length, 0, 'and so is taking over when the other lets go');
+});
+
+test('somebody who falls while a word still lingers comes back as themselves', () => {
+  const w = room(w => { w.floor(FLOOR, [[96, 380], [560, 864]]); }); w.help.linger = [18, 18]; w.gus.place(340, FLOOR);
+  run(w, 20, C, 0); assert.equal(w.gus.shape, 'TAXI');
+  run(w, 120, () => (w.gus.feet < FLOOR + 40 && !w.gus.away ? C : 0), R); run(w, 40, 0, 0);
+  assert.equal(w.stats.falls.gus, 1); assert.equal(w.gus.shape, null);
+});
+
 test('Edie can stand on the hat, and a lamp lifts her', () => {
   const w = room(); w.edie.card = 'LAMP';
   w.edie.place(420, FLOOR - 84); run(w, 20, 0, 0);
@@ -207,4 +221,9 @@ test('nothing breaks when two people mash every key in twenty odd rooms', () => 
       const bad = w.check(); assert.deepEqual(bad, [], 'room ' + seed + ' tick ' + i);
     }
   }
+});
+
+test('an anvil that has stopped being one by the time it is felt breaks nothing, the game included', () => {
+  let boards; const w = room(o => { boards = o.solid(300, 300, 96, 10, { thin: 3 }); }, 200, 348);
+  assert.ok(!w.gus.shape); w.slam(w.gus, boards, 9); assert.ok(boards.on);
 });

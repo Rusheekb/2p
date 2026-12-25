@@ -1,0 +1,41 @@
+/* The Director: talk, chatter and waiting. */
+'use strict';
+const test = require('node:test'), assert = require('node:assert'), G = require('./load').rules();
+const { C } = G.BTN;
+
+function show(play) {
+  const id = 'test' + Math.random(); G.scene({ id, act: null, title: 'Test', build(w) { w.floor(G.STAGE.floor, [[96, 864]]); w.edie.place(200, G.STAGE.floor); w.gus.place(300, G.STAGE.floor); }, play });
+  const d = new G.Director({ seed: 3 }); d.open(G.sceneAt(id), true); return d;
+}
+const run = (d, n, a, b) => { for (let i = 0; i < n && !d.done; i++) d.step(a || 0, b || 0); };
+
+test('whoever waits for some chatter is let go when it is replaced or hushed', () => {
+  for (const end of [d => d.hush(), d => d.chat([['gus', 'Never mind that.']])]) {
+    let on = false; const d = show(function* (d) { const j = d.chat([['edie', 'This is a very long story.'], ['edie', 'With a second half.']]); d.fork(function* () { yield 20; end(d); }); yield () => j.done; on = true; yield 9999; });
+    run(d, 90); assert.ok(on);
+  }
+});
+
+test('what a script says through the world is heard, and heard once', () => {
+  const got = []; const d = show(function* (d, w) { yield 5; w.emit('pop', { x: 1 }); yield 5; w.emit('pop', { x: 2 }); yield 9999; });
+  for (let i = 0; i < 30; i++) { d.step(0, 0); for (const e of d.events) if (e.kind === 'pop') got.push(e.x); }
+  assert.deepEqual(got, [1, 2]);
+});
+
+test('a line can wait for the player who says it', () => {
+  const d = show(function* (d) { yield* d.when('gus', 'Now, then.'); yield 9999; });
+  run(d, 60); assert.ok(d.lit.gus); assert.equal(d.lines.length, 0);
+  run(d, 6, C, 0); assert.equal(d.lines.length, 0, 'not when the other one presses');
+  run(d, 6, 0, C); assert.equal(d.lines.length, 1); assert.equal(d.lit.gus, null);
+});
+
+test('the drummer waits for the last word, and the House for the drummer', () => {
+  for (const name of ['shot', 'biscuit']) {
+    const d = show(function* (d, w) { d.marks(200, 300); yield* d.closing(name); yield 9999; }), at = {}; const g = G.GAGS[name], first = g.a === 'edie' ? [C, 0] : [0, C], second = [first[1], first[0]]; let said = 0;
+    for (let i = 0; i < 900 && !at.laugh; i++) {
+      const s = d.gag && d.gag.state, press = i % 20 < 2; d.step(press ? (s === 'first' ? first[0] : s === 'second' && d.gag.t > 90 ? second[0] : 0) : 0, press ? (s === 'first' ? first[1] : s === 'second' && d.gag.t > 90 ? second[1] : 0) : 0);
+      for (const e of d.events) { if (e.kind === 'line' && e.text === g.second) said = i; if (e.kind === 'rimshot' || e.kind === 'laugh') at[e.kind] = i; }
+    }
+    assert.ok(said && at.rimshot - said >= 24, name + ': drums on top of the line'); assert.equal(at.laugh - at.rimshot, G.CYMBAL); assert.ok(Math.abs(at.rimshot - said - G.beat(g.second)) < 2);
+  }
+});

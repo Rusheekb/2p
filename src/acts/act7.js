@@ -65,7 +65,7 @@
       d.hint('Just the two of them, then.', 'There’s a rope only he can reach, and a gap only she can get through.', 'Gus: hold ↑ under the rope. Edie: walk under the door and into the thing on the wall.');
       yield () => w.tied; d.sfx('bolt'); d.hint('That’s his way in.', 'Gus can come through now.', 'Gus: let go of the rope and walk right.');
       yield () => both(w, p => p.x > 262);
-      d.hint('They used to go higher than this.', 'Both together, for once.', 'Edie: stand on his hat. Then BOTH press jump at the same moment.');
+      d.hint('They used to go higher than this.', 'Both together, for once.', 'Gus: stand just to the left of the gallery. Edie: get up on his hat. Then BOTH press jump at the same moment.');
       yield 20; d.chat([['edie', 'We used to go higher than this.'], ['gus', 'We used to say Hup.'], ['edie', 'Hup?'], ['gus', 'HUP.', { life: 90 }]]);
       let told = false;
       yield () => { if (!told && w.short >= 3) { told = true; d.chat([['gus', 'On Hup, or AFTER Hup?'], ['edie', 'There’s only ever been one Hup.']]); } return w.flat.t; };
@@ -260,7 +260,7 @@
       for (const p of w.players) { p.x -= dx; p.y -= dy; if (p.at) p.at.x -= dx; for (const q of new Set([p.safe, p.home])) if (q) { q.x -= dx; q.feet -= dy; } }
     }
   }
-  const ride = (id, title, o) => G.scene(Object.assign({ id, act: 7, title, music: 'finish', whip: true, empty: 1, stays: 'hatman', board: d => 'THE FLYING ' + (d.memo.word || 'PUDDING') }, o));
+  const ride = (id, title, o) => G.scene(Object.assign({ id, act: 7, title, music: 'finish', whip: true, brisk: 2, empty: 1, stays: 'hatman', board: d => 'THE FLYING ' + (d.memo.word || 'PUDDING') }, o));
   /* She is on his hat, and he is where he was. */
   const up = (w, x, feet) => { w.gus.place(x, feet, 1); w.edie.place(x, feet - w.gus.h, 1); };
   const edges = w => { w.walls({ tag: 'edge' }); };
@@ -431,7 +431,7 @@
       d.fork(function* () {
         yield () => x() > MOLE[0] + 50; w.blow.due = true; d.hint('That’s a following wind.', 'It isn’t going to stop. Nor are you.', last); yield () => w.blow.on; yield 14;
         d.speak('edie', 'Who’s doing that?', { life: 96, up: -58, at: () => ({ x: tub.x, y: tub.at }) }); yield 84;
-        d.speak('gus', 'Derek. He’s missed his bus.', { life: 140, up: U.shape ? -54 : 0, at: () => ({ x: U.cx, y: U.shape ? U.feet : U.y }) }); w.told = d.tick;
+        d.speak('gus', 'Derek. He’s missed his bus.', { life: 140, side: -1 }); w.told = d.tick;
       });
       yield () => x() > SHORE[1] - 38; w.blow.due = false; tub.cork(w, 3.4, -10.4); d.dim(); d.hint('And that’s dry land.', 'Bring him down on it.', 'Edie: let go of CALL when Gus is over the quay. Both run right.');
       yield () => away(w) && w.told && d.tick - w.told > 80; d.hint(); d.hush();
@@ -520,7 +520,7 @@
       d.glow('gus', 'C', 'hold'); d.hint('It’s only six inches.', 'She’s a very small moon. It’s a very small gutter.', 'Gus: hold CALL. Edie: float over the cab and hold W. Gus: walk right when it’s level.');
       yield () => E.shape === 'MOON'; d.dim(); d.emit('drumroll', { long: true }); yield 24; d.speak('gus', 'Aw.', { mood: 'glad', life: 80 }); first(d, () => Math.abs(E.cx - 458) < 60, 'edie', 'J', 'shine');
       yield () => on(U); d.dim(); d.hint('She’s still up there.', 'Bring her down on the pavement.', 'Edie: float right. Gus: let go. Both stand on the pavement.');
-      yield () => on(E) && on(U); d.hint(); d.hush();
+      yield () => on(E) && on(U); d.hint(); d.hush(); w.solid(GUT[1] - 14, KERB - 500, 8, 500, { skin: 'none' });          // nobody goes back for another look
       d.emit('stopdead', {}); d.band(null); d.light.spotsTo = 1; E.pose = U.pose = 'proud'; yield 150;
       yield* d.voice('hatman', '…I’ll have to think about that one.'); E.pose = U.pose = null; yield 20; d.light.spotsTo = 0;
       yield* d.talk([['edie', 'It didn’t get a laugh.', { mood: 'worry' }], ['gus', 'Give him time.', { mood: 'glad' }]]);

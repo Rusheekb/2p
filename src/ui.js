@@ -9,6 +9,8 @@
       this.game = game; this.open = false;
       this.root = document.getElementById('door'); this.panel = document.getElementById('panel');
       document.getElementById('menu').addEventListener('click', () => this.toggle());
+      /* The second half of a double click is not an answer to whatever has come up under it. */
+      this.panel.addEventListener('click', e => { if (e.detail > 1 && e.target.closest('button')) { e.preventDefault(); e.stopPropagation(); } }, true);
       this.touch(); this.rest();
     }
     /* Nobody has moved the mouse for a while: the arrow and the menu button get out of the way of the picture. */
@@ -16,8 +18,8 @@
       let t = 0; const wake = () => { document.body.classList.remove('resting'); clearTimeout(t); t = setTimeout(() => { if (!this.open && !this.writing && this.game.d.index > 0) document.body.classList.add('resting'); }, 3500); };
       for (const k of ['pointermove', 'pointerdown', 'focusin']) window.addEventListener(k, wake, { passive: true }); wake();
     }
-    toggle(on) { this.open = on === undefined ? !this.open : on; this.root.hidden = !this.open; for (const id of ['house', 'touch']) document.getElementById(id).inert = this.open; document.getElementById('menu').setAttribute('aria-expanded', this.open); this.game.pause(this.open); if (this.open) this.main(); else { G.input.letGo(); document.getElementById('stage').focus(); } }
-    show(title, ...kids) { this.panel.replaceChildren(el('h2', {}, title), ...kids.flat()); const f = this.panel.querySelector('button, input, select'); if (f) f.focus(); this.root.scrollTop = 0; }
+    toggle(on) { G.input.capture = null; this.open = on === undefined ? !this.open : on; this.root.hidden = !this.open; for (const id of ['house', 'touch']) document.getElementById(id).inert = this.open; document.getElementById('menu').setAttribute('aria-expanded', this.open); this.game.pause(this.open); if (this.open) this.main(); else { G.input.letGo(); (this.writing || document.getElementById('stage')).focus(); } }
+    show(title, ...kids) { G.input.capture = null; this.panel.replaceChildren(el('h2', {}, title), ...kids.flat()); const f = this.panel.querySelector('button, input, select'); if (f) f.focus(); this.root.scrollTop = 0; }
     main() {
       const g = this.game, d = g.d, def = d.def || {};
       this.show('The stage door',
@@ -74,14 +76,14 @@
     }
     /* And a gamepad can do the same. */
     pad(m) {
-      const B = G.BTN, home = this.writing ? document.getElementById('write') : this.panel, list = [...home.querySelectorAll('button:not([disabled]), input, select')], a = document.activeElement, i = list.indexOf(a), go = by => { const n = list[(i + by + list.length) % list.length]; if (n) n.focus(); };
+      const B = G.BTN, home = this.open ? this.panel : document.getElementById('write'), list = [...home.querySelectorAll('button:not([disabled]), input, select')], a = document.activeElement, i = list.indexOf(a), go = by => { const n = list[(i + by + list.length) % list.length]; if (n) n.focus(); };
       if (a && a.type === 'range' && m & (B.L | B.R)) { a.value = +a.value + (m & B.R ? 10 : -10); a.dispatchEvent(new Event('input')); return; }
       if (a && a.tagName === 'SELECT' && m & (B.L | B.R)) { a.selectedIndex = (a.selectedIndex + (m & B.R ? 1 : -1) + a.options.length) % a.options.length; a.dispatchEvent(new Event('change')); return; }
       if (m & (B.B | B.R)) go(1); else if (m & B.L) go(-1); else if (m & (B.C | B.J) && i >= 0 && a.type !== 'text') a.click();
     }
     touch() {
       const box = document.getElementById('touch'); let on = false;
-      window.addEventListener('touchstart', () => { if (on) return; on = true; box.hidden = false; document.body.classList.add('touching'); }, { passive: true });
+      window.addEventListener('touchstart', () => { if (on) return; on = true; box.hidden = false; document.body.classList.add('touching'); G.input.used = ['touch', 'touch']; this.game.size(); }, { passive: true });
       for (const b of box.querySelectorAll('button')) {
         const seat = +b.dataset.seat, bit = G.BTN[b.dataset.act];
         const set = v => e => { e.preventDefault(); if (v) { G.input.touch[seat] |= bit; G.audio.start(); } else G.input.touch[seat] &= ~bit; b.classList.toggle('on', v); };
@@ -91,11 +93,15 @@
     /* A line of writing, for the cards that ask for one. Returns nothing: calls back with the text. */
     write(o) {
       const box = document.getElementById('write'), input = el('input', { type: 'text', maxlength: o.max || 24, 'aria-label': o.label || 'Write here', autocomplete: 'off', spellcheck: 'false' }); input.value = o.value || '';
-      const done = v => { box.hidden = true; box.replaceChildren(); G.input.letGo(); document.getElementById('stage').focus(); this.writing = false; o.done(String(v || '').trim().slice(0, o.max || 24)); };
-      this.writing = true;
-      box.replaceChildren(el('p', { class: 'ask' }, o.ask), o.note ? el('p', { class: 'dim' }, o.note) : null, el('form', { onsubmit: e => { e.preventDefault(); if (input.value.trim()) done(input.value); } }, input, el('button', { type: 'submit' }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));
+      const done = v => { this.unwrite(); document.getElementById('stage').focus(); o.done(String(v || '').trim().slice(0, o.max || 24)); };
+      this.writing = input;
+      /* Somebody is still leaning on CALL when the card comes up. That is not writing. */
+      input.addEventListener('keydown', e => { if (e.repeat && e.code === 'Enter' || !input.value.trim() && (e.repeat || e.code === 'Space')) e.preventDefault(); });
+      box.replaceChildren(el('p', { class: 'ask' }, o.ask), ...(o.note ? [el('p', { class: 'dim' }, o.note)] : []), el('form', { onsubmit: e => { e.preventDefault(); if (input.value.trim()) done(input.value); } }, input, el('button', { type: 'submit' }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));
       box.hidden = false; setTimeout(() => input.focus(), 30);
     }
+    /* The card goes away with nothing written on it: they have gone to another scene. */
+    unwrite() { if (!this.writing) return; const box = document.getElementById('write'); box.hidden = true; box.replaceChildren(); this.writing = null; G.input.letGo(); }
   }
   G.UI = UI; G.el = el;
 })(globalThis.G = globalThis.G || {});

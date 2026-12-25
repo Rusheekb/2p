@@ -68,7 +68,7 @@ The tools want [Playwright](https://playwright.dev) and a Chromium for it.
 node tools/evening.js
 ```
 
-Plays the whole evening in a real browser with real key presses, from the first ring to the last window.
+Plays the whole evening on the page itself, in a browser, by sending it key events, from the first ring to the last window.
 
 ```bash
 node tools/film.js 2.3 out.png auto:8

@@ -866,15 +866,6 @@
   /* ---- odds and ends the scenes ask for ---- */
   /* Somebody in a tall hat is about to say something. */
   A.tall = (r, k) => { if (k <= 0.01) return; const c = r.c, g = c.createRadialGradient(716, 470, 6, 716, 470, 84); g.addColorStop(0, `rgba(255,214,140,${0.5 * k})`); g.addColorStop(1, 'rgba(255,214,140,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(620, 440, 190, 100); c.restore(); };
-  /* Miss Cue holds her cards up in front of the boards. In this act that is where the feet are, and the next bale,
-     so here she stands in the stalls and holds them underneath. */
-  A.stoop = v => { v.cueWas = v.cueUp; v.cueUp = 0; };
-  A.cue = (v, d) => {
-    const u = v.cueUp = v.cueWas || 0; if (u <= 0.01) return;
-    const c = v.c, h = G.props.layout(c, v.cueText, 15.6 * v.textScale, 330).h + 22, low = Math.min(h - 3, 101), cut = F + 27 + low;
-    c.save(); c.translate(0, (1 - ease.back(u)) * 124); c.fillStyle = PAL.ink; c.fillRect(470, cut, 20, 160); c.fillStyle = PAL.crimson; c.fillRect(469, cut, 22, 5);
-    c.translate(0, low); v.cueUp = 1; v.missCue(d); c.restore(); v.cueUp = u;
-  };
   /* The keys that turn a card over, under the card. */
   A.turning = (r, s) => {
     const c = r.c; for (const [i, id, x] of [[0, 'edie', 32], [1, 'gus', S.W - 32]]) {

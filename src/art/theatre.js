@@ -137,7 +137,7 @@
     welcome(kind) { if (!this.regulars.includes(kind)) this.regulars.push(kind); }
     step(dt) {
       this.t += dt; this.energy *= Math.pow(0.978, dt); this.claps *= Math.pow(0.985, dt);
-      for (const s of this.seats) { s.hop *= Math.pow(0.975, dt); const gone = s === this.tall ? this.regulars.includes('hatman') || this.empty > 2 : s.d < this.empty; s.here = approach(s.here, gone ? 0 : 1, 0.018 * dt); }
+      for (const s of this.seats) { s.hop *= Math.pow(0.975, dt); const gone = s === this.tall ? this.regulars.includes('hatman') || this.empty > 2 : s.d < this.empty || (this.regulars.some((k, i) => Math.abs(s.x - 268 - i * 106) < 24)); s.here = approach(s.here, gone ? 0 : 1, 0.018 * dt); }
       for (const k of this.regulars) this.here[k] = approach(this.here[k] === undefined ? 1 : this.here[k], this.gone.includes(k) ? 0 : 1, 0.014 * dt);
     }
     draw(c, lit) {

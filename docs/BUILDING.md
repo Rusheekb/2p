@@ -27,6 +27,8 @@ World units are 960 × 540. `G.STAGE = { x: 96, y: 40, w: 768, h: 384, r: 864, f
 | Weighs | 1 | 2 |
 | Steps up | 7 | 9 (and heaves himself on to about 28 out of a hop) |
 
+Nobody steps up on to a `oneway` ledge, however low: they walk past it and have to jump.
+
 - **Edie, widest gap:** 206 on the level, 220 to a floor 40 lower, 236 to one 90 lower. **Up:** 98 to a one-way ledge, 111 on to a solid corner. Off his hat: 182 and 195, and up to 234 if he hops as she jumps. Off lamp-Gus: 294 and 307. Off the roof of a moving cab she clears 440 to 550.
 - **Gus, widest gap:** 88, so a pothole is 96 or more. Stairs for him are at most 28 high and at least 40 deep, or he sticks. A cab spans 108 and falls into 112.
 - **To stop Edie:** a wall of 120, 240 where Gus can stand beside it, or a gap of 250. No gap is a wall while Gus can be a TAXI under her, so give nobody a word that has no job in the scene.
@@ -45,7 +47,7 @@ World units are 960 × 540. `G.STAGE = { x: 96, y: 40, w: 768, h: 384, r: 864, f
 | FEATHER | 92 × 18, falls 0.95 a tick, steers 2.3, two puffs (↑), wind moves it; its top holds Edie, but it sinks faster with her on it | 42 × 12, falls 0.72, steers 2.7 |
 | MOON | 84 × 84, climbs to y 104 and stays there, moves 2.1, ↑ shines (`p.lean` 0 to 1) | 34 × 34, the same but tiny |
 
-A held word lasts exactly as long as the key. The word flies for 6 ticks. **Two calls that start within 30 ticks of each other burst: beep, beep, beep**, and both are mute for 24 ticks. The beeps mean "you both spoke at once" and nothing else, ever. Velvet between the caller's mouth and the partner: a new word never gets through, and one already held is lost after 20 ticks. A new word: `G.word(NAME, { how, does, tint, gus: {…}, edie: {…} })`; a new way of moving: `G.Player.prototype.<how> = function (pad, hit) {…}` in your own act file; its costume: `G.costumes.NAME = { draw(c, who, p, st) {…} }` in your art file; its card picture falls out of the costume, or set `G.CARDART.NAME = (r, mate, c) => {…}`. A word may be another size in one scene only: `w.sizes.SHEEP = { gus: {…} }` in `build`.
+A held word lasts exactly as long as the key. The word flies for 6 ticks. **Two calls that start within 30 ticks of each other burst: beep, beep, beep**, and both are mute for 24 ticks. So do two quick taps, if the second comes within 14 ticks of the first. The beeps mean "you both spoke at once" and nothing else, ever. Velvet between the caller's mouth and the partner: a new word never gets through, and one already held is lost after 20 ticks. A new word: `G.word(NAME, { how, does, tint, gus: {…}, edie: {…} })`; a new way of moving: `G.Player.prototype.<how> = function (pad, hit) {…}` in your own act file; its costume: `G.costumes.NAME = { draw(c, who, p, st) {…} }` in your art file; its card picture falls out of the costume, or set `G.CARDART.NAME = (r, mate, c) => {…}`. A word may be another size in one scene only: `w.sizes.SHEEP = { gus: {…} }` in `build`.
 
 ## 3. A scene
 
@@ -70,6 +72,7 @@ Everything else a scene may say about itself:
 | `board` | The name board: words, `' '` for blank, or `d => …` |
 | `cut: true` | Straight in, without the scenery change |
 | `whip: true` | The change is a fast one, sideways, and nobody lets go (the taxi ride) |
+| `brisk: 2` | The prompter's cards come twice as fast |
 | `cards: false` | No word cards on the pillars |
 | `young: true` | They are seven |
 | `dress: 'name'` | Other puppets for the two of them: `G.DRESS.name = who => puppet`, with `update(p, dt, view)`, `draw(c, x, y, p)` and `hand(p)` like `Puppet` in `src/art/people.js`. `G.DRESS.name.peep = (c, who, x, y, s, st) => {…}` is the face they show inside a costume |
@@ -77,7 +80,7 @@ Everything else a scene may say about itself:
 | `empty: 1`, `stays: 'hatman'`, `hat: 1` | An empty House; who is still in it; the hat left on a seat |
 | `dark`, `foot`, `tone`, `penny` | The light it opens in; the colour of the dark; how far the colour has drained away |
 | `music`, `level`, `speed`, `muffle`, `beds: { rain: 0.4 }` | The band, how loud and fast, heard through a wall or not, and the noises that go on underneath |
-| `keysAt: { edie: { x, y }, gus: { x, y } }` | A fixed place for their lit keys |
+| `keysAt: { edie: { x, y }, gus: { x, y } }` | A fixed place for their lit keys. Without it they hang over the owner's head, or at their feet if there is no room or the other one's face is there |
 | `at: 7.5` | Its place in the running order, when that is not simply its number |
 | `save: false`, `last: true` | "Go on" does not bring anybody back here; the evening is over |
 | `after(view, d)`, `edge(view, d, dt)` | Draw over everything; draw somebody sitting on the front of the stage |
@@ -90,15 +93,16 @@ Everything else a scene may say about itself:
 
 ### What the director can do
 - **Cards and keys:** `d.cards(edieWord, gusWord)`; `d.glow(who, 'C' | 'J' | 'B' | 'LR', 'note')` lights a key over somebody's head, `d.dim()` puts them all out. Use a lit key for a *first time*, never as a crutch.
-- **Talk:** `yield* d.talk([['gus', 'Same hat.'], 20, ['edie', 'DO you.', { mood: 'smug' }]])` stops for it (the players can still move). `d.chat([...])` talks over play; a new chat replaces the old; `d.hush()` ends it. `yield* d.when('gus', 'You could have written.')` lights his key and waits: the line is said when he presses it. **Nobody should go fifteen seconds without a key to press**, and long talk is the usual culprit. `d.speak(who, text, { life, mood, at: { x, y }, big, up })` is one line. `d.heckle(who, text)` is a voice from the House. Moods: plain glad laugh shout worry sad shut smug. A WORD IN CAPITALS is set in fat type.
+- **Talk:** `yield* d.talk([['gus', 'Same hat.'], 20, ['edie', 'DO you.', { mood: 'smug' }]])` stops for it (the players can still move). `d.chat([...])` talks over play; a new chat replaces the old; `d.hush()` ends it. `yield* d.when('gus', 'You could have written.')` lights his key and waits: the line is said when he presses it. **Nobody should go fifteen seconds without a key to press**, and long talk is the usual culprit. `d.speak(who, text, { life, mood, at: { x, y }, big, up, side })` is one line. `d.heckle(who, text)` is a voice from the House. A balloon hangs over the speaker's head and goes where they go. It moves up out of the way of another one and of the other player's face, and to one side, tail and all, when there is no room above: `side: -1` asks for the left. Only give it a place (`at`, a point or a function; `up`) if the pictures show that you must; `at() { return { x, y, push: 80 } }` keeps the tail at (x, y) and hangs the balloon 80 to the right of it; `{ x, y, side: -1 }` puts it on the left of the point, for a voice that comes through a door. Moods: plain glad laugh shout worry sad shut smug. A WORD IN CAPITALS is set in fat type.
 - **Staging:** `d.still(true)` takes the keys away (for a second or two, no more); `yield* d.walk(who, x)`; `d.face(1, -1)`; `p.pose = 'offer'` (sit shrug wave shoes proud limp laugh offer phone reach stiff hide). `p.sunk = 20` says that they are sitting that much lower than they stand: balloons and lit keys come down with them, and they bow from the waist.
-- **House and noises:** `d.laugh(0.3 … 1)`, `d.clap(…)`, `d.emit('cough' | 'rimshot' | 'drumroll')`, `d.sfx('name', { x })`, `d.freeze(5)`, `d.emit('jolt', { size: 4 })`, `d.band(piece, { level })`. List every `sfx` name you invent in your report, with a few words on how it should sound.
+- **The House laughs when the line is over.** `d.laugh(0.6, 'You’re a LAMP!')` lets that line finish first; `d.laugh(0.4, 16)` waits sixteen ticks, which is right after a bump. In a `talk` or a `chat`, put `() => d.laugh(0.4, 'It WAS.')` in front of the line.
+- **House and noises:** `d.laugh(0.3 … 1, after)`, `d.clap(…)`, `d.emit('cough' | 'rimshot' | 'drumroll')`, `d.sfx('name', { x })`, `d.freeze(5)`, `d.emit('jolt', { size: 4 })`, `d.band(piece, { level })`. A new `sfx` name needs a noise of its own in `src/core/foley.js`; `node tools/listen.js scene ID` says which are missing.
 - **Light:** `d.light.darkTo`, `footTo`, `spotsTo`, `pennyTo`.
-- **Hints:** `d.hint('a nudge', 'a clearer nudge', 'the answer')` starts the clock again (55, 95, 140 seconds); `d.hint()` clears it. Each card stays up for as long as it takes to read and goes down again; the last one comes back every 45 seconds. **Every stretch of play has one.** The third says exactly which player presses what. Write the usual keys (W, S, ↑, ↓): the card shows whatever they are really bound to.
+- **Hints:** `d.hint('a nudge', 'a clearer nudge', 'the answer')` starts the clock again (55, 95, 140 seconds); `d.hint()` clears it. Each card stays up for as long as it takes to read and goes down again; the last one comes back every 45 seconds. It is held up below the stage, in front of the House, and hides nothing that matters. **Every stretch of play has one.** The third says exactly which player presses what. Write the usual keys (W, S, ↑, ↓): the card shows whatever they are really bound to.
 - **The end of a scene:** `d.marks(edieX, gusX, edieY, gusY)` then `yield* d.closing('couch')`. Marks 138 to 146 apart, the right-hand one at or left of x 800, with 120 clear above them.
 - **Holding what is not a word:** a scene that wants CALL held for something else (the planks in 7.2) sets `w.holds = who => …`, so that a press-on, press-off key stays on for it.
 - **The rest:** `d.pop('card text')`, `yield* d.secret('gus', { ask, lead, list, foot })`, `yield* d.write({ ask, list, max })`, `yield* d.card('notice', { title, text })`, `yield* d.number(2, 'Rooms to Let', 'No cats.')`, `yield* d.curtainDown()`, `d.regular('landlady')` (hatman, landlady, mother, nine, teacher), `d.fork(function* () {…})` for things that go on in the background, `d.until(test, limitTicks)`, `G.times(n)` ("three times").
-- **Memory of the evening:** `d.memo` (word, told, front, special, regulars, notes, half) and `w.stats` (falls, covers, dropped, bows, calls, honks, beeps, gags, perfect), carried from scene to scene.
+- **Memory of the evening:** `d.memo` (word, told, front, special, regulars, notes, half) and `w.stats` (falls, covers, bows, calls, honks, beeps, gags, perfect), carried from scene to scene.
 
 ### What the world can build
 - `w.floor(y, [[x0, x1], …])` with holes between; `w.walls()`; `w.solid(x, y, w, h, o)`; `w.ledge(x, y, w)` (stand on it, jump up through it); `w.ramp(x0, y0, x1, y1)`.
@@ -106,7 +110,7 @@ Everything else a scene may say about itself:
 - `w.moveSolid(s, dx, dy)` carries whoever is on it. `w.drop(s)` removes it. `w.on(s)`, `w.load(s)` (weight, counting hats).
 - `w.winds.push({ on, x, y, w, h, fx, fy, lee(p, w) {…} })`: moving air; `lee` returns true for somebody sheltered. Wind never pushes anybody faster than 4.
 - `w.sky` (where moons hang), `w.moonride = true` (a moon normally carries nobody), `w.returnTo = p => ({ x, feet })`, `w.onFall = p => …`, `w.hush = true` (calls cannot burst), `w.sees(x, y)`, `w.hears(p, q)`.
-- Anything else is a thing: `w.add({ layer: 'mid', step(w) {}, late(w) {}, bow(w, p) {}, draw(r) {}, over(r) {}, glow(r) {}, light(r) {} })`. Layers: `back`, `mid`, `front`, `top`. `glow` is drawn over the dark. `light` returns pools of light: `{ x, y, r }`. Those are the names the World looks for (with `bow`, `layer` and `gone: true`, which removes it), so call your own flags something else.
+- Anything else is a thing: `w.add({ layer: 'mid', step(w) {}, late(w) {}, bow(w, p) {}, draw(r) {}, over(r) {}, glow(r) {}, light(r) {} })`. Layers: `back`, `mid`, `front`, `top`. `glow` is drawn over the dark. `light` returns pools of light: `{ x, y, r }`. Those are the names the World looks for (with `bow`, `layer` and `gone: true`, which removes it), so call your own flags something else. `late(w)` runs after everybody has moved, and is the place to look through `w.events`; an event sent from there is heard only by things that were added after this one.
 - Ready-made: `G.Card` (a word lying about; `swap: true` changes it for yours), `G.Hands` (bow to lay your card down; `spot(w, p)` says where that is allowed), `G.Tassel` (`only: 'gus'` at floor − 108, or `only: 'edie'` at floor − 72), `G.Plate`, `G.Mover` (doors, lifts: set `.to` to 0 or 1), `G.Switch`, `G.Sign`, `G.Prop`, `G.Extra` (somebody else on the stage: `x, feet, to, speed, face, mood`).
 
 ## 4. Drawing
@@ -127,9 +131,11 @@ A.kettle = (r, o) => put(r.c, keep('act2/kettle', () => bake(-20, -36, 40, 38, k
 - A set: `G.SETS.house = { cloth() { return X.cloth('house', (k, c) => {…}); }, back(r, d) {}, front(r) {}, glow(r) {} }`. Helpers: `X.sky`, `X.cloud`, `X.terrace`, `X.shop`, `X.windowPane`. Cloths are paler than the actors, so actors always stand out. Leave the area behind the action calm.
 - In a drawing `r.c` is the canvas, `r.t` the time in ticks, `r.world`, `r.d`, `r.pos(thing)` a smooth position. Move a picture with `put(c, picture, x, y, { turn, sx, sy, alpha })`; never re-bake it every frame.
 - Effects: `r.puff(x, y, n, size)`, `r.burst(x, y, radius, tint)`, `r.shards(x, y, n, size)`, `r.jolt(n)`; from the rules, `d.emit('puff', { x, y, n })` and `d.emit('burst', { x, y, r })`.
-- Text people must read is at least 15 units high. No flashing faster than three times a second.
+- The costumes of the closing jokes are in `src/art/guises.js`, and so is the table of how tall each one is (`TALL`): that is where the balloon hangs.
+- Text people must read is at least 15 units high. `G.props.layout` breaks it into lines of about the same length. No flashing faster than three times a second.
 - Never change the game from a drawing. Ease with `r.dt`, not with a counter: a drawing may happen twice in a tick or not at all.
 - Pictures that nothing has used since the act before last are thrown away, so a drawing may be made again. It must come out the same.
+- A machine that cannot draw forty pictures a second is given fewer dots, by itself (`keepUp` in `src/main.js`). So count on units, never on pixels of the canvas.
 
 ### Sound
 
@@ -156,9 +162,9 @@ The game never waits for a sound, and a drawing never makes one. Everything is w
 `tests/acts/actN.bots.js` exports `{ '2.1': { *edie(me, w, d) {…}, *gus(me, w, d) {…} }, … }`. Each yields the keys it is holding, once a tick: `yield R | J`. `K` has habits to borrow: `K.to(me, x)`, `K.run(me, w, x)` (jumps holes), `K.wait(n, keys)`, `K.until(test, keys, limit)`, `K.tap(key)`, `K.mount(me, w, gus)`, `K.toward(me, x)`. Taking marks, answering closing jokes and pressing through cards is done for you; pressing a lit key in the middle of play is not.
 
 - `node --test tests/acts/act2.test.js` sits through every scene with both, then with each of them missing. `TELL=1` prints how long each took.
-- `node tools/film.js 2.1 out.png` acts the scene out in the real page and takes eight pictures. `node tools/film.js 2.1 out.png 60,400,say:china` picks the moments; `--big` looks closely. Then **look at the pictures**. Most faults are only visible there: words over faces, a prop cut off, somebody standing a foot above a table, a joke hidden behind a balloon.
+- `node tools/film.js 2.1 out.png` acts the scene out in the real page and takes eight pictures. `node tools/film.js 2.1 out.png 60,400,say:china,+20` picks the moments; `--big` looks closely; `--ask` leaves a card up that wants something typed. Then **look at the pictures**. Most faults are only visible there: words over faces, a prop cut off, somebody standing a foot above a table, a joke hidden behind a balloon.
 - Write cheat bots too: what if she never calls, he rides, they both stand on the lift?
-- `node tools/evening.js` plays the whole evening in the real page with real key events, and stops at the first thing that goes wrong; `node tools/evening.js 2.1 3.1` plays one act. It is the only test in which each scene starts from whatever the one before it left behind.
+- `node tools/evening.js` plays the whole evening on the page itself, by key events, and stops at the first thing that goes wrong; `node tools/evening.js 2.1 3.1` plays one act. It is the only test in which each scene starts from whatever the one before it left behind.
 
 ## 7. Before you call it done
 
@@ -166,5 +172,5 @@ The game never waits for a sound, and a drawing never makes one. Everything is w
 - [ ] Every scene filmed and looked at: start, middle, each new idea, each joke, the end. No page errors.
 - [ ] Every stretch has three hints, and the third is right.
 - [ ] Tried to break it: fall at the worst moment, let go early, call at the same time, walk away, stand in the door.
-- [ ] Lines match `SCRIPT.md` word for word, or the report says what changed and why.
-- [ ] No edits outside your act's four files. Engine problems go in the report, with the smallest fix you can suggest.
+- [ ] Lines and hints match `SCRIPT.md` word for word. If the game is better, change the script.
+- [ ] An act stays in its own four files. If the engine is at fault, mend the engine, not the act.

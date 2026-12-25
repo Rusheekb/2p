@@ -23,6 +23,8 @@
     school: { a: 'gus', first: 'You’re a ROAD.', one: 'ROAD', second: 'You’re a CHICKEN.', two: 'CHICKEN', quiet: true },
     dish: { a: 'edie', first: 'You’re a DISH.', one: 'DISH', second: 'You’re a SPOON.', two: 'SPOON' },
   };
+  /* How long the drummer waits once a line like this has begun: until the last word is out. The House laughs with his cymbal, CYMBAL ticks later. */
+  G.beat = line => G.util.clamp(Math.round(line.length * 2.9) - 12, 24, 90); G.CYMBAL = 14;
   /* What Gus forgot. Edie's player chooses it in the wings after act 1. */
   G.FLYING = ['PUDDING', 'PIANO', 'HADDOCK', 'TROUSERS', 'SNOWMAN'];
 })(globalThis.G = globalThis.G || {});

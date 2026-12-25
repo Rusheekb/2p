@@ -1137,6 +1137,9 @@
     },
   };
   for (const n of ['PUDDING', 'PIANO', 'HADDOCK', 'TROUSERS', 'SNOWMAN']) C['FLY_' + n].deck = DECK;
+  /* How tall they are, for the balloons and the lit keys that hang over them. */
+  const TALL = { MAT: 31, ROAD: 38, BIRD: 40, MOUSE: 45, HAM: 45, BALL: 47, POND: 47, BISCUIT: 47, FLY: 50, CAT: 51, JAR: 51, KETTLE: 51, DRIP: 52, STORM: 54, POTATO: 61, CHICKEN: 64, SPOON: 72, COUCH: 80, FISH: 81, CANNON: 85, POT: 86, CHEESE: 92, TUREEN: 101, SHIP: 104, DISH: 111, WORM: 119, MUG: 121, TEACUP: 123, BLANKET: 129, EGG: 129, DOOR: 131, PYJAMAS: 132, DEER: 134 };
+  G.guiseTall = name => TALL[name] || 96;
 
   /* Draw whoever it is as whatever they have been called, the way G.costume does. */
   G.guise = (c, p, x, y, st) => {

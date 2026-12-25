@@ -25,9 +25,9 @@
     d.still(false); yield () => w.edie.cx > 868 && w.gus.cx > 850;
     d.exit = 0; yield* d.black(26);
   }
-  /* Two crosses of tape, and then nobody moves till they have said it. */
+  /* Two crosses of tape, and then nobody moves till they have said it. If they got there quicker than their own talk, it is let finish. */
   function* stand(d, w, ex, gx, face) {
-    d.marks(ex, gx); yield* d.onMarks(); d.marksAt = null; d.hush(); d.still(true); if (face) d.face(face[0], face[1]); yield 14;
+    d.marks(ex, gx); yield* d.onMarks(); d.marksAt = null; d.still(true); if (face) d.face(face[0], face[1]); yield () => !d.jobs.some(j => j.chat); yield 14;
   }
 
   wings('w1', 1.9, {

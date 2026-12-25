@@ -297,7 +297,7 @@
       } else if (hy) {
         if (!this.shape && this.nudge(hy)) return;
         this.vy = 0; this.rising = false;
-        w.emit('bonk', { who: this.id });
+        if (fell < -0.5) w.emit('bonk', { who: this.id });
       } else if (g0) {
         if (this.vy >= 0) { const v = this.vy; this.leave(); this.vy = Math.max(this.vy, v); } else this.ground = null;
       }

@@ -52,5 +52,5 @@ function* nine(me, w, d) {
 }
 
 const pair = f => ({ edie: f, gus: f });
-module.exports = { '4.1': pair(job), '4.2': pair(job), '4.3': pair(nine), memo: { special: 'KEITH', half: 'small' } };
+module.exports = { '4.1': pair(job), '4.2': pair(job), '4.3': pair(nine), memo: { regulars: ['hatman', 'landlady', 'mother'], special: 'KEITH', half: 'small' } };
 Object.defineProperty(module.exports, 'pace', { value: pace });

@@ -26,6 +26,7 @@
   const CHANGE = 74;                  // ticks for one set to fly out and the next to fly in
   const WHIP = 44;                    // and for one to be snatched away sideways, while they run on the spot
   const HINTS = [55 * 60, 95 * 60, 140 * 60], AGAIN = 45 * 60;
+  const TIPS = { quick: 'Next time, make them WAIT for it.', perfect: 'Hear that? You made them wait.', late: 'Not THAT long.' };
 
   class Director {
     constructor(opts) {
@@ -144,7 +145,7 @@
       o = o || {};
       const life = o.life || Math.round(58 + text.length * 2.7);
       this.lines = this.lines.filter(n => n.who !== who);
-      const n = { who, text, t: 0, life, mood: o.mood || 'plain', at: o.at || null, big: !!o.big, up: o.up || 0, dots: text === '…' };
+      const n = { who, text, t: 0, life, mood: o.mood || 'plain', at: o.at || null, big: !!o.big, up: o.up || 0, side: o.side || 0, dots: text === '…' };
       this.lines.push(n);
       this.emit('line', { who, text, mood: n.mood });
       const p = this.world[who]; if (p && o.mood) p.mood = o.mood; else if (p) p.mood = 'plain';
@@ -159,26 +160,31 @@
     *voice(who, text, o) { const n = this.heckle(who, text, o); yield Math.round(n.life * 0.92); }
     *say(who, text, o) { const n = this.speak(who, text, o); yield Math.max(8, Math.round(n.life * (o && o.over ? 0.55 : 0.92))); if (this.world[who] && (!o || !o.keep)) this.world[who].mood = 'plain'; }
     /* A run of lines, back and forth: talk([['edie', 'Nice hat.'], ['gus', 'Same hat.', { mood: 'glad' }]]) */
-    *talk(list) { for (const x of list) { if (typeof x === 'number') yield x; else yield* this.say(...x); } }
+    *talk(list) { for (const x of list) { if (typeof x === 'number') yield x; else if (typeof x === 'function') x(this); else yield* this.say(...x); } }
     /* A line that waits for the player who says it: when they press CALL, and not before. */
     *when(who, text, o) { this.glow(who, 'C'); yield () => this.hit(who, C); this.lit[who] = null; yield* this.say(who, text, o); }
     /* The same as talk, but over the top of play. */
-    chat(list) { const me = this; this.jobs = this.jobs.filter(j => !j.chat); const j = this.fork(function* () { yield* me.talk(list); }); j.chat = true; return j; }
+    chat(list) { const me = this; for (const q of this.jobs) if (q.chat) q.done = true; this.jobs = this.jobs.filter(j => !j.chat); const j = this.fork(function* () { yield* me.talk(list); }); j.chat = true; return j; }
     /* Quiet, please: whatever was being said, stop. */
-    hush() { this.lines = []; this.jobs = this.jobs.filter(j => !j.chat); }
+    hush() { this.lines = []; for (const j of this.jobs) if (j.chat) j.done = true; this.jobs = this.jobs.filter(j => !j.chat); }
 
     cards(e, g) { for (const p of this.world.players) if (!p.call) p.key = false; this.world.edie.card = e || null; this.world.gus.card = g || null; this.emit('cards', { edie: e, gus: g }); }
     glow(who, key, note) { this.lit[who] = key ? { key, note: note || '' } : null; }
     dim() { this.lit = { edie: null, gus: null }; }
     still(on) { for (const p of this.world.players) p.still = !!on; }
     *walk(who, x, o) {
-      const p = this.world[who], me = this; let n = 0;
+      const p = this.world[who]; let n = 0;
       p.steer = q => { const d = x - q.cx; return Math.abs(d) < (q.id === 'gus' ? 5 : 6) ? 0 : d > 0 ? R : L; };
-      yield () => (Math.abs(p.cx - x) < 8 && Math.abs(p.vx) < 0.8) || ++n > 420;
-      p.steer = null; if (o && o.face) p.face = o.face; void me;
+      yield () => !p.away && ((Math.abs(p.cx - x) < 8 && Math.abs(p.vx) < 0.8) || ++n > 420);
+      p.steer = null; if (Math.abs(p.cx - x) >= 8) p.x = x - p.w / 2;          // the scene is waiting: he is there now, whatever was in the way
+      if (o && o.face) p.face = o.face;
     }
     face(e, g) { if (e) this.world.edie.face = e; if (g) this.world.gus.face = g; }
-    laugh(size) { this.emit('laugh', { size: size || 0.5 }); }
+    /* `after` is a number of ticks, or the line they are laughing at: then they let it finish. */
+    laugh(size, after) {
+      const n = typeof after === 'string' ? G.beat(after) + G.CYMBAL : after || 0, go = () => this.emit('laugh', { size: size || 0.5 });
+      if (n) this.fork(function* () { yield n; go(); }); else go();
+    }
     clap(size) { this.emit('clap', { size: size || 0.5 }); }
     freeze(n) { this.frozen = n; }
     /* Tell the band to play something else, or the same thing harder: band('sea', { level: 0.4 }). */
@@ -190,18 +196,22 @@
        hint('nudge', 'more', 'everything'): Miss Cue shows one card at a time, if nothing has moved on.
        Her card stands in front of the stage, so it comes down again once there has been time to read it.
        The last one comes back every so often. */
-    hint(...cards) { this.cue = cards.length ? cards : null; this.cueT = this.cueLevel = this.cueFor = this.cueNext = 0; }
+    hint(...cards) { this.cue = cards.length ? cards : null; this.cueT = this.cueLevel = this.cueFor = this.cueNext = this.cueBack = 0; }
     prompter() {
       if (!this.cue) return;
-      this.cueT += this.help.hints; if (this.cueFor > 0) this.cueFor--;
+      this.cueT += this.help.hints * (this.def.brisk || 1); if (this.cueFor > 0) this.cueFor--;
       const n = this.cueT > HINTS[2] ? 3 : this.cueT > HINTS[1] ? 2 : this.cueT > HINTS[0] ? 1 : 0;
       if (n <= this.cueLevel && !(n === 3 && this.cueT > this.cueNext)) return;
-      this.cueLevel = n; this.cueNext = this.cueT + AGAIN; this.cueFor = 1; this.cueFor = 180 + 4 * this.cueText.length; this.emit('cue', { level: n });
+      this.cueLevel = n; this.cueNext = this.cueT + AGAIN; this.cueFor = 1; this.cueFor = 180 + 4 * this.cueText.length; if (this.cueText) this.emit('cue', { level: n });
+      /* The whole answer has been up twice, and it did not help. There is a door. */
+      if (n === 3 && ++this.cueBack === 3 && this.def.act && !this.def.bare) this.pop(`Not tonight? ${this.door()}. You can skip this one. Nobody will mention it.`, 420);
     }
+    door() { return G.input ? G.input.door() : 'Press ESC'; }
     /* A card that comes up at once, says one thing, and goes. */
     pop(text, life) { this.flash = { text, t: 0, life: life || 200 }; this.emit('cue', { level: 1 }); }
     get cueText() { if (this.flash) return this.flash.text; return this.cue && this.cueLevel && this.cueFor > 0 ? this.cue[Math.min(this.cueLevel, this.cue.length) - 1] : ''; }
-    ask() { this.cueNext = 0; this.cueT = Math.max(this.cueT, HINTS[Math.min(this.cueLevel, 2)] + 1); }
+    /* A first card may be blank: she has seen it, and says nothing yet. Whoever asks gets the next one. */
+    ask() { let n = Math.min(this.cueLevel, 2); while (n < 2 && this.cue && this.cue[n] === '') n++; this.cueNext = 0; this.cueT = Math.max(this.cueT, HINTS[n] + 1); }
 
     /* The first time anybody falls: a bow covers for them. The one below waits long enough for it to be read. */
     teachBow(who) {
@@ -219,11 +229,15 @@
       yield () => { if (this.ready('edie') && this.ready('gus') && !this.world.edie.call && !this.world.gus.call) n++; else n = 0; return n > 14; };
     }
 
+    /* Miss Cue on the art of it. She says each of these once, and only after it has happened. */
+    timing(how) { const seen = this.memo.tips || (this.memo.tips = {}); if (seen[how] || !this.help.hints) return; seen[how] = true; this.pop(TIPS[how], 190); }
+
     /* ---- the joke at the end ----
        One line each. The second player decides how long to wait. */
     *closing(name) {
       const g = G.GAGS[name], w = this.world, a = g.a, b = a === 'edie' ? 'gus' : 'edie';
-      const mk = this.marksAt; this.hint();
+      const mk = this.marksAt, N = { edie: 'Edie', gus: 'Gus' };
+      this.hint('Two crosses of old tape.', 'That’s where the joke goes.', 'Each of you: walk to your own cross, let go of everything, and stand still.');
       yield* this.onMarks();
       this.still(true); this.jobs = []; this.hush();
       for (const p of w.players) { p.bow = 0; p.mood = 'plain'; p.guise = null; }
@@ -232,7 +246,7 @@
       this.gag = { name, a, b, state: 'wait', t: 0 };
       this.emit('drumroll', {}); yield 26;
       for (;;) {
-        this.glow(a, 'C'); this.gag.state = 'first';
+        this.glow(a, 'C'); this.gag.state = 'first'; this.hint('It’s an old joke. It comes in two halves.', `${N[a]} has the first half.`, `${N[a]}: press CALL.`);
         yield () => this.hit(a, C) || this.hit(b, C);
         if (this.hit(b, C) && !this.hit(a, C)) { this.emit('ahem', { who: b }); this.speak(a, 'Me first.', { life: 70 }); yield 20; continue; }
         if (this.hit(a, C) && this.hit(b, C)) { yield* this.oops(); continue; }
@@ -241,19 +255,23 @@
         let t = 0, clash = false;
         yield () => { t++; if (t < 30 && this.hit(b, C)) clash = true; return clash || t >= 30; };
         if (clash) { w[b].guise = null; yield* this.oops(); continue; }
-        this.glow(b, 'C'); this.gag.state = 'second';
+        this.glow(b, 'C'); this.gag.state = 'second'; this.hint('They’re waiting.', `${N[b]} has the other half.`, `${N[b]}: press CALL.`);
         yield () => { t++; this.gag.t = t; this.house.lean = clamp((t - 30) / 80, 0, 1) * clamp(1 - (t - 230) / 120, 0.15, 1); if (t === 300) this.emit('cough', {}); if (t === 560) this.speak(a, 'It’s you.', { life: 90 }); return this.hit(b, C); };
-        this.dim();
+        this.dim(); this.hint();
         const size = t < 62 ? 0.4 : t < 215 ? 1 : 0.5, how = t < 62 ? 'quick' : t < 215 ? 'perfect' : 'late';
         this.lines = this.lines.filter(n => n.who !== a);
         w[a].guise = g.two; w[a].guiseT = this.tick; this.speak(b, g.second, { life: Math.min(150, 60 + g.second.length * 2.4), big: true, up: 16 }); this.emit('turn', { who: a, word: g.two, gag: true });
         this.gag.state = 'done'; this.gag.t = 0; this.house.lean = 0;
-        yield 10;
-        if (!g.quiet) { this.emit('rimshot', {}); this.laugh(size); if (size === 1) this.clap(0.8); }
         w.stats.gags++; if (how === 'perfect') w.stats.perfect++; this.memo.timed[name] = how;
-        this.emit('gag', { name, how });
-        const long = g.long || 138;
-        for (let i = 11; i < long; i++) { this.gag.t = i; if (g.cues) for (const [at, sound, who] of g.cues) if (at === i) this.sfx(sound, { who }); yield 1; }
+        const long = g.long || 138, drum = g.quiet ? 10 : G.beat(g.second);
+        for (let i = 1; i < long; i++) {
+          this.gag.t = i;
+          if (i === drum) { if (!g.quiet) this.emit('rimshot', {}); this.emit('gag', { name, how, at: i }); }
+          if (i === drum + G.CYMBAL && !g.quiet) { this.laugh(size); if (size === 1) this.clap(0.8); }
+          if (i === drum + G.CYMBAL + 26 && !g.quiet) this.timing(how);
+          if (g.cues) for (const [at, sound, who] of g.cues) if (at === i) this.sfx(sound, { who });
+          yield 1;
+        }
         break;
       }
       for (const p of w.players) p.guise = null;
@@ -262,7 +280,7 @@
     }
     *oops() {
       const w = this.world; this.dim(); w.stats.beeps++;
-      this.emit('beeps', { x: (w.edie.cx + w.gus.cx) / 2, y: S.floor - 90 }); this.laugh(0.3);
+      this.emit('beeps', { x: (w.edie.cx + w.gus.cx) / 2, y: S.floor - 90 }); this.laugh(0.3, 34);
       yield 70;
     }
 
@@ -278,7 +296,8 @@
       this.sheet.out = true; yield 16; this.sheet = null;
     }
     /* The number on the bill: curtain shut, card up, curtain open. */
-    *number(no, title, sub) { this.curtain = 0; this.curtainTo = 0; yield* this.card('number', { no, title, sub }, 70); yield* this.curtainUp(); }
+    /* Nobody wanders off behind the curtain while the others are reading. */
+    *number(no, title, sub) { const p = this.world.players, was = p.map(q => q.still); this.still(true); this.curtain = 0; this.curtainTo = 0; yield* this.card('number', { no, title, sub }, 70); yield* this.curtainUp(); p.forEach((q, i) => { q.still = was[i]; }); }
 
     /* What a card says. Two of them are not what they seem. */
     printed(word) {

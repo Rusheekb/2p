@@ -48,7 +48,7 @@ const sense = {
 };
 
 module.exports = {
-  turns, steady, sense,
+  turns, steady, sense, memo: { regulars: ['hatman', 'landlady', 'mother', 'nine'] },
   '5.1': {
     /* she goes first, and never so far ahead that he is left in the dark */
     *edie(me, w, d) {
