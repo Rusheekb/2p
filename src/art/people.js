@@ -185,7 +185,8 @@
           if (!e) { to.tip += s * 0.035; to.d1 = Math.max(0, s) * 2; to.d2 = Math.max(0, -s) * 2; }
         }
       }
-      if (p.bow > 0) { to.tip = e ? 0.95 : 0.6; to.a1 = 0.9; to.a2 = -0.7; to.nod = 0.25; to.bob = 2; }
+      if (p.bow > 0 && p.sunk) { to.tip = e ? 0.34 : 0.13; to.nod = 0.5; to.a1 = 0.6; to.a2 = -0.5; to.bob = 1.5; }          // sitting down: from the waist
+      else if (p.bow > 0) { to.tip = e ? 0.95 : 0.6; to.a1 = 0.9; to.a2 = -0.7; to.nod = 0.25; to.bob = 2; }
       const pose = p.pose && POSES[p.pose]; if (pose) pose(to, this, p);
       if (p.calling && !p.bow) { to.a2 = -1.75 + Math.sin(this.t * 0.2) * 0.05; }                            // the arm goes out and stays out
       const k = 1 - Math.pow(pose && pose.quick ? 0.4 : 0.66, dt);

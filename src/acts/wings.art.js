@@ -68,7 +68,7 @@
     : bake(-6, -3, 16, 24, k => { k.shape('M-3 -1H3L2.8 10H-2.8Z', { tint: 'card', w: 1.05 }); for (const x of [-1.6, 0.4, 2]) k.line(`M${x} 0V9.6`, 0.8); k.shape('M-3 9H2.6Q6.6 9.8 6.6 12.4H-3Z', { tint: 'ink', w: 0.7, slip: 0 }); }, { seed: 137 })));
   const DROP = { edie: -7, gus: 17 };
   A.seated = (r, p, dt) => {
-    const c = r.c, q = r.pos(p), down = DROP[p.id], y = q.y - SEAT; p.sunk = down;
+    const c = r.c, q = r.pos(p), down = DROP[p.id], y = q.y - SEAT;
     c.save(); c.beginPath(); c.rect(q.x - 60, y - 140, 120, 140 + 1.5); c.clip(); c.translate(0, down); r.person(p, dt); c.restore();
     for (const [i, x] of (p.id === 'gus' ? [[0, -9], [1, 7]] : [[0, -4], [1, 4]])) { const kick = p.id === 'edie' ? Math.sin(r.t * 0.07 + i * 2.6) * 0.32 : 0; put(c, shin(p.id), q.x + x * p.face + (p.id === 'gus' ? p.face * 3 : p.face * 2), y + 5, { sx: p.face, sy: 1, turn: -kick * p.face }); }
   };
@@ -84,7 +84,7 @@
     c.save(); c.translate(480, 0); c.rotate(sway); c.strokeStyle = PAL.ink; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -10); c.lineTo(0, 104); c.stroke(); put(c, bulb(), 0, 118); { const g = c.createRadialGradient(0, 122, 4, 0, 122, 120); g.addColorStop(0, 'rgba(255,236,180,0.75)'); g.addColorStop(1, 'rgba(255,220,150,0)'); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(-120, 0, 240, 250); } c.restore();
     if (def.bench) { put(c, bench(), 482, F); A.things(r, d); }
     r.tape(d); r.items(w, 'mid');
-    if (d.tea && d.tea.sit) for (const p of w.players) A.seated(r, p, dt); else { for (const p of w.players) p.sunk = 0; r.people(w, dt); }
+    if (d.tea && d.tea.sit) for (const p of w.players) A.seated(r, p, dt); else r.people(w, dt);
     if (d.collar) { const q = r.pos(w.gus); put(c, collar(), q.x + w.gus.face * 2, q.y - 50); }
     r.effects();
     if (d.exit) { const x = 836 + Math.abs(Math.sin(r.t * 0.08)) * 12; put(c, keep('wings/arrow', () => bake(-24, -14, 48, 28, k => k.shape('M-20 -5H4V-12L21 0L4 12V5H-20Z', { tint: 'gamboge', tone: 'b', gap: 1.6, hw: 0.8, w: 1.5 }), { card: 1.4, seed: 129 })), x, 300, { alpha: clamp(d.exit / 20, 0, 1) }); }

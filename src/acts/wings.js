@@ -63,7 +63,7 @@
       const s = d.tea = { cut: 0.5, held: 'none', roll: 0, ticket: 0, bubble: { edie: 0, gus: 0 }, sit: false, waiting: 0 };
       d.exit = 0; yield 50;
       d.chat([['hatman', 'But why a TAXI?', { at: { x: 826, y: 236 } }], ['landlady', 'Drink your tea.', { at: { x: 826, y: 250 } }]]);
-      yield* stand(d, w, 428, 536, [1, -1]); s.sit = true; yield 40;
+      yield* stand(d, w, 428, 536, [1, -1]); s.sit = true; w.edie.sunk = -7; w.gus.sunk = 17; yield 40;
       s.held = 'sandwich'; yield* d.talk([['edie', 'Where’s the… the…'], ['gus', 'Knife.', { life: 70 }], 14]);
 
       /* One cuts. The other one chooses. */
@@ -77,9 +77,9 @@
       d.sfx('meter', { on: true }); d.memo.meter = true; yield 50;
       yield* d.talk([['edie', 'Is that your meter running?'], ['gus', 'Might be.'], ['edie', 'How much is it?'], ['gus', 'I’ve stopped looking.'], 34]);
       d.sfx('unroll'); for (let i = 0; i < 40; i++) { s.roll = (i + 1) / 40; yield 1; } yield 26;
-      yield* d.talk([['edie', 'What’s that?'], ['gus', 'Wallpaper.', { mood: 'worry' }], 24]);
+      yield* d.when('edie', 'What’s that?'); yield* d.talk([['gus', 'Wallpaper.', { mood: 'worry' }], 24]);
       d.sfx('paper'); for (let i = 0; i < 34; i++) { s.ticket = (i + 1) / 34; yield 1; } yield 24;
-      yield* d.talk([['gus', 'What’s that?'], ['edie', 'Bookmark.', { mood: 'worry' }], ['gus', 'It says “one way”.'], ['edie', 'It’s a short book.'], 90]);
+      yield* d.when('gus', 'What’s that?'); yield* d.talk([['edie', 'Bookmark.', { mood: 'worry' }], ['gus', 'It says “one way”.'], ['edie', 'It’s a short book.'], 90]);
 
       /* Each of them has something to say. */
       d.glow('edie', 'C'); d.glow('gus', 'C'); const said = { edie: false, gus: false };
@@ -89,7 +89,7 @@
       const ask = 'Say something. It won’t go through. It’ll wait.', o = { ask, list: UNSAID, max: 60, label: 'Something to say later' };
       d.memo.notes[0] = yield* d.confide('gus', o); yield 12; d.memo.notes[1] = yield* d.confide('edie', o); yield 20;
       s.lamp = true; s.waiting = 1; d.sfx('two-waiting'); for (s.waitT = 0; s.waitT < 130; s.waitT++) yield 1; s.waiting = 0;
-      s.sit = false; d.sfx('meter', { on: false }); yield 20;
+      s.sit = false; w.edie.sunk = w.gus.sunk = 0; d.sfx('meter', { on: false }); yield 20;
       yield* off(d, w, 'Second half, please.');
     },
   });

@@ -123,7 +123,9 @@
         if (this.latch[s]) {
           const pressed = (raw[s] & B.C) && !(this.prevRaw[s] & B.C);
           this.prevRaw[s] = raw[s];
+          const p = world && world.players && world.players[s];
           if (pressed) this.lock[s] = !this.lock[s];
+          else if (p && !p.call && !(world.holds && world.holds(p.id))) this.lock[s] = false;       // no word to hold: it was only a press
           raw[s] = this.lock[s] ? raw[s] | B.C : raw[s] & ~B.C;
         } else this.prevRaw[s] = raw[s];
       }

@@ -160,22 +160,27 @@
 
       /* nobody laughs at this bit */
       d.dim(); d.hint(); d.hush(); d.sfx('card-down'); d.cards(null, null); A.keep = true; yield 50;
-      E.still = false; yield* d.walk('edie', 326); E.face = 1; E.still = true; w.sat = { edie: 0, gus: 0 }; E.unseen = true; d.sfx('sit'); yield 40;
+      E.still = false; yield* d.walk('edie', 326); E.face = 1; E.still = true; w.sat = { edie: 0, gus: 0 }; E.unseen = true; E.sunk = 24; d.sfx('sit'); yield 40;
       d.hint('There’s room for two.', 'He could sit down.', 'Gus: walk over to her and press ↓.');
       yield () => {
         if (!w.shutIt && U.cx > DOOR - 34) { w.shutIt = true; w.door.to = 0; d.sfx('door', { open: false }); }
         const near = Math.abs(U.cx - 386) < 70; d.lit.gus = near ? { key: 'B', note: 'sit' } : null; return near && (d.hit('gus', B) || U.bow > 0);
       };
-      d.dim(); d.hint(); U.bow = 0; yield* d.walk('gus', 386); U.still = true; U.face = 1; U.unseen = true; d.sfx('sit'); yield 70;
+      d.dim(); d.hint(); U.bow = 0; yield* d.walk('gus', 386); U.still = true; U.face = 1; U.unseen = true; U.sunk = 48; d.sfx('sit'); yield 70;
       yield* d.talk([['edie', 'You can go.'], ['gus', 'Door’s stuck.'], ['edie', 'It isn’t.'], 16, ['gus', 'No.'], 50]);
 
-      /* The House goes home, kindly. */
-      d.sfx('going', { on: true }); d.band('ghost', { level: 0.5 });
-      for (let i = 0; i <= 330; i++) { d.house.empty = i / 330; if (i % 46 === 20) d.sfx('seat'); yield 1; }
-      const bye = [['landlady', 'Thirteen years. …Call it twelve.'], ['mother', 'Come on, Derek. Wind’s dropped.'], ['nine', 'Next time I’ll have the ' + d.printed('SPECIAL') + '.'], ['teacher', 'One at a TIME.']];
+      /* The House goes home, kindly. There is still one thing to do, and anybody who does it gets an answer. */
+      const thanks = who => { const p = w[who]; if (p.bow || !d.hit(who, B)) return false; p.bow = who === 'edie' ? 28 : 34; w.stats.bows[who]++; d.emit('bow', { who }); d.glow(who, 'B'); return true; }, both = () => { const e = thanks('edie'), g = thanks('gus'); return e || g; };
+      d.sfx('going', { on: true }); d.band('ghost', { level: 0.5 }); d.glow('edie', 'B', 'bow'); d.glow('gus', 'B', 'bow');
+      for (let i = 0; i <= 330; i++) { d.house.empty = i / 330; if (i % 46 === 20) d.sfx('seat'); if (both() && i < 290) d.clap(0.14); yield 1; }
+      const bye = [['landlady', 'Thirteen years. …Call it twelve.', 'Don’t push it.'], ['mother', 'Come on, Derek. Wind’s dropped.', 'Say thank you, Derek.'], ['nine', 'Next time I’ll have the ' + d.printed('SPECIAL') + '.', 'Keep the change.'], ['teacher', 'One at a TIME.', 'And stand up STRAIGHT.']];
       const here = d.memo.regulars.slice();
-      for (const [who, text] of bye) if (here.includes(who)) { yield* d.voice(who, text); d.house.gone.push(who); d.sfx('seat'); yield 24; }
-      d.sfx('going', { on: false });
+      for (const [who, text, back] of bye) if (here.includes(who)) {
+        const n = d.heckle(who, text); let t = 0, got = false; yield () => { if (both()) got = true; return ++t > n.life * 0.92 + (got ? 10 : 46); };
+        if (got) { yield* d.voice(who, back); if (who === 'mother') { d.sfx('gust'); yield 34; } }
+        d.house.gone.push(who); d.sfx('seat'); yield 24;
+      }
+      d.dim(); d.sfx('going', { on: false });
       if (here.includes('hatman')) { yield 40; d.heckle('hatman', '…', { life: 96 }); yield 110; d.house.gone.push('hatman'); d.house.hat = 1; yield 80; }
 
       /* A white glove brings on a lamp. */

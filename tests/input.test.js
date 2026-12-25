@@ -13,6 +13,13 @@ test('press-on, press-off', () => {
   const i = new G.Input(); i.latch = [true, false]; const tap = () => { press(i, 'Space'); const v = i.read()[0]; let_go(i, 'Space'); i.read(); return v & C; };
   assert.ok(tap()); assert.ok(i.read()[0] & C, 'stays on'); assert.ok(!tap()); assert.ok(!(i.read()[0] & C), 'stays off');
 });
+test('press-on, press-off: with no word to hold, one press is one press', () => {
+  const i = new G.Input(), w = { players: [{ id: 'edie', call: null }, { id: 'gus', call: null }] }; i.latch = [true, true];
+  const tap = () => { press(i, 'Space'); const v = i.read(w)[0]; let_go(i, 'Space'); i.read(w); return !!(v & C); };
+  assert.deepEqual([tap(), tap(), tap()], [true, true, true], 'every press turns a page'); assert.ok(!(i.read(w)[0] & C), 'and nothing is left switched on for the next card');
+  press(i, 'Space'); i.read(w); w.players[0].call = {}; let_go(i, 'Space'); i.read(w); assert.ok(i.read(w)[0] & C, 'a word is held'); w.players[0].call = null; i.read(w); assert.ok(!(i.read(w)[0] & C), 'and when it bursts, it is let go'); assert.ok(tap(), 'so the next press says it again');
+  w.holds = who => who === 'edie'; assert.ok(tap()); assert.ok(i.read(w)[0] & C, 'unless the scene says there is something to hold');
+});
 test('a new key takes the place of an old one, and nobody is left without', () => {
   const i = new G.Input(); assert.ok(i.bind(0, 'C', 'KeyG')); assert.equal(i.label(0, 'C'), 'G'); assert.ok(!i.bind(0, 'C', 'ShiftLeft'));
   assert.ok(i.bind(0, 'J', 'ArrowUp')); for (const s of i.keys) for (const a in s) assert.ok(s[a].length && s[a][0], a); assert.equal(i.label(1, 'J'), 'W', 'the two change places');

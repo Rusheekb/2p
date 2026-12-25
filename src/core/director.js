@@ -160,7 +160,9 @@
     *say(who, text, o) { const n = this.speak(who, text, o); yield Math.max(8, Math.round(n.life * (o && o.over ? 0.55 : 0.92))); if (this.world[who] && (!o || !o.keep)) this.world[who].mood = 'plain'; }
     /* A run of lines, back and forth: talk([['edie', 'Nice hat.'], ['gus', 'Same hat.', { mood: 'glad' }]]) */
     *talk(list) { for (const x of list) { if (typeof x === 'number') yield x; else yield* this.say(...x); } }
-    /* The same, but over the top of play. */
+    /* A line that waits for the player who says it: when they press CALL, and not before. */
+    *when(who, text, o) { this.glow(who, 'C'); yield () => this.hit(who, C); this.lit[who] = null; yield* this.say(who, text, o); }
+    /* The same as talk, but over the top of play. */
     chat(list) { const me = this; this.jobs = this.jobs.filter(j => !j.chat); const j = this.fork(function* () { yield* me.talk(list); }); j.chat = true; return j; }
     /* Quiet, please: whatever was being said, stop. */
     hush() { this.lines = []; this.jobs = this.jobs.filter(j => !j.chat); }

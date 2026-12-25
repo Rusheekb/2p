@@ -273,8 +273,10 @@ Hints: *Heavy things don't blow away.* / *Hide behind him when Derek winds up.* 
 - Two voices in the queue: THE TALL HAT: But why a TAXI? / MRS PICKLES: Drink your tea.
 - E: Where's the… the… / G: Knife. **One cuts. The other one chooses.** Edie moves the knife `[A D]` `[CALL]`; Gus picks a half `[← →]` `[CALL]`. *(big half)* G: I'm bigger. / *(small half)* E: You've left the good half. / G: Have I. / *(fair)* G: You've measured that.
 - E: Is that your meter running? / G: Might be. / E: How much is it? / G: I've stopped looking. *(From here it ticks, very faintly, until 8.3.)*
-- A roll of paper falls out of his coat and undoes itself. TUCK & BOLSTER, FORTY TOWNS. E: What's that? / G: Wallpaper.
-- A ticket falls out of her hat. G: What's that? / E: Bookmark. / G: It says "one way". / E: It's a short book.
+- A roll of paper falls out of his coat and undoes itself. TUCK & BOLSTER, FORTY TOWNS. `[CALL: E]` E: What's that? / G: Wallpaper.
+- A ticket falls out of her hat. `[CALL: G]` G: What's that? / E: Bookmark.
+  *(Each of them has to ask. The one with the secret can only watch it happen.)*
+- G: It says "one way". / E: It's a short book.
 - *(Neither of them says anything for exactly long enough.)* `[CALL: E] [CALL: G]` Both keys light. Whatever they do, the two calls meet. **Beep. Beep. Beep.**
 - E: You first. / G: No. It was nothing.
 - A card each, eyes shut in turn: **SAY SOMETHING. IT WON'T GO THROUGH. IT'LL WAIT.** (Up to 60 letters, or pick one.) Then: *Two calls waiting.*
@@ -403,7 +405,13 @@ Curtain up. The same chair. The same card. A full House, all the regulars in fro
 - She has DUMMY. It works, for as long as anyone likes, and the laugh is thinner every time: a roar, a laugh, a chuckle, one person, a cough. It opens nothing.
 - *Answer: she bows, and the card goes down on the chair, face down, and stays down.* His keys, his choice. If he walks to the door, he shuts it. *Then he sits down beside her* `[↓]`.
 - E: You can go. / G: Door's stuck. / E: It isn't. / G: No.
-- The House goes home, row by row, kindly. The regulars last, in the order they came, but for one. MRS PICKLES *(the bill)*: Thirteen years. …Call it twelve. / DEREK'S MOTHER: Come on, Derek. Wind's dropped. / TABLE NINE: Next time I'll have the (special). / MISS PRINGLE: One at a TIME. *(to the row, filing out)* / The Tall Hat stops at the end of the row, and thinks, and goes, and leaves his hat on the seat.
+- The House goes home, row by row, kindly. **There is one thing left to do about it, and both keys are lit for it: they can bow** `[S] [↓]`, sitting down, from the waist. Nobody has to. A bow while the rows go out gets a hand or two from the ones still finding their coats.
+- The regulars last, in the order they came, but for one. Each says goodbye and waits a second, and whoever is bowed to has something else to say on the way out:
+  - MRS PICKLES *(the bill)*: Thirteen years. …Call it twelve. *(Bowed to:)* Don't push it.
+  - DEREK'S MOTHER: Come on, Derek. Wind's dropped. *(Bowed to:)* Say thank you, Derek. *(A gust.)*
+  - TABLE NINE: Next time I'll have the (special). *(Bowed to:)* Keep the change.
+  - MISS PRINGLE *(to the row, filing out)*: One at a TIME. *(Bowed to:)* And stand up STRAIGHT.
+- The Tall Hat stops at the end of the row, and thinks, and goes, and leaves his hat on the seat.
 - E: They've gone. / G: They've left a light on.
 
 Hints: *It isn't getting any funnier.* / *She could put it down.* / *Edie: bow (S) to put the card down. Gus: sit beside her (↓).*
@@ -438,8 +446,8 @@ Both on the last plank together, in the middle of the pit.
   I / RANG. / YOU / WERE / ENGAGED.
 - *(Silence. They look at each other.)*
 - E: I thought you were talking to somebody. / G: I thought YOU were.
-- G: You could have tried at five past. / E: So could you.
-- G: You could have written. / E: I did. I wrote, "Ring me." / G: …So did I.
+- *(The rest waits for them, one key at a time, whoever's turn it is.)* `[CALL: G]` You could have tried at five past. / `[CALL: E]` So could you.
+- `[CALL: G]` You could have written. / `[CALL: E]` I did. I wrote, "Ring me." / `[CALL: G]` …So did I.
 - *(It is so stupid that they laugh. In the dark at the very back, one person:)* …HA! / E: What was THAT? / G: …Cat. / THE TALL HAT: Sorry. I came back for my hat.
 
 ### 7.4 The Word
@@ -454,7 +462,7 @@ Both on the last plank together, in the middle of the pit.
 The big finish that nobody ever saw. One ride in eight pictures, about nine seconds each if nobody drops anything, and every picture is something they have already done. The scenery comes to them; between pictures it is snatched away sideways and nobody lets go. The name board says THE FLYING, and then whatever her player wrote down in the first act. Nobody is ever cued within 45 ticks of the last call. A fall puts them back at the last firm place, never further. Music: `finish`, which goes on underneath without a join.
 1. **Rooftops** (7.5). E: You're a TAXI! She rides, and jumps the washing. Cats and chimneys get out of the way.
 2. **A tunnel** (7.51), which is only there while they look at it. **G: LAMP.** He drives, she leans. The paw is back, and longer. E: Same cat. / G: Same arm. Honk.
-3. **Down through the boarding house** (7.52). **E: ANVIL**, three floors at a time. G: I've found the cellar. The boiler goes up.
+3. **Down through the boarding house** (7.52). **E: ANVIL**, through two floors, and then three. G: I've found the cellar. The boiler goes up.
 4. **And up again.** **G: FEATHER.** She floats up through the holes he made; he hauls himself up in the lift. Tea? / E: Can't stop! (…Tea?)
 5. **The sea** (7.53). He went out through the roof, so he is standing on a cloud. **E: MOON.** She paddles the bath, and he lifts the water over two walls. After the first one there is a wind behind them. E: Who's doing that? / G: Derek. He's missed his bus.
 6. **A restaurant** (7.54) with one long table. **G: SOUP.** She slides the length of it and fills five bowls on the way. TABLE NINE: …Prompt. Through a hatch marked DISHES ONLY, and the bell opens the door for him.

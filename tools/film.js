@@ -41,7 +41,7 @@ const root = path.join(__dirname, '..');
       const own = (pair.own || mods.mine.own), who = d.sheet || d.gag || (d.marksAt && !own) ? man : play, v = game.view; v.before(d); d.step(n(who.e), n(who.g)); F.t++; F.said = '';
       if (d.index !== F.at) { F.at = d.index; F.opened = F.t; }
       if (d.done || (d.index !== start && !(on && mods.mine[d.def.id]))) { F.over = true; return; }
-      v.after(d); v.t++; for (const p of d.world.players) v.puppet(p.id).update({ vx: p.vx, vy: p.vy, ground: p.ground, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, calling: !!p.call, cx: p.cx, y: p.y, flung: p.flung, flat: p.flat, mood: p.mood }, 1);
+      v.after(d); v.t++; for (const p of d.world.players) v.puppet(p.id).update({ vx: p.vx, vy: p.vy, ground: p.ground, face: p.face, bow: p.bow, sunk: p.sunk, pose: p.reaching ? 'reach' : p.pose, calling: !!p.call, cx: p.cx, y: p.y, flung: p.flung, flat: p.flat, mood: p.mood }, 1);
       for (const e of d.events) if (e.kind === 'line') F.said += e.text;
     };
     F.draw = () => { const v = game.view, t = v.t; v.near = null; v.draw(d, 1, 0.001); v.t = t; };

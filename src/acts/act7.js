@@ -105,7 +105,7 @@
     constructor(o) { Object.assign(this, { layer: 'mid', n: 0, cur: null, bits: [] }, o); }
     get end() { return this.n < TALK.length ? TALK[this.n].x : R0; }
     near(p) { return !p.away && !!p.ground && p.cx > this.end - 98 && p.cx < this.end + 60 && Math.abs(p.feet - F) < 4; }
-    enter(w) { for (let i = 0; i < this.n; i++) w.solid(TALK[i].x, F, TALK[i].w, 30, { skin: 'none' }); }
+    enter(w) { for (let i = 0; i < this.n; i++) w.solid(TALK[i].x, F, TALK[i].w, 30, { skin: 'none' }); w.holds = who => !!(this.cur && this.cur.on) && TALK[this.n].who === who; }
     step(w) {
       const d = w.director; for (const b of this.bits) { b.t++; b.vy += 0.4; b.y += b.vy; b.turn += b.spin; } this.bits = this.bits.filter(b => b.t < 60);
       const T = TALK[this.n]; if (!T || this.shut) return;
@@ -190,7 +190,11 @@
       T.live = true; d.glow('edie', 'C'); d.glow('gus', 'C'); d.hint('Every time, that noise.', 'There’s a gap between the beeps.', 'Both: press CALL in the quiet between two beeps. One word goes through each time.');
       yield () => T.ended; d.dim(); d.hint(); d.band(null); w.quiet = 1; yield 150;
       T.fade = 1; E.mood = U.mood = 'sad'; yield 30;
-      yield* d.talk([['edie', 'I thought you were talking to somebody.', { mood: 'sad' }], ['gus', 'I thought YOU were.', { mood: 'sad' }], 40, ['gus', 'You could have tried at five past.'], ['edie', 'So could you.'], 24, ['gus', 'You could have written.'], ['edie', 'I did. I wrote, “Ring me.”'], 30, ['gus', '…So did I.', { mood: 'worry' }], 46]);
+      yield* d.talk([['edie', 'I thought you were talking to somebody.', { mood: 'sad' }], ['gus', 'I thought YOU were.', { mood: 'sad' }], 30]);
+      /* and the rest of it in their own time */
+      d.hint('Somebody has to say it.', 'Whoever’s key is lit.', 'When your key lights up, press CALL.');
+      yield* d.when('gus', 'You could have tried at five past.'); yield* d.when('edie', 'So could you.'); yield* d.when('gus', 'You could have written.'); yield* d.when('edie', 'I did. I wrote, “Ring me.”'); yield 16; yield* d.when('gus', '…So did I.', { mood: 'worry' });
+      d.hint(); yield 46;
       /* it is so stupid that there is only one thing left to do */
       d.sfx('pair-laugh'); E.mood = 'glad'; yield 24; U.mood = 'glad'; yield 24; E.mood = U.mood = 'laugh'; E.pose = U.pose = 'laugh'; yield 170;
       d.heckle('hatman', '…HA!', { life: 120, mood: 'laugh', at: { x: 268, y: 482 } }); yield 14; E.pose = U.pose = null; E.mood = U.mood = 'worry'; E.lookAt = U.lookAt = { x: 268, y: 500 }; yield 60;

@@ -14,7 +14,10 @@ function* cross(me, w) {
   yield* K.to(me, me.id === 'edie' ? 620 : 690); yield* K.wait(9999);
 }
 /* wait for the quiet, and say one word */
-function* between(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(me.id === 'edie' ? 40 : 60); while (lit(me, d, 'C')) { if (w.tone.ringing) yield* K.until(() => w.tone.ended || (!w.tone.on && w.tone.t === (me.id === 'edie' ? 9 : 15))); yield* K.tap(C); } yield* K.wait(9999); }
+function* between(me, w, d) {
+  yield* K.until(() => lit(me, d, 'C')); yield* K.wait(me.id === 'edie' ? 40 : 60);
+  for (;;) { if (!lit(me, d, 'C')) { yield 0; continue; } if (w.tone.ended) yield* K.wait(30); else if (w.tone.ringing) yield* K.until(() => w.tone.ended || (!w.tone.on && w.tone.t === (me.id === 'edie' ? 9 : 15))); yield* K.tap(C); }
+}
 
 /* hold the word; if it was dropped, let go and say it again */
 const say = me => { const k = me.saying = me.saying || { n: 20 }; if (me.call) { k.n = 20; return C; } return ++k.n % 40 >= 20 ? C : 0; };
