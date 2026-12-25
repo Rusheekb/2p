@@ -237,12 +237,12 @@
       };
       const n = q.towns = d.memo.towns = q.n.edie; d.dim(); d.hint(); q.show.edie = q.show.gus = n; d.sfx('press'); for (let i = 1; i <= 34; i++) { q.ink = i / 34; yield 1; } yield 70; d.hush();
 
-      /* The first line of the evening, the other way about. */
+      /* The first line of the evening, the other way about. It stays up, so that the answer has something to stand beside. */
       const asks = n ? 'edie' : 'gus', is = other(asks);
-      if (n) { yield* d.talk([['edie', 'How will we get there?'], 54, ['edie', '…Call me a taxi.', { keep: true }]]); } else yield* d.talk([['gus', 'How will I get there?'], 40]);
-      d.glow(is, 'C'); yield () => d.hit(is, C); d.dim(); d.hush(); d.speak(is, n ? 'I AM a taxi.' : '…Call YOU a taxi.', { big: true, life: 170 }); yield 34;
+      if (n) yield* d.talk([['edie', 'How will we get there?'], 54]); d.speak(asks, n ? '…Call me a taxi.' : 'How will I get there?', { life: 1e6 }); yield n ? 90 : 140;
+      d.glow(is, 'C'); d.hint(n ? 'She’s waiting.' : 'He’s waiting.', n ? 'He knows this one.' : 'She knows this one.', n ? 'Gus: press CALL.' : 'Edie: press CALL.'); yield () => d.hit(is, C); d.dim(); d.hint(); d.speak(is, n ? 'I AM a taxi.' : '…Call YOU a taxi.', { big: true, life: 170 }); yield 34;
       d.sfx('stamp'); q.taxi = 1; d.emit('jolt', { size: 3 }); yield 110;
-      yield* d.talk([['edie', 'Is that your meter running?'], 50]); d.memo.meter = false; d.sfx('meter', { on: false }); d.sfx('clunk'); yield 44; yield* d.talk([['gus', 'No.'], 46]); d.sfx('unroll'); for (let i = 1; i <= 34; i++) { q.roll = 1 - i / 34; yield 1; } yield 16;
+      d.hush(); yield* d.talk([['edie', 'Is that your meter running?'], 50]); d.memo.meter = false; d.sfx('meter', { on: false }); d.sfx('clunk'); yield 44; yield* d.talk([['gus', 'No.'], 46]); d.sfx('unroll'); for (let i = 1; i <= 34; i++) { q.roll = 1 - i / 34; yield 1; } yield 16;
 
       /* One card each, and it is the same card. */
       d.emit('cards', { edie: 'A NIGHT', gus: 'A NIGHT' }); for (let i = 1; i <= 20; i++) { s.card = i / 20; yield 1; } yield 24;

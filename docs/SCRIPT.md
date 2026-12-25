@@ -563,13 +563,13 @@ Hints *(there is no nudge: the first card is blank, and does not come up)*: *One
 - G unrolls the posters. E: I thought that was wallpaper. / G: So. How many towns?
 - Each turns a dial `[A D]` `[← →]`, 0 to 40, from 20 and 12; one step a press, then ten a second. CALL says the number, with a reason out of their own evening: FORTY. They're printed. / THIRTY-NINE. Not Goole. / TWELVE. That's the rent. / TWELVE. You've still got my hat. / NONE. You said "aw". / NONE. You took the big half.
 - When the numbers match, a poster prints: TUCK & BOLSTER. *N* TOWNS. It stops, with a line still to go.
-- E: How will we get there? *(Beat.)* …Call me a taxi. / `[CALL: G]` **G: I *AM* a taxi.** Thump: BY TAXI.
+- E: How will we get there? *(Beat.)* …Call me a taxi. *(It stays where it is.)* / `[CALL: G]` **G: I *AM* a taxi.** Thump: BY TAXI.
 - E: Is that your meter running? *(Click.)* G: No.
 - If the number is none: TUCK & BOLSTER. AT HOME. WEDNESDAYS. / G: How will I get there? / E: …Call you a taxi.
 - Both now hold the same card, with a moon on it: **A NIGHT.** E: Shall we call it? Both keys light. *Together: the one thing forbidden all evening.* Two presses within 60 ticks are together. Further apart, the first word sags, goes back on its card without a sound, and both keys light again. The second time that happens. E: Together, I meant.
 - **No beeps. A chord.** The windows go out. The town goes out. The stars go out, one, two, three. G: Ooh. / E: Council. Curtain.
 
-Hints: *It wants one number.* / *Turn your dial till you both say the same. CALL says why.* / *Left is fewer, right is more. Stop on the same number, and leave it there.* The last press: *Both of you.* / *Together.* / *Both press CALL at the same moment. Count to three.*
+Hints: *It wants one number.* / *Turn your dial till you both say the same. CALL says why.* / *Left is fewer, right is more. Stop on the same number, and leave it there.* The taxi: *She's waiting.* / *He knows this one.* / *Gus: press CALL.* The last press: *Both of you.* / *Together.* / *Both press CALL at the same moment. Count to three.*
 
 ### 8.4 The Bill
 In front of the curtain, on a playbill let down on strings, with the two of them free to walk about under it. Each is wearing the other's hat. `[BOW: E] [BOW: G]`, and every bow gets a cheer.

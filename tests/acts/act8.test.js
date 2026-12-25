@@ -18,3 +18,8 @@ test('8.1: whoever simply walks home stops at the lamp, and nobody stands in fro
   } });
   assert.ok(seen > 60 && r.done, 'and they do get home'); assert.ok(last < 0, 'she does not go out like a lamp in the middle of the pavement: ' + last);
 });
+
+test('8.3: her half of the joke is still there when he says his', () => {
+  let both = false; const r = play('8.3', pairs['8.3'], { memo: pairs.memo, watch(t, d) { const up = d.lines.map(n => n.text); if (up.includes('I AM a taxi.')) both = both || up.includes('…Call me a taxi.'); } });
+  assert.ok(r.done && both);
+});
