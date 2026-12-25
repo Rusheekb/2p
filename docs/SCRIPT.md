@@ -294,6 +294,7 @@ Hints: *Heavy things don't blow away.* / *Hide behind him when Derek winds up.* 
 - *(Neither of them says anything for exactly long enough.)* `[CALL: E] [CALL: G]` Both keys light. Whatever they do, the two calls meet. **Beep. Beep. Beep.**
 - E: You first. / G: No. It was nothing.
 - A card each, eyes shut in turn: **SAY SOMETHING. IT WON'T GO THROUGH. IT'LL WAIT.** (Up to 60 letters, or pick one.) Then: *Two calls waiting.*
+- Miss Cue, off: Second half, please.
 
 ---
 
