@@ -146,7 +146,7 @@
       const E = w.edie, U = w.gus, B = w.bridge; d.cards(null, null); yield 30;
       d.hint('There’s nothing to walk on but what gets said.', 'Say it. All of it.', 'Whoever’s key is lit: stand at the edge and HOLD CALL until the plank stops growing.');
       let n = 0;
-      yield () => { if (B.n !== n) { n = B.n; d.hint('There’s nothing to walk on but what gets said.', 'Whose turn is it?', TALK[n] ? (TALK[n].who === 'edie' ? 'Edie' : 'Gus') + ': walk to the end of the planks and HOLD CALL.' : 'Both: walk out on to the long plank.'); } return B.n >= TALK.length && both(w, p => p.cx > TALK[4].x + 14 && p.cx < R0 - 10); };
+      yield () => { if (B.n !== n) { n = B.n; d.hint(); d.hint('There’s nothing to walk on but what gets said.', 'Whose turn is it?', TALK[n] ? (TALK[n].who === 'edie' ? 'Edie' : 'Gus') + ': walk to the end of the planks and HOLD CALL.' : 'Both: walk out on to the long plank.'); } return B.n >= TALK.length && both(w, p => p.cx > TALK[4].x + 14 && p.cx < R0 - 10); };
       d.hint(); d.dim(); d.still(true); yield* d.walk('edie', 612); yield* d.walk('gus', 704); d.face(1, -1); yield 60;
     },
     heard(d, e) { if (e.kind === 'fall') d.sfx('pit', { n: d.world.stats.falls.edie + d.world.stats.falls.gus }); },
@@ -361,7 +361,8 @@
     step(w) {
       if (!this.loose) return; this.loose++;
       const s = this.solid, U = w.gus, on = U.ground === s && !U.shape && !U.away, n = w.load(s); if (on) U.hands = this;
-      this.up = on && !!(w.raw.gus & G.BTN.J); this.heavy = this.up && n > 2.5 ? this.heavy + 1 : 0; if (this.heavy === 1) w.emit('sfx', { name: 'creak' });
+      this.up = on && !!(w.raw.gus & G.BTN.J); if (this.up && U.x < WALL + 16) { U.x += 2.7; this.up = false; }          // right inside first, or his hat meets the floor above
+      this.heavy = this.up && n > 2.5 ? this.heavy + 1 : 0; if (this.heavy === 1) w.emit('sfx', { name: 'creak' });
       this.wait = U.y < S.y + 26; let to = this.at; if (this.up && !this.heavy && !this.wait) to = Math.max(this.top, this.at - 2.1);
       else if (!w.on(s).length && U.ground && !U.away) { const y = FLOOR.find(q => Math.abs(U.feet + w.pan.y - q) < 9); if (y !== undefined) to = approach(this.at, y - 5, 4); }      // it comes when he wants it
       if (to !== this.at) { this.pull += to - this.at; w.moveSolid(s, 0, to - this.at); this.at = to; }
@@ -479,12 +480,12 @@
       const E = w.edie, U = w.gus, T = w.table, X = p => p.cx + w.pan.x, seat = SEATS[4][1]; yield 8;
       if (E.shape !== 'SOUP') d.glow('gus', 'C', 'hold');
       d.hint('That hole in the wall is for dishes.', 'She’s a dish. You only have to say so.', 'Gus: hold CALL, don’t let go, and keep up with her. Edie: slide right, all along the table and through the hatch.');
-      yield () => E.shape === 'SOUP' || T.rung; d.dim(); first(d, () => true, 'edie', 'LR', 'slide');
+      yield () => E.shape === 'SOUP' || T.rung; d.dim(); first(d, () => true, 'edie', 'LR', 'slide'); d.fork(function* () { yield () => E.vx > 1.5; d.lit.edie = null; });          // or it goes along in front of everybody's face
       d.fork(function* () { yield () => T.bowls[4].at && T.rung; yield 14; d.speak('nine', '…Prompt.', { life: 120, at: () => ({ x: seat - w.pan.x, y: TOP - 146 }) }); });
       d.fork(function* () { for (;;) { let n = 0; yield () => { n = T.rung && X(E) < HATCH && !E.shape && !U.shape ? n + 1 : 0; return n > 150; }; d.glow('gus', 'C', 'hold'); yield () => E.shape || X(E) > HATCH; d.lit.gus = null; } });          // she slid back, and she is on the wrong side of the wall
       yield () => T.rung; d.dim(); d.hint('That’s a stable. Somebody’s trying to sleep.', 'He can’t jump. A sheep can.', 'Gus: let go, and walk right. Edie: jump the bales and hold CALL. Gus: trot right and hop (↑).');
       d.fork(function* () { yield () => X(U) > BALES - 210 && !E.shape && !U.shape; yield 14; if (U.shape) return; d.glow('edie', 'C', 'hold'); yield () => U.shape === 'SHEEP' || X(U) > BALES + 96; d.lit.edie = null; first(d, () => true, 'gus', 'J', 'hop'); });
-      d.fork(function* () { yield () => U.shape === 'SHEEP' && X(U) > BALES - 6 && U.feet < F - 78; w.bed.one = d.tick; d.sfx('hay', { x: U.cx }); yield 12; d.speak('shepherd', '…One.', { life: 120, at: () => ({ x: BALES + 30 - w.pan.x, y: F - 128 }) }); });
+      d.fork(function* () { yield () => U.shape === 'SHEEP' && X(U) > BALES - 6 && U.feet < F - 78; w.bed.one = d.tick; d.sfx('hay', { x: U.cx }); yield 12; d.speak('shepherd', '…One.', { life: 120, at: () => ({ x: BALES + 30 - w.pan.x, y: F - 128 }) }); d.hint('There’s a way out.', 'It says so on the wall.', 'Both: walk right, and out. Edie can jump the bales.'); });
       yield () => away(w) && X(U) > BALES + 96 && !(w.bed.one && d.tick - w.bed.one < 90); d.hint(); d.hush(); d.dim();
     },
   });

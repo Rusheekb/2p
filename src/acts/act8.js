@@ -248,7 +248,7 @@
       d.emit('cards', { edie: 'A NIGHT', gus: 'A NIGHT' }); for (let i = 1; i <= 20; i++) { s.card = i / 20; yield 1; } yield 24;
       yield* d.talk([['edie', 'Shall we call it?'], 14]); let tries = 0;
       for (;;) {
-        d.glow('edie', 'C'); d.glow('gus', 'C'); let first = null, t = 0, both = false; d.hint('Both of you.', 'Together.', 'Both press CALL at the same moment. Count to three.');
+        d.glow('edie', 'C'); d.glow('gus', 'C'); let first = null, t = 0, both = false; if (!tries) d.hint('Both of you.', 'Together.', 'Both press CALL at the same moment. Count to three.');
         yield () => {
           const e = d.hit('edie', C), g = d.hit('gus', C);
           if (!first) { if (e && g) both = true; else if (e || g) { first = e ? 'edie' : 'gus'; d.lit[first] = null; d.sfx('call', { who: first }); } } else { t++; if (d.hit(other(first), C)) both = true; }

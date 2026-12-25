@@ -49,3 +49,14 @@ test('once it is written down, the card is gone: nothing empty comes flying in a
   run(d, 40); for (let i = 0; i < 40 && !hand; i++) d.step(i % 10 < 2 ? C : 0, 0); assert.ok(hand, 'nobody was asked'); assert.equal(d.sheet.stage, 'write');
   hand('GRAVY'); d.step(0, 0); assert.equal(d.sheet, null); while (!got && ++after < 60) d.step(0, 0); assert.equal(got, 'GRAVY');
 });
+
+test('hints: two people who go round in circles still get help, and progress starts the clock again', () => {
+  const A = ['A1', 'A2', 'A3'], B = ['B1', 'B2', 'B3'], up = []; let set; const d = show(function* (d) { set = (...c) => d.hint(...c); set(...A); yield 99999; });
+  const go = n => { for (let i = 0; i < n; i++) { d.step(0, 0); const e = d.events.find(e => e.kind === 'cue'); if (e) up.push(d.cueText); } }; run(d, 3);
+  for (let i = 0; i < 300; i++) { set(...(i % 2 ? A : B)); go(30); }          // there and back, twice a second, for two and a half minutes
+  assert.equal(up.length, 3, up.join()); assert.deepEqual(up.map(t => t[1]), ['1', '2', '3']);
+  set(...B); go(1); const shown = d.cueText; set(...A); assert.equal(d.cueText, shown, 'and the card does not change while it is being read');
+  up.length = 0; set('C1', 'C2', 'C3'); go(60 * 50); assert.deepEqual(up, [], 'something new: from the beginning'); go(60 * 8); assert.deepEqual(up, ['C1']);
+  set(...A); set(...A); go(60 * 50); assert.deepEqual(up, ['C1'], 'the same twice: they have got somewhere'); go(60 * 8); assert.deepEqual(up, ['C1', 'A1']);
+  set(); set(...B); go(60 * 50); assert.deepEqual(up, ['C1', 'A1'], 'and hint() forgets them all'); go(60 * 8); assert.deepEqual(up, ['C1', 'A1', 'B1']);
+});

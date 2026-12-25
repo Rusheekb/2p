@@ -13,9 +13,14 @@
   /* ---- words in balloons ----
      WORDS IN CAPITALS are set in fat type, because that is how you hear them. */
   const laid = new Map(), isBig = w => /[A-Z]{2,}/.test(w) && w === w.toUpperCase();
+  const signs = s => (globalThis.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(s), x => x.segment) : Array.from(s));
   props.layout = function (c, text, size, max) {
     const key = size + '|' + max + '|' + text; let o = laid.get(key); if (o) return o;
-    const space = size * 0.27, words = String(text).split(' ').map(word => { const font = c.font = isBig(word) ? G.font(size * 0.86, 'fat') : G.font(size, 'text'); return { word, font, w: c.measureText(word).width }; });
+    const space = size * 0.27, words = String(text).split(' ').flatMap(word => {
+      const font = c.font = isBig(word) ? G.font(size * 0.86, 'fat') : G.font(size, 'text'), wide = s => c.measureText(s).width, bits = [''];
+      if (wide(word) <= max) bits[0] = word; else for (const s of signs(word)) { if (bits[0] && wide(bits[0] + s) > max) bits.unshift(''); bits[0] += s; }          // HAHAHAHAHAHA has to be cut somewhere
+      return bits.reverse().map(word => ({ word, font, w: wide(word) }));
+    });
     const set = max => {
       const runs = []; let line = [], w = 0, wide = 0;
       for (const k of words) {

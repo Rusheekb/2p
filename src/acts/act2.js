@@ -314,7 +314,8 @@
         return coughed || !w.answered;
       };
       let high = false; yield () => {
-        whatever(); if (high !== (aloft(E) && !aloft(U))) { high = !high; if (high) d.hint('She’ll see him on the stairs.', 'Not if the telephone rings again.', 'Edie: walk right, to the bolt. Gus: go halfway up the stairs. Then both press CALL at the SAME time, and Gus runs.'); else first(); }
+        /* where she stands, not where she hops: every new card starts the clock again */
+        whatever(); const now = E.ground ? !!aloft(E) && !aloft(U) : high; if (now !== high) { high = now; if (high) d.hint('She’ll see him on the stairs.', 'Not if the telephone rings again.', 'Edie: walk right, to the bolt. Gus: go halfway up the stairs. Then both press CALL at the SAME time, and Gus runs.'); else first(); }
         return both(w, p => past(p) || aloft(p));
       };
       P.nod(w); d.hint();
@@ -323,7 +324,7 @@
       yield 30; yield d.until(() => (whatever() || !aloft(E)) && !d.lines.some(n => n.who === 'landlady') && !d.jobs.some(j => j.chat), 420); yield 20; d.sfx('locked', { x: 806 }); w.lock.t = 0; w.lock.tried = true; yield 26;
       yield* d.talk([['gus', 'Locked.'], ['edie', 'She’s got the key round her neck.', { up: 46 }], 18, ['gus', '…Up, then.']]);
       let on = ''; yield () => {
-        const now = w.stairs.at >= 1 && !aloft(E) ? 'down' : aloft(E) ? 'up' : on === 'up' && !E.ground ? on : 'under';          // she may well come down again
+        const now = on && !E.ground ? on : aloft(E) ? 'up' : w.stairs.at >= 1 ? 'down' : 'under';          // she may well come down again
         if (now !== on) { on = now; if (now === 'under') d.hint('There’s a floor above this one.', 'He’s taller when he’s a lamp.', 'Gus: stand by the hall lamp. Edie: get up on his hat and hold CALL. At the top, jump right.'); else d.hint('Stairs. Put away at ten.', 'There’s the bolt.', now === 'up' ? 'Edie: walk right, to the bolt. Gus: walk up the stairs.' : 'Edie and Gus: walk up the stairs.'); }
         return whatever() && both(w, aloft);
       };

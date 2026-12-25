@@ -42,7 +42,7 @@
       this.light = { dark: 0, darkTo: 0, foot: 1, footTo: 1, spots: 0, spotsTo: 0, tone: '#0c1626', penny: 0, pennyTo: 0 };
       this.lit = { edie: null, gus: null };              // which key glows for whom
       this.board = 'CALL ME A TAXI';
-      this.marksAt = null; this.hint();
+      this.marksAt = null; this.cued = new Set(); this.hint();          // cued: the cards they have had since the last hint()
       this.change = null; this.sheet = null; this.done = false; this.house = { empty: 0, lean: 0, gone: [], hat: 0 };
       this.pad = [0, 0]; this.was = [0, 0]; this.fade = 0; this.fadeStay = false;
     }
@@ -195,21 +195,27 @@
     /* ---- help, when it is needed ----
        hint('nudge', 'more', 'everything'): Miss Cue shows one card at a time, if nothing has moved on.
        Her card stands in front of the stage, so it comes down again once there has been time to read it.
-       The last one comes back every so often. */
-    hint(...cards) { this.cue = cards.length ? cards : null; this.cueT = this.cueLevel = this.cueFor = this.cueNext = this.cueBack = 0; }
+       The last one comes back every so often.
+       A new set of cards starts the clock again, and so does the same set given twice. A set that comes back after another one does not:
+       two people who go round in circles are the ones who need the help. hint() with nothing forgets them all. */
+    hint(...cards) {
+      const key = cards.join('|'), round = cards.length > 0 && key !== this.cueKey && this.cued.has(key);
+      this.cue = cards.length ? cards : null; this.cueKey = key; if (cards.length) this.cued.add(key); else this.cued.clear();
+      if (!round) this.cueT = this.cueLevel = this.cueFor = this.cueNext = this.cueBack = 0;
+    }
     prompter() {
       if (!this.cue) return;
       this.cueT += this.help.hints * (this.def.brisk || 1); if (this.cueFor > 0) this.cueFor--;
       const n = this.cueT > HINTS[2] ? 3 : this.cueT > HINTS[1] ? 2 : this.cueT > HINTS[0] ? 1 : 0;
       if (n <= this.cueLevel && !(n === 3 && this.cueT > this.cueNext)) return;
-      this.cueLevel = n; this.cueNext = this.cueT + AGAIN; this.cueFor = 1; this.cueFor = 180 + 4 * this.cueText.length; if (this.cueText) this.emit('cue', { level: n });
+      const text = this.cueSays = this.cue[Math.min(n, this.cue.length) - 1]; this.cueLevel = n; this.cueNext = this.cueT + AGAIN; this.cueFor = 180 + 4 * text.length; if (text) this.emit('cue', { level: n });
       /* The whole answer has been up twice, and it did not help. There is a door. */
       if (n === 3 && ++this.cueBack === 3 && this.def.act && !this.def.bare) this.pop(`Not tonight? ${this.door()}. You can skip this one. Nobody will mention it.`, 420);
     }
     door() { return G.input ? G.input.door() : 'Press ESC'; }
     /* A card that comes up at once, says one thing, and goes. */
     pop(text, life) { this.flash = { text, t: 0, life: life || 200 }; this.emit('cue', { level: 1 }); }
-    get cueText() { if (this.flash) return this.flash.text; return this.cue && this.cueLevel && this.cueFor > 0 ? this.cue[Math.min(this.cueLevel, this.cue.length) - 1] : ''; }
+    get cueText() { if (this.flash) return this.flash.text; return this.cue && this.cueFor > 0 ? this.cueSays : ''; }
     /* A first card may be blank: she has seen it, and says nothing yet. Whoever asks gets the next one. */
     ask() { let n = Math.min(this.cueLevel, 2); while (n < 2 && this.cue && this.cue[n] === '') n++; this.cueNext = 0; this.cueT = Math.max(this.cueT, HINTS[n] + 1); }
 

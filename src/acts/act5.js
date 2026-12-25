@@ -411,7 +411,7 @@
       d.hint(...jump); yield d.until(() => c.gear > 0.7 && !d.lines.some(n => n.who === 'king'), 60 * 6); yield bale(far(860, 534)); if (brisk()) yield bale(620);
 
       /* the last straight. Nothing in the way, for once */
-      d.hint(...words); const from = c.dist; let n = 0; yield () => c.dist - from > far(1160, 130) || ++n > 60 * 20;
+      d.hint(); d.hint(...words); const from = c.dist; let n = 0; yield () => c.dist - from > far(1160, 130) || ++n > 60 * 20;
       const crib = w.crib = w.add(new Rolling({ kind: 'stable', at: ahead(far(1240, 1150)), layer: 'back', y: F }));
       c.halt = crib.at - 270; yield () => c.dist > c.halt - 330;
       c.keys = false; c.rest = 480; c.star = false; d.hint(); d.dim(); d.hush(); d.sfx('squeak', { x: 480 });
