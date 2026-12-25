@@ -282,7 +282,9 @@
       const s = d.last = { page: 0, drop: 0, t: 0 }, took = { edie: false, gus: false }; d.curtain = d.curtainTo = 0; d.clap(1); d.fork(function* () { for (;;) { s.t++; yield 1; } });
       yield 40; for (let i = 1; i <= 40; i++) { s.drop = i / 40; yield 1; } yield 20; d.glow('edie', 'B', 'bow'); d.glow('gus', 'B', 'bow'); let n = 0;
       yield () => { for (const p of w.players) if (p.bow > 0 && !took[p.id]) { took[p.id] = true; d.lit[p.id] = null; } return (took.edie && took.gus) || ++n > 1500; };
-      d.dim(); d.clap(1); d.laugh(0.6); yield 90; yield* d.talk([['edie', 'Nice hat.'], ['gus', 'Same hat.']]);
+      d.dim(); d.clap(1); d.laugh(0.6); yield 90;
+      const beside = p => ({ at: () => { const out = p.cx < p.mate.cx ? -1 : 1, x = p.cx + out * 16; return (out < 0 ? x < 240 : x > 720) ? null : { x, y: 428, side: out, mouth: { x, y: p.feet - (p.id === 'gus' ? 55 : 29) } }; } });          // not across the bill; in the corners it does not reach that far
+      yield* d.talk([['edie', 'Nice hat.', beside(w.edie)], ['gus', 'Same hat.', beside(w.gus)]]);
       for (let page = 0; page < 2; page++) {
         /* turned when both of them have read it */
         const read = { edie: false, gus: false }; n = 0;
