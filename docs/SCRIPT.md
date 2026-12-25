@@ -451,15 +451,16 @@ Both on the last plank together, in the middle of the pit.
 - G: I was going to say that.
 
 ### 7.5 The Big Finish
-The big finish that nobody ever saw. One unbroken ride, about eighty seconds, everything they have learned. Every picture is something they have already done, about nine seconds each. Nobody is ever cued within 45 ticks of the last call. A fall puts both back at the start of that picture and never further. Music: `finish`.
-1. The rooftops of act 1. **E: TAXI.** She rides.
-2. A tunnel. **G: LAMP.** And the paw. Honk. E: Same cat. / G: Same arm.
-3. Down through a boarding house. **E: ANVIL.**
-4. Up the stairwell. **G: FEATHER.** Tea is offered.
-5. The sea. **E: MOON.** She paddles the bath. A gust. E: Who's doing that? / G: Derek. He's missed his bus.
-6. A restaurant and a stable, without stopping. **G: SOUP. E: SHEEP.** One line each from whoever is in the way.
-7. The street again. **E: TAXI**, the ramp, let go. G: THAT was a jump!
-8. The last kerb: a cab, six inches short. E: Go on, then. **G: MOON.** G: Aw. A very small tide comes up the gutter. It is exactly enough.
+The big finish that nobody ever saw. One ride in eight pictures, about nine seconds each if nobody drops anything, and every picture is something they have already done. The scenery comes to them; between pictures it is snatched away sideways and nobody lets go. The name board says THE FLYING, and then whatever her player wrote down in the first act. Nobody is ever cued within 45 ticks of the last call. A fall puts them back at the last firm place, never further. Music: `finish`, which goes on underneath without a join.
+1. **Rooftops** (7.5). E: You're a TAXI! She rides, and jumps the washing. Cats and chimneys get out of the way.
+2. **A tunnel** (7.51), which is only there while they look at it. **G: LAMP.** He drives, she leans. The paw is back, and longer. E: Same cat. / G: Same arm. Honk.
+3. **Down through the boarding house** (7.52). **E: ANVIL**, three floors at a time. G: I've found the cellar. The boiler goes up.
+4. **And up again.** **G: FEATHER.** She floats up through the holes he made; he hauls himself up in the lift. Tea? / E: Can't stop! (…Tea?)
+5. **The sea** (7.53). He went out through the roof, so he is standing on a cloud. **E: MOON.** She paddles the bath, and he lifts the water over two walls. After the first one there is a wind behind them. E: Who's doing that? / G: Derek. He's missed his bus.
+6. **A restaurant** (7.54) with one long table. **G: SOUP.** She slides the length of it and fills five bowls on the way. TABLE NINE: …Prompt. Through a hatch marked DISHES ONLY, and the bell opens the door for him.
+   **And a stable**, with a shepherd trying to sleep on the bales. **E: SHEEP.** SHEPHERD: …One.
+7. **The street** (7.55). **E: TAXI**, the ramp, wider than last time, and let go. G: THAT was a jump!
+8. **The last kerb** (7.56). A cab, and the pavement six inches higher. G: Six inches short. / E: Go on, then. **G: MOON.** G: Aw. A very small tide comes up the gutter. It is exactly enough.
 - The music stops. One man at the back, with his hat on. …I'll have to think about that one. / E: It didn't get a laugh. / G: Give him time.
 
 **Gag: dish / spoon.** They run away together, through the back wall, into the street.

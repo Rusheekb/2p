@@ -323,16 +323,16 @@
     /* ---- words on the screen ---- */
     words(d) {
       const w = d.world, used = d.def.bare || d.gag ? [] : w.players.filter(p => !p.away && !p.unseen && !p.shape).map(p => { const q = this.pos(p); return { face: p.id, x: q.x - 13, y: q.y - p.h + 2, w: 26, h: 25 }; });      // nobody talks across anybody's face
-      const list = d.lines.slice().sort((p, q) => q.t - p.t);
+      const list = d.lines.slice().sort((p, q) => q.t - p.t), hung = [];
       for (let i = list.length - 1; i >= 0; i--) {
         const n = list[i], p = w[n.who]; let x, y, side = 0;
         const at = typeof n.at === 'function' ? n.at() : n.at || (d.voices && d.voices[n.who]) || null;
         if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h - (p.sunk || 0)) + tag, o = this.seenAt(q.x, q.y - h - 4); x = o.x; y = o.y; if (p.away) y = S.floor; else if (p.mate.ground === p && !p.mate.away && !p.mate.unseen) side = x > S.W / 2 ? -1 : 1; } else { x = 480; y = 200; }
         let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
-        for (let k = 0; k < 4; k++) { const bx = clamp(x + side * (bw / 2 + 18), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => u.face !== n.who && bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
-        used.push(Object.assign(G.props.balloon(this, n, x, y, up, side), { who: n.who }));
+        let bx, by; for (let k = 0; k < 5; k++) { bx = clamp(x + side * (bw / 2 + 18), S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2; by = Math.max(y - 13 - up, S.y + 42 + bh) - bh; const hit = k < 4 && used.find(u => u.face !== n.who && bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
+        used.push({ x: bx, y: by, w: bw, h: bh }); hung.push([by, n, x, y, up, side]);
       }
-      this.boxes = used.filter(u => !u.face);
+      this.boxes = hung.sort((p, q) => p[0] - q[0]).map(([, n, ...at]) => Object.assign(G.props.balloon(this, n, ...at), { who: n.who }));      // the high ones first, so that their tails go behind the rest
     }
     /* A lit key goes over its owner's head; if somebody is talking there, above the talk, and if there is no room, at their feet. */
     prompts(d) {
