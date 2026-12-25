@@ -80,12 +80,13 @@
 
       /* They live in opposite directions. Who looks back is up to them. */
       s.part = true; w.edge.only = 'gus'; E.still = U.still = false; d.glow('edie', 'L', 'home'); d.glow('gus', 'R', 'home'); d.hint('Somebody has to go first.', 'Edie lives that way ←, and Gus lives that way →.', 'Edie: walk left, out of the picture. Gus: walk right, to his taxi.'); let idle = 0, said = false;
+      const start = { edie: E.cx, gus: U.cx };
       yield () => {
         const seen = {};
         for (const p of w.players) {
           if (s.gone[p.id]) continue; const far = (p.cx - CORNER) * OUT[p.id];
           if (p.id === 'edie' ? p.cx < -24 : p.cx > CAB - 26) { s.gone[p.id] = true; p.away = 1e9; p.vx = 0; d.lit[p.id] = null; if (p.id === 'gus') { s.lamps = 1; d.sfx('door'); } continue; }
-          if (d.lit[p.id] && far > 60) d.lit[p.id] = null;
+          if (d.lit[p.id] && far > 60 && (p.cx - start[p.id]) * OUT[p.id] > 60) d.lit[p.id] = null;          // on the way
           seen[p.id] = p.ground && far > 80 && p.face === -OUT[p.id];
           if (seen[p.id] && !s.look[p.id]) { s.look[p.id] = d.tick; d.memo.looked = d.memo.looked || p.id; }
         }

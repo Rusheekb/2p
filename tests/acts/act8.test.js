@@ -19,6 +19,16 @@ test('8.1: whoever simply walks home stops at the lamp, and nobody stands in fro
   assert.ok(seen > 60 && r.done, 'and they do get home'); assert.ok(last < 0, 'she does not go out like a lamp in the middle of the pavement: ' + last);
 });
 
+test('8.1: when they part, each has the key for home lit, wherever they were standing', () => {
+  for (const stop of [0, 450]) {          // under the lamp, or side by side where the talk begins
+    let lit = null, n = 0; const walk = way => function* (me, w, d) {
+      for (;;) { const k = d.lit[me.id]; if (k && k.key === 'B' && !me.still) yield* K.tap(K.B); yield d.way.part ? way : (w.edie.cx + w.gus.cx) / 2 > stop && me.mate.cx - me.cx < 60 ? L : 0; }
+    };
+    const r = play('8.1', { memo: pairs.memo, edie: walk(L), gus: walk(R) }, { limit: 60 * 90, watch(t, d, w) { if (d.way.part && ++n === 4) lit = [d.lit.edie, d.lit.gus].map(k => k && k.key) + ' ' + Math.round(w.gus.cx); } });
+    assert.ok(r.done); assert.match(String(lit), /^L,R/);
+  }
+});
+
 test('8.3: her half of the joke is still there when he says his', () => {
   let both = false; const r = play('8.3', pairs['8.3'], { memo: pairs.memo, watch(t, d) { const up = d.lines.map(n => n.text); if (up.includes('I AM a taxi.')) both = both || up.includes('…Call me a taxi.'); } });
   assert.ok(r.done && both);
