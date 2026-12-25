@@ -6,7 +6,7 @@
   const { P, PAL } = G;
   const { bake, keep, put } = G.ink;
   const { clamp, lerp, TAU } = G.util;
-  const { face, pupils } = G.people;
+  const { face, pupils, curls } = G.people;
 
   /* Whatever they turn into, Gus stays teal and Edie stays marigold. */
   const DYE = { gus: { main: 'teal', deep: 'prussian', trim: 'straw' }, edie: { main: 'gamboge', deep: 'honey', trim: 'crimson' } };
@@ -16,7 +16,9 @@
 
   /* Put the live face into its hole. */
   function peep(c, who, x, y, s, st, big1) {
+    if (who === 'edie') put(c, curls('back', big1), x, y, { sx: s, sy: s });
     put(c, face(who, st.mood, big1), x, y, { sx: s, sy: s });
+    if (who === 'edie') put(c, curls('front', big1), x, y, { sx: s, sy: s });
     pupils(c, who, st.mood, st.look, s * (big1 || 1), x, y);
   }
 
@@ -27,23 +29,24 @@
       const g = big(who), S = g ? 1 : 0.43, bounce = p.ground ? Math.sin(st.t * 0.5) * Math.min(1, Math.abs(p.vx) / 3) * 0.7 : -1;
       const art = kept('TAXI', 'any' === who ? 'gus' : who, 'body', g ? [-58, -62, 122, 60] : [-28, -30, 58, 28], (k, d) => k.at(0, 0, () => {
         k.wob = 0.35;
-        k.shape('M-53 -13V-47Q-53 -54 -46 -54H26Q31 -54 34 -46L39 -33Q52 -32 54 -26V-12Q54 -9 50 -9H-50Q-53 -9 -53 -13Z', { tint: d.main, tone: 'b', dark: 0.75, gap: 2.4, hw: 1.1, angle: 0.02, w: 1.7 });
+        k.shape('M-53 -13V-47Q-53 -54 -46 -54H38Q43 -54 44.4 -47L46.6 -33Q53 -32 54 -26V-12Q54 -9 50 -9H-50Q-53 -9 -53 -13Z', { tint: d.main, tone: 'b', dark: 0.75, gap: 2.4, hw: 1.1, angle: 0.02, w: 1.7 });
         k.shape('M-53 -26H53V-19.5H-53Z', { tint: 'card', w: 1 });
         for (let i = 0; i < 18; i++) { const x = -53 + i * 5.9; k.solid(P.rect(x, i % 2 ? -26 : -22.8, 5.9, 3.3), 'ink'); }
         k.shape('M-46 -49H-24V-31H-46Z', { tint: 'mist', tone: 'br', gap: 2, hw: 0.7, w: 1.2 }); k.line('M-42 -46L-34 -34', 0.8); k.line('M-38 -46L-31 -36', 0.6);
-        k.shape('M0 -50H22Q26 -50 28 -45L32.4 -31H0Z', { tint: 'mist', w: 1.3 });
+        k.shape('M1 -50H34Q38 -50 38.8 -45L40.8 -31H1Z', { tint: 'mist', w: 1.3 }); k.line('M29 -49.4V-31.4', 1);
         k.line('M-20 -53V-10', 1.2); k.line('M-3 -53V-10', 1.2); k.shape(P.rect(-17.5, -32, 6, 2, 1), { tint: 'straw', w: 0.7 });
-        k.shape('M36 -33Q34 -28 36 -26H53.4Q53 -31 47 -32.6Z', { tint: d.deep, w: 1.1 });
+        k.shape('M44.4 -33Q42.6 -28 44.4 -26H53.4Q53 -31 48.4 -32.6Z', { tint: d.deep, w: 1.1 });
         k.shape(P.circle(52, -22.5, 4.4), { tint: 'straw', w: 1.2 }); k.line(P.circle(52, -22.5, 2.4), 0.7);
         k.shape('M46 -13H58V-9.6H46Z', { tint: 'pearl', tone: 'b', gap: 1.2, hw: 0.7, w: 1 }); k.shape('M-57 -13H-46V-9.6H-57Z', { tint: 'pearl', tone: 'b', gap: 1.2, hw: 0.7, w: 1 });
         k.shape('M-49 -9Q-48 -22 -34 -22Q-20 -22 -19 -9Z', { tint: d.deep, w: 1.2 }); k.shape('M19 -9Q20 -22 34 -22Q48 -22 49 -9Z', { tint: d.deep, w: 1.2 });
-        if (g) { k.shape('M-19.4 -48H-4.4V-38.6H-19.4Z', { tint: d.trim, w: 1 }); k.text('TAXI', -12, -40.8, 7.2, { font: 'fat', sx: 0.72 }); }
+        if (g) { k.shape('M-19.4 -48H-4.4V-38.6H-19.4Z', { tint: d.trim, w: 1 }); k.text('TAXI', -11.9, -41, 6.2, { font: 'fat', sx: 0.64 }); }
         else { k.shape('M-19.6 -49H-4V-36.6H-19.6Z', { tint: 'card', w: 1 }); k.text('T', -11.6, -38.6, 11, { font: 'fat' }); k.shape('M-60 -34H-54V-29H-60Z', { tint: 'crimson', w: 1 }); k.shape(P.oval(-64, -31.4, 5.4, 7.4), { tint: 'crimson', tone: 'r', gap: 2, w: 1.4 }); k.solid(P.oval(-64, -31.4, 1.4, 3), 'ink'); }   // hers winds up with a key
       }, g ? 1 : 0.43), { card: g ? 2 : 1.5 });
       const wheel = kept('TAXI', who, 'wheel', g ? [-12, -12, 24, 24] : [-6, -6, 12, 12], (k, d) => k.at(0, 0, () => { k.shape(P.circle(0, 0, 10.6), { tint: 'iron', tone: 'round', gap: 1.8, hw: 0.9, w: 1.6 }); k.shape(P.circle(0, 0, 6), { tint: d.trim, w: 1.1 }); for (let i = 0; i < 4; i++) k.line(P.open([Math.cos(i * TAU / 8) * 6, Math.sin(i * TAU / 8) * 6], [-Math.cos(i * TAU / 8) * 6, -Math.sin(i * TAU / 8) * 6]), 0.9); k.solid(P.circle(0, 0, 1.6), 'ink'); }, g ? 1 : 0.43), { card: g ? 1.4 : 1 });
       const turn = (st.roll || 0) / (10.6 * S);
       put(c, art, 0, bounce * S);
-      peep(c, who, 14 * S, -39.6 * S + bounce * S, g ? 0.86 : 0.46, st);
+      c.save(); if (!g) { c.beginPath(); c.rect(1.4 * S, -50 * S, 27 * S, 19 * S); c.clip(); }
+      peep(c, who, 15 * S, -39.4 * S + bounce * S, g ? 0.86 : 0.43, st); c.restore();
       for (const x of [-34, 34]) put(c, wheel, x * S, -10.6 * S, { turn });
       if (p.act > 0) honkLines(c, 60 * S, -24 * S, S, p.act / 16);
     },
@@ -53,15 +56,15 @@
   C.LAMP = {
     draw(c, who, p, st) {
       if (big(who)) {
-        const h = p.h, lantern = kept('LAMP', who, 'top', [-24, -54, 48, 58], (k, d) => {
+        const h = p.h, lantern = kept('LAMP', who, 'top', [-24, -54, 48, 56], (k, d) => {        // no edge of card at the bottom of this, nor at the top of the foot: it is all one post
           k.shape('M-13 -48H13L15 -44H-15Z', { tint: d.main, w: 1.2 }); k.shape('M-18.4 -52.4H18.4V-48H-18.4Z', { tint: d.deep, tone: 'b', gap: 1.4, hw: 0.8, w: 1.3 });
           k.shape('M-15 -44H15L11 -8H-11Z', { tint: 'straw', w: 1.5 }); k.line('M-12 -44L-9 -8', 0.9); k.line('M12 -44L9 -8', 0.9);
-          k.shape('M-13.4 -8H13.4V-3.6H-13.4Z', { tint: d.main, tone: 'b', gap: 1.4, hw: 0.8, w: 1.2 }); k.shape('M-5 -4H5L3.6 2H-3.6Z', { tint: d.deep, w: 1.1 });
+          k.shape('M-13.4 -8H13.4V-3.6H-13.4Z', { tint: d.main, tone: 'b', gap: 1.4, hw: 0.8, w: 1.2 }); k.shape('M-5.6 -4H5.6L4.6 2V14H-4.6V2Z', { tint: d.deep, w: 1.1 }); k.line('M-5 4.4H5', 1.4);
           k.line('M-13 -6H-20Q-22 -4 -20 -2', 1.6); k.line('M13 -6H20Q22 -4 20 -2', 1.6);
         });
         const post = kept('LAMP', who, 'post', [-7, 0, 14, 60], (k, d) => { k.shape('M-4.6 -4H4.6V64H-4.6Z', { tint: d.main, tone: 'column', gap: 1.6, hw: 1, angle: 0.25, w: 1.3 }); }, { card: 1.6 });
-        const foot = kept('LAMP', who, 'foot', [-20, -42, 40, 44], (k, d) => {
-          k.shape('M-5 -42H5L7 -30H-7Z', { tint: d.deep, w: 1.1 }); k.shape('M-7 -30H7L9.6 -9H-9.6Z', { tint: d.main, tone: 'column', gap: 1.6, hw: 1, angle: 0.25, w: 1.3 });
+        const foot = kept('LAMP', who, 'foot', [-20, -41.4, 40, 43.4], (k, d) => {
+          k.shape('M-4.6 -52H4.6L7 -30H-7Z', { tint: d.deep, w: 1.1 }); k.line('M-5.4 -44H5.4', 1.4); k.shape('M-7 -30H7L9.6 -9H-9.6Z', { tint: d.main, tone: 'column', gap: 1.6, hw: 1, angle: 0.25, w: 1.3 });
           k.shape('M-13 -9H13V-4H-13Z', { tint: d.deep, w: 1.1 }); k.shape('M-17 -4H17V0H-17Z', { tint: d.main, tone: 'b', gap: 1.3, hw: 0.8, w: 1.3 }); k.shape(P.rect(-4, -24, 8, 10, 1), { tint: d.trim, w: 0.8 });
         });
         const top = -h, len = h - 40 - 50;
@@ -85,7 +88,7 @@
   C.ANVIL = {
     draw(c, who, p, st) {
       const g = big(who), S = g ? 1 : 0.48, hit = p.act > 0 ? p.act / 10 : 0;
-      const art = kept('ANVIL', who, 'body', g ? [-40, -48, 82, 50] : [-20, -24, 40, 26], (k, d) => k.at(0, 0, () => {
+      const art = kept('ANVIL', who, 'body', g ? [-40, -48, 88, 50] : [-20, -24, 43, 26], (k, d) => k.at(0, 0, () => {
         k.shape('M-30 -44H28Q40 -42 44 -35Q34 -28 22 -27Q14 -25 13 -17H20Q25 -16 26 -9V-1H-26V-9Q-25 -16 -20 -17H-13Q-14 -26 -24 -28L-34 -30V-44Z', { tint: 'slate', tone: 'b', gap: 2.1, hw: 1.2, cross: true, angle: 0.06, w: 1.8 });
         k.shape('M-34 -44H28V-39.4H-34Z', { tint: 'pearl', w: 1.1 }); k.line('M-28 -42H10', 0.8);
         k.shape('M-26 -8H26V-1H-26Z', { tint: d.main, tone: 'b', gap: 1.6, hw: 0.9, w: 1.3 });
@@ -98,9 +101,11 @@
   C.FEATHER = {
     draw(c, who, p, st) {
       const g = big(who), S = g ? 1 : 0.46, sway = p.ground ? 0 : Math.sin(st.t * 0.06) * 0.1 + clamp(p.vx * p.face * 0.035, -0.12, 0.12), puff = p.act > 0 ? Math.sin(p.act / 20 * Math.PI) : 0;
-      const art = kept('FEATHER', who, 'body', g ? [-54, -30, 108, 40] : [-25, -14, 50, 19], (k, d) => k.at(0, 0, () => {
+      const art = kept('FEATHER', who, 'body', g ? [-54, -30, 108, 40] : [-25, -14, 50, 19], (k, d, c) => k.at(0, 0, () => {
         k.shape('M-46 -9Q-50 -20 -36 -20Q-12 -21 14 -19Q36 -18 43 -8Q34 2 12 3Q-14 5 -34 1Q-47 -1 -46 -9Z', { tint: d.main, w: 1.5 });
+        c.save(); c.clip(new Path2D('M-46 -9Q-50 -20 -36 -20Q-12 -21 14 -19Q36 -18 43 -8Q34 2 12 3Q-14 5 -34 1Q-47 -1 -46 -9Z'));
         for (let i = 0; i < 17; i++) { const x = -42 + i * 5; k.line(`M${x + 6} -8.6Q${x + 1} ${-14} ${x - 4} ${-19 + Math.abs(i - 8) * 0.12}`, 0.95); k.line(`M${x + 6} -8Q${x + 1} ${-3} ${x - 4} ${2 - Math.abs(i - 8) * 0.16}`, 0.95); }
+        c.restore();
         k.hatch('M-46 -8Q0 -6 43 -8Q34 2 12 3Q-14 5 -34 1Q-47 -1 -46 -8Z', { tone: 'b', gap: 1.8, w: 0.9, angle: 0.02 });
         k.line('M-44 -8Q0 -11 54 -6', 2.1); k.shape('M-22 -20L-18 -14L-14 -20.4Z', { tint: 'card', w: 0.8 }); k.shape('M-32 2L-28 -3L-25 3Z', { tint: 'card', w: 0.8 });
       }, g ? 1 : 0.46), { card: g ? 1.8 : 1.3 });
