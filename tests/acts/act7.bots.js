@@ -16,6 +16,12 @@ function* cross(me, w) {
 /* wait for the quiet, and say one word */
 function* between(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(me.id === 'edie' ? 40 : 60); while (lit(me, d, 'C')) { if (w.tone.ringing) yield* K.until(() => w.tone.ended || (!w.tone.on && w.tone.t === (me.id === 'edie' ? 9 : 15))); yield* K.tap(C); } yield* K.wait(9999); }
 
+/* hold the word; if it was dropped, let go and say it again */
+const say = me => { const k = me.saying = me.saying || { n: 20 }; if (me.call) { k.n = 20; return C; } return ++k.n % 40 >= 20 ? C : 0; };
+/* she has come off, and has to get back on his hat */
+const off = (me, w) => !me.away && !w.gus.away && !!me.ground && me.ground !== w.gus && !me.shape;
+function* climb(me, w) { yield* K.until(() => !w.gus.shape || me.away, 0); if (!me.away && !w.gus.away) yield* K.mount(me, w, w.gus); }
+
 module.exports = {
   memo,
   '7.1': {
@@ -45,12 +51,12 @@ module.exports = {
   },
   /* ---- the ride ---- */
   '7.5': {
-    *edie(me, w) { for (;;) { const n = w.wash.find(q => !q.off && q.x > me.cx - 8); if (me.ground === w.gus && w.gus.shape && n && n.x - me.cx < 118 && n.x - me.cx > 60) { for (let i = 0; i < 26; i++) yield C | J; } yield C | (me.ground === w.gus ? 0 : K.toward(me, w.gus.cx, 6)); } },
-    *gus(me) { for (;;) yield me.shape ? R : 0; },
+    *edie(me, w) { for (;;) { if (off(me, w)) { yield* climb(me, w); continue; } const n = w.wash.find(q => !q.off && q.x > me.cx - 8); if (me.ground === w.gus && w.gus.shape && n && n.x - me.cx < 118 && n.x - me.cx > 60) { for (let i = 0; i < 26; i++) yield C | J; } yield say(me); } },
+    *gus(me, w) { for (;;) yield me.shape && !off(w.edie, w) ? R : 0; },
   },
   '7.51': {
-    *edie(me, w) { for (;;) yield C | (me.shape ? R : me.ground === w.gus ? 0 : K.toward(me, w.gus.cx, 5) | (me.ground && Math.abs(me.cx - w.gus.cx) < 50 && me.age % 40 < 22 ? J : 0)); },
-    *gus(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(20); let n = 0; for (;;) { const go = w.edie.lean > 0.8 ? R : 0; yield C | go | (w.paw.state === 'out' && ++n > 30 && n % 20 < 3 ? J : 0); } },
+    *edie(me, w) { for (;;) { if (off(me, w)) yield* climb(me, w); else yield say(me) | (me.shape ? R : 0); } },
+    *gus(me, w) { let n = 0; for (;;) { const on = me.shape === 'TAXI' && me.age > 36 && (w.edie.ground === me || w.edie.shape); yield (on ? say(me) : 0) | (on && w.edie.lean > 0.8 ? R : 0) | (w.paw.state === 'out' && ++n > 30 && n % 20 < 3 ? J : 0); } },
   },
   '7.52': {
     *edie(me, w, d) {
@@ -66,7 +72,10 @@ module.exports = {
       for (;;) yield C | (w.edie.feet < me.feet + 60 ? J : 0);
     },
   },
-  '7.55': { *edie(me, w) { yield* K.until(() => w.gus.cx > 884 - w.pan.x - 8, C); for (;;) yield me.ground === w.gus ? 0 : K.toward(me, 830, 8); }, *gus(me, w) { for (;;) yield me.shape || me.cx + w.pan.x > 1112 ? R : 0; } },
+  '7.55': {
+    *edie(me, w) { for (;;) { if (off(me, w) && w.gus.cx < 884 - w.pan.x) { yield* climb(me, w); continue; } if (w.gus.cx < 884 - w.pan.x - 8) yield say(me); else yield me.ground === w.gus ? 0 : K.toward(me, 830, 8); } },
+    *gus(me, w) { for (;;) yield me.shape || me.cx + w.pan.x > 1112 ? R : 0; },
+  },
   '7.56': {
     *edie(me, w) { yield* K.until(() => me.shape === 'MOON'); yield* K.until(() => w.gus.x > G.act7.GUT[1], () => J | K.toward(me, 458, 6)); yield* K.until(() => me.cx > 610, R); yield* K.wait(9999); },
     *gus(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(10); yield* K.until(() => w.cab.lift > 0.97, C); yield* K.until(() => me.cx > 760, C | R); yield* K.until(() => w.edie.cx > 600, C); yield* K.wait(9999); },

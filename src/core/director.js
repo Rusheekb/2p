@@ -74,11 +74,13 @@
     }
     /* In the middle of a ride nobody lets go: a word that is still wanted in the next picture is still held. */
     carryOn(old, w) {
+      const E = w.edie, U = w.gus, up = Math.abs(E.feet - U.y) < 6 && Math.abs(E.cx - U.cx) < 20;
       for (const p of w.players) {
         const o = old[p.id], q = p.mate, c = o.call; p.key = o.key; p.vx = old.gus.shape === 'TAXI' ? old.gus.vx : 0;
-        if (c && c.state === 'on' && c.word === p.card && !q.shape) { const up = w.edie.feet < w.gus.y + 6 && Math.abs(w.edie.cx - w.gus.cx) < 20; if (q.become(p.card)) { p.call = { word: p.card, t: 99, state: 'on', on: c.on, quiet: 0 }; q.age = 99; if (up) w.edie.y = w.gus.y - w.edie.h; } }
+        if (c && c.state === 'on' && c.word === p.card && !q.shape && q.become(p.card)) { p.call = { word: p.card, t: 99, state: 'on', on: c.on, quiet: 0 }; q.age = 99; }
         else p.key = false;                                // but one that is not has to be said again
       }
+      if (up) { E.y = U.y - E.h; E.ground = U; E.vx = 0; }        // she was on his hat, so she still is
     }
     next() { this.open(this.index + 1); }
     retry() { this.open(this.index, true); this.curtain = 1; this.curtainTo = 1; }

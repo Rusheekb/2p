@@ -145,4 +145,225 @@ put(c, keep('act7/irondoor', () => bake(-13, -2, 26, 120, (k, x) => { k.shape(P.
       }, { seed: 190 })), 0, 0); c.restore();
     },
   };
+
+  /* ==== the ride ====
+     A moving panorama: long strips of painted cloth, wound from one roller to the other by somebody with strong arms. */
+  const { FLOOR, HOLE, GUT, KERB } = G.act7, WALL = 740;
+  const gone = (r, axis) => { const p = r.world.pan; return p ? p[axis || 'x'] - (p[axis === 'y' ? 'dy' : 'dx'] || 0) * (1 - r.a) : 0; };
+  const strip = (name, w, y, h, draw, o) => () => keep('strip/' + name, () => bake(0, y, w, h, (k, c) => { k.wob = 0.5; draw(k, c); }, Object.assign({ card: 0, seed: 200 + name.length, grain: 0.5 }, o)));
+  const wind = (r, art, w, k, o) => { for (let x = S.x - (((gone(r) * k) % w) + w) % w; x < S.r + 4; x += w) put(r.c, art(), x, 0, o); };
+  const rollers = r => {
+    const c = r.c, art = keep('act7/roller', () => bake(-11, S.y - 6, 22, F - S.y + 12, k => { k.shape(P.rect(-9, S.y - 4, 18, F - S.y + 8), { tint: 'sand', tone: 'column', gap: 1.6, hw: 0.9, angle: 0.25, w: 1.4 }); for (const y of [S.y + 34, F - 60]) k.shape(P.rect(-10.4, y, 20.8, 7, 2), { tint: 'gamboge', tone: 'b', gap: 1.3, hw: 0.7, w: 1.1 }); }, { card: 0, seed: 201 }));
+    for (const [x, q] of [[S.x + 9, 0], [S.r - 9, 2]]) { put(c, art, x, 0); c.save(); c.strokeStyle = 'rgba(27,20,16,0.55)'; c.lineWidth = 1; for (let i = 0; i < 4; i++) { const a = gone(r) / 11 + q + i * TAU / 4; if (Math.cos(a) < 0.1) continue; const u = x + Math.sin(a) * -8; c.beginPath(); c.moveTo(u, S.y); c.lineTo(u, F); c.stroke(); } c.restore(); }
+  };
+
+  /* ---- 1. the rooftops, with the sun going down on them ---- */
+  const rays = (name, a, b, haze) => () => X.cloth(name, (k, c) => {
+    for (let i = 0; i < 40; i++) { const t0 = i / 40 * TAU, t1 = (i + 1) / 40 * TAU; k.solid(P.poly([600, 400], [600 + Math.cos(t0) * 1100, 400 + Math.sin(t0) * 1100], [600 + Math.cos(t1) * 1100, 400 + Math.sin(t1) * 1100]), i % 2 ? a : b); }
+    k.hatch(P.rect(S.x - 8, S.y - 8, S.w + 16, 260), { tone: (x, y) => 0.62 - 0.6 * (y - S.y) / 250, gap: 3.6, w: 0.75, angle: 0.004, alpha: 0.45, color: 'night' }); void c;
+  }, { haze });
+  const day = rays('roofs/day', '#a6d2da', '#f4ecd6', 0.06), dusk = rays('roofs/dusk', '#6f93a8', '#f4b98f', 0.04);
+  const sun = () => keep('act7/sun', () => bake(-70, -70, 140, 140, k => {
+    for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; k.at(0, 0, () => k.shape(P.poly([44, -6], [i % 2 ? 60 : 67, 0], [44, 6]), { tint: 'gamboge', w: 1.2 }), 1, a); }
+    k.shape(P.circle(0, 0, 47), { tint: 'straw', tone: 'round', dark: 0.7, gap: 2.6, hw: 0.9, w: 1.8 });
+    k.line('M-24 -5Q-16 2 -8 -5M8 -5Q16 2 24 -5', 2.2); for (const q of [-1, 1]) { k.solid(P.oval(q * 25, 11, 8, 5), 'blush', 0.7); k.line(`M${q * 23} -17Q${q * 16} -21 ${q * 9} -17`, 1.5); } k.shape('M-3 -2Q-8 12 -2 13Q3 14 5 11', { tint: null, card: false, w: 1.6 }); k.shape(P.oval(0, 24, 6, 7.4), { tint: 'wine', w: 1.3 });
+  }, { seed: 202 }));
+  const skyline = strip('skyline', 1100, 180, 300, k => {
+    for (let i = 0; i < 17; i++) { const x = i * 65 - 4, h = 96 + ((i * 53) % 71), y = 455 - h; k.shape(P.poly([x, 470], [x, y], [x + 34, y - 24], [x + 69, y], [x + 69, 470]), { tint: ['#8fa5b5', '#a7a2b4', '#b8a6a6'][i % 3], tone: 'r', gap: 3, hw: 0.7, w: 1 }); k.shape(P.rect(x + 46, y - 28, 11, 26), { tint: '#8c7f86', w: 0.9 }); for (let q = 0; q < 2; q++) if ((i * 7 + q * 5) % 3) k.shape(P.rect(x + 14 + q * 26, y + 18, 10, 14), { tint: 'straw', w: 0.8 }); }
+    k.shape('M300 470V292L316 214L332 292V470Z', { tint: '#8fa5b5', tone: 'r', gap: 2.6, hw: 0.8, w: 1.2 }); k.line('M316 214V196M309 203H323', 1.6); k.shape(P.circle(316, 312, 9), { tint: 'card', w: 1.1 }); k.line('M316 312V305M316 312L321 314', 1.2);
+    k.shape(P.rect(740, 268, 104, 200), { tint: '#a7a2b4', tone: 'column', gap: 2.6, hw: 0.8, w: 1.2 }); for (let i = 0; i < 6; i++) k.line(`M${740 + i * 20.8} 256V470`, 1.2); k.line('M738 256H846M738 330H846', 1.6);
+  });
+  const PUFFY = [[150, 118, 130], [430, 92, 96], [690, 128, 150]];
+  G.SETS.roofs = {
+    cloth: day,
+    back(r) {
+      const p = r.world.pan, u = p && p.w ? clamp(gone(r) / p.w, 0, 1) : 0, c = r.c; if (u > 0) put(c, dusk(), 0, 0, { alpha: ease.inOut(u) }); put(c, sun(), 600, lerp(206, 372, u), { turn: Math.sin(r.t * 0.01) * 0.04 });
+      PUFFY.forEach(([x, y, w], i) => { const q = ((x - gone(r) * (0.07 + i * 0.03) - S.x + 200) % 1000 + 1000) % 1000 + S.x - 200; put(c, keep('act7/cloud' + i, () => bake(-4, -w * 0.36, w + 8, w * 0.36 + 8, k => X.cloud(k, 0, 0, w, 'card'), { card: 0, seed: 203 + i })), q, y); });
+      wind(r, skyline, 1100, 0.32); rollers(r);
+    },
+    pit: false,
+  };
+  const COAT = ['rose', 'sap', 'straw', 'mist', 'blush'], CURTAIN = ['emerald', 'crimson', 'prussian', 'gamboge', 'teal'];
+  X.SKIN.house7 = (k, w, h, n) => {
+    k.shape(P.rect(0, 26, w, h - 26), { tint: COAT[n % 5], tone: 'b', dark: 0.5, gap: 3, hw: 0.8, angle: 0, w: 1.4, blots: 9 });
+    for (let y = 44; y < h; y += 7) for (let x = ((y / 7) | 0) % 2 * 7; x < w - 10; x += 14) if (k.rng.chance(0.2)) k.line(`M${x} ${y}h9`, 0.7);
+    k.shape(P.rect(-3, 5, w + 6, 25), { tint: 'slate', tone: 'b', gap: 2, hw: 0.8, w: 1.2 }); for (let q = 0; q < 3; q++) for (let x = (q % 2) * 7; x < w; x += 14) k.line(`M${x} ${7 + q * 7.6}Q${x + 7} ${16 + q * 7.6} ${x + 14} ${7 + q * 7.6}`, 0.8);
+    k.shape(P.rect(-5, 29, w + 10, 5), { tint: 'umber', tone: 'b', gap: 1.4, hw: 0.7, w: 1.1 }); k.shape(P.rect(-5, 0, w + 10, 7), { tint: 'card', tone: 'b', gap: 1.6, hw: 0.7, w: 1.5 });
+    const m = Math.max(1, Math.round(w / 82)); for (let i = 0; i < m; i++) X.windowPane(k, (i + 0.5) * w / m - 11, 45, 22, 32, (i + n) % 3 !== 1, { curtain: CURTAIN[(i + n) % 5] });
+    k.line(`M${w - 9} 34V${h}`, 3);
+  };
+  const smoke = (r, x, y, n) => { const c = r.c; for (let i = 0; i < 3; i++) { const u = ((r.t * 0.006 + i / 3 + n * 0.37) % 1), s = 0.4 + u * 1.1; put(c, keep('fx/puff', () => bake(-11, -9, 22, 18, k => k.shape('M-8 5Q-12 0 -7 -3Q-6 -8 0 -7Q6 -9 8 -3Q12 1 8 5Q0 8 -8 5Z', { tint: 'card', tone: 'b', gap: 1.8, hw: 0.7, w: 1.1 }), { card: 0, seed: 80 })), x + Math.sin(u * 5 + n) * 6 + u * 14, y - u * 46, { sx: s, sy: s, alpha: 0.85 * (1 - u) }); } };
+  const stack = (k, x, w, h) => { k.shape(P.rect(x, -h, w, h + 2), { tint: 'sienna', tone: 'r', gap: 2, hw: 0.8, w: 1.3 }); for (let y = -h + 9; y < 0; y += 8) k.line(`M${x} ${y}H${x + w}`, 0.7, { even: true }); k.shape(P.rect(x - 3, -h - 2, w + 6, 6), { tint: 'card', tone: 'b', gap: 1.4, hw: 0.7, w: 1.1 }); };
+  const THING = {
+    gable(r, o) { put(r.c, keep(`act7/gable${o.w}${o.half}`, () => bake(-4, -o.h - 4, o.w + 8, o.h + 8, k => { const d = o.half ? P.poly([0, 0], [o.w, -o.h], [o.w, 0]) : P.poly([0, 0], [o.w / 2, -o.h], [o.w, 0]); k.shape(d, { tint: 'slate', tone: 'b', gap: 2.2, hw: 0.8, w: 1.5 }); const slope = o.h / (o.half ? o.w : o.w / 2), top = x => (o.half || x < o.w / 2 ? x : o.w - x) * slope; for (let y = 8; y < o.h; y += 8) for (let x = ((y / 8) | 0) % 2 * 7; x < o.w - 6; x += 14) if (top(x + 2) > y + 3 && top(x + 12) > y + 3) k.line(`M${x} ${-y - 1}Q${x + 7} ${-y + 7} ${x + 14} ${-y - 1}`, 0.8); if (o.half) k.line(P.open([0, -1], [o.w, -o.h - 1]), 3.4); else k.line(P.open([0, -1], [o.w / 2, -o.h - 1], [o.w, -1]), 3.4); }, { card: 1.2, seed: 206 })), o.x, o.y); },
+    pots(r, o) { put(r.c, keep('act7/pots', () => bake(-30, -78, 60, 80, k => { stack(k, -25, 50, 44); for (const x of [-15, 0, 15]) k.shape(P.poly([x - 5, -46], [x - 4, -64], [x + 4, -64], [x + 5, -46]), { tint: 'honey', tone: 'r', gap: 1.5, hw: 0.7, w: 1.1 }); }, { seed: 207 })), o.x, o.y); smoke(r, o.x - 15, o.y - 68, 1); smoke(r, o.x + 15, o.y - 68, 2); },
+    /* a sweep, who has seen most things but not this */
+    sweep(r, o) {
+      const c = r.c, d = o.x - r.pos(r.world.gus).x; o.up = approach(o.up || 0, d < 250 && d > -220 ? 1 : 0.12, 0.045); const y = o.y - 40 + (1 - ease.out(o.up)) * 44;
+      c.save(); c.beginPath(); c.rect(o.x - 50, o.y - 190, 100, 146); c.clip();
+      put(c, keep('act7/sweep', () => bake(-24, -88, 48, 92, k => { k.line('M13 0V-66', 2.4); for (let i = 0; i < 13; i++) { const a = -i / 12 * Math.PI; k.line(P.open([13, -68], [13 + Math.cos(a) * 12, -68 + Math.sin(a) * 12]), 1.5); } k.shape('M-13 4V-22Q-12 -30 0 -30Q12 -30 13 -22V4Z', { tint: 'iron', tone: 'r', gap: 1.7, hw: 0.9, w: 1.4 }); k.shape(P.circle(0, -40, 11), { tint: 'flesh', tone: 'round', gap: 1.6, hw: 0.8, w: 1.4 }); k.solid(P.oval(5, -35, 4, 3), 'ink', 0.35); k.solid(P.oval(-6, -42, 2.6, 3), 'ink', 0.3); for (const q of [-4, 4]) k.solid(P.circle(q, -42, 1.7), 'ink'); k.shape(P.oval(0, -35, 2.6, 3.4), { tint: 'wine', w: 0.9 }); k.shape('M-12 -46Q-12 -56 0 -56Q12 -56 12 -46Q0 -50 -12 -46Z', { tint: 'umber', tone: 'r', gap: 1.5, hw: 0.8, w: 1.3 }); k.shape(P.circle(13, -16, 4), { tint: 'flesh', w: 1.1 }); }, { seed: 208 })), o.x, y, { sx: d > 0 ? -1 : 1 }); c.restore();
+      put(c, keep('act7/stack', () => bake(-24, -50, 48, 52, k => stack(k, -19, 38, 44), { seed: 209 })), o.x, o.y);
+    },
+    /* a marmalade cat, minding its own business */
+    cat(r, o) {
+      const c = r.c, d = o.x - r.pos(r.world.gus).x, fright = d < 130 && d > -260; o.hop = fright ? (o.hop || 0) + 1 : 0; const y = o.y - (o.hop && o.hop < 26 ? Math.sin(o.hop / 26 * Math.PI) * 34 : 0);
+      put(c, keep('act7/cat' + fright, () => bake(-34, -56, 68, 58, k => {
+        const m = { tint: 'honey', tone: 'r', gap: 1.8, hw: 0.9, w: 1.5 };
+        if (fright) { k.shape('M20 -20Q34 -34 26 -52Q22 -54 20 -48Q24 -36 14 -26Z', m); k.shape('M-20 0V-14Q-20 -40 0 -40Q20 -40 20 -14V0H13V-13Q0 -22 -12 -13V0Z', m); for (let i = 0; i < 7; i++) k.line(`M${-14 + i * 5} ${-36 - Math.sin(i / 6 * 3.1) * 4}l${-2 + i * 0.7} -7`, 1.5); k.shape(P.circle(-19, -27, 10), m); }
+        else { k.shape('M8 0Q24 0 26 -10Q28 -20 22 -22Q20 -10 6 -8Z', m); k.shape('M-13 0Q-16 -28 -2 -32Q14 -28 13 0Z', m); k.shape(P.circle(-3, -37, 10), m); }
+        const x = fright ? -19 : -3, q = fright ? -27 : -37; k.shape(`M${x - 9} ${q - 5}L${x - 8} ${q - 16}L${x - 1} ${q - 9}ZM${x + 9} ${q - 5}L${x + 8} ${q - 16}L${x + 1} ${q - 9}Z`, m); for (const e of [-4, 4]) { k.shape(P.oval(x + e, q - 1, 2.6, fright ? 3.6 : 2.2), { tint: 'card', w: 0.9 }); k.solid(P.oval(x + e, q - 1, 0.8, fright ? 2.8 : 1.8), 'ink'); } k.line(`M${x - 2} ${q + 4}Q${x} ${q + 6} ${x + 2} ${q + 4}`, 1); for (const e of [-6, 0, 6]) k.line(`M${(fright ? 0 : 4) + e} ${fright ? -36 : -22}l3 8`, 1.7);
+      }, { seed: 210 })), o.x, y);
+    },
+    /* a weathercock, which had no idea */
+    cock(r, o) {
+      const c = r.c, near = Math.abs(o.x - r.pos(r.world.gus).x) < 170; o.v = approach(o.v || 0, near ? 0.5 : 0.02, near ? 0.05 : 0.006); o.a = (o.a || 0) + o.v;
+      put(c, keep('act7/cockpole', () => bake(-20, -66, 40, 68, k => { k.shape('M-16 0L-3 -26H3L16 0Z', { tint: 'slate', tone: 'r', gap: 1.8, hw: 0.8, w: 1.3 }); k.line('M0 -24V-64', 2.6); k.text('N', -14, -36, 9, { font: 'fat' }); k.text('S', 14, -36, 9, { font: 'fat' }); k.line('M-10 -42H10', 1.6); }, { seed: 211 })), o.x, o.y);
+      put(c, keep('act7/cock', () => bake(-28, -34, 56, 38, k => { k.shape('M-24 0H24V-3H-24Z', { tint: 'gamboge', w: 1 }); k.shape('M18 -7L28 -1.5L18 4Z', { tint: 'gamboge', w: 1.1 }); k.shape('M-16 -4Q-26 -14 -22 -28Q-12 -26 -10 -16Q0 -14 4 -20Q4 -28 11 -29L18 -24L12 -21Q14 -6 2 -4Z', { tint: 'gamboge', tone: 'b', gap: 1.6, hw: 0.8, w: 1.4 }); k.shape('M6 -29Q8 -35 11 -30Q14 -34 14 -28Z', { tint: 'crimson', w: 1 }); k.solid(P.circle(11, -25.6, 1.1), 'ink'); }, { seed: 212 })), o.x, o.y - 62, { sx: Math.cos(o.a) });
+    },
+    /* a hole in the back of a chimney breast, for no reason that was ever minuted */
+    mouth(r, o) {
+      const c = r.c; c.save(); c.translate(o.x, o.y); const g = c.createLinearGradient(-8, 0, 56, 0); g.addColorStop(0, 'rgba(23,16,13,0)'); g.addColorStop(1, '#17100d'); c.fillStyle = g; c.fillRect(-8, -112, 64, 112); c.restore();
+    },
+    breast(r, o) {
+      const c = r.c, h = o.y - S.y + 8;
+      put(c, keep('act7/mouth', () => bake(-20, -h, 190, h + 70, k => { k.shape(`M40 0Q34 -104 -12 -122V${-h}H170V66H40Z`, { tint: 'sienna', tone: 'l', dark: 0.7, gap: 2.4, hw: 0.8, w: 1.5 }); for (let y = -h + 9, q = 0; y < 60; y += 9, q++) for (let x = (q % 2) * 10 - 10; x < 168; x += 20) { const edge = y > -122 ? lerp(-12, 40, clamp((y + 122) / 90, 0, 1)) : -12; if (x > edge + 12) { k.line(`M${x} ${y}h17`, 0.7); k.line(`M${x} ${y - 9}v9`, 0.6); } } k.shape('M40 0Q34 -104 -12 -122L-8 -134Q48 -116 54 0Z', { tint: 'pearl', tone: 'r', gap: 1.8, hw: 0.8, w: 1.4 }); k.shape(P.rect(52, -176, 100, 34, 2), { tint: 'card', w: 1.5 }); k.text('TUNNEL', 102, -152, 19, { font: 'fat', sx: 0.86 }); }, { seed: 213 })), o.x, o.y);
+    },
+  };
+  A.roofThing = (r, o) => { if (o.x > S.x - 260 && o.x < S.r + 60) THING[o.kind](r, o); };
+  /* Washing. The one that matters hangs lower than the rest. */
+  const DRY = [
+    k => { k.shape('M-19 2H19V20Q14 24 16 44H4L0 24L-4 44H-16Q-14 24 -19 20Z', { tint: 'rose', tone: 'r', gap: 1.8, hw: 0.8, w: 1.4 }); k.line('M-19 9H19', 1); for (const y of [13, 19]) k.solid(P.circle(0, y, 1.3), 'ink'); },
+    k => { k.shape('M-18 2H18L20 26Q12 36 3 30L0 24L-3 30Q-12 36 -20 26Z', { tint: 'card', tone: 'b', gap: 1.8, hw: 0.7, w: 1.4 }); k.shape(P.scallop(-20, 27, -3, 31, 4, 2), { tint: 'card', w: 1 }); k.shape(P.scallop(3, 31, 20, 27, 4, 2), { tint: 'card', w: 1 }); k.line('M-17 7H17', 1); },
+    k => { k.shape('M-20 2Q0 5 20 2V42Q14 45 8 42Q0 39 -8 43Q-14 45 -20 41Z', { tint: 'mist', tone: 'r', gap: 2, hw: 0.7, w: 1.4 }); k.shape(P.rect(4, 24, 11, 11), { tint: 'crimson', w: 1 }); k.line('M4 24l11 11M15 24l-11 11', 0.8); },
+    k => { k.shape('M-20 6L-9 2H9L20 6L17 17L11 14V42H-11V14L-17 17Z', { tint: 'straw', tone: 'r', gap: 1.8, hw: 0.8, w: 1.4 }); for (const y of [12, 20, 28, 36]) k.solid(P.circle(0, y, 1.2), 'ink'); },
+  ];
+  A.wash = (r, o) => {
+    if (o.x < S.x - 90 || o.x > S.r + 90) return; const c = r.c, blow = Math.sin(r.t * 0.07 + o.kind) * 0.05;
+    put(c, keep('act7/line', () => bake(-76, -114, 152, 116, k => { for (const q of [-1, 1]) { k.line(`M${q * 70} 0V-110`, 3.2); k.line(`M${q * 70 - 8} -104H${q * 70 + 8}`, 2.4); } k.line('M-70 -108Q0 -100 70 -108', 1.2); for (const [x, t] of [[-46, 'crimson'], [-34, 'crimson'], [40, 'teal'], [52, 'teal']]) k.shape(`M${x - 4} -106H${x + 4}V-92Q${x + 11} -90 ${x + 9} -86H${x - 4}Z`, { tint: t, tone: 'r', gap: 1.4, hw: 0.7, w: 1.1 }); }, { card: 1.2, seed: 214 })), o.x, o.y);
+    if (!o.off) put(c, keep('act7/dry' + o.kind, () => bake(-23, -2, 46, 50, k => { DRY[o.kind % 4](k); for (const q of [-12, 12]) k.shape(P.rect(q - 1.4, -2, 2.8, 8), { tint: 'sand', w: 0.8 }); }, { seed: 215 + o.kind })), o.x, o.y - 105, { turn: blow });
+  };
+  A.wrapped = (r, o) => {
+    const e = r.world.edie, t = o.off + r.a; if (t > 96 || e.away || e.shape) return; const c = r.c, q = r.pos(e), out = clamp((t - 78) / 18, 0, 1); c.save(); c.globalAlpha = 1 - out;
+    put(c, keep('act7/wrap' + o.kind, () => bake(-20, -60, 40, 62, k => { k.shape('M-15 -4Q-18 -40 -10 -52Q0 -60 10 -52Q18 -40 15 -4Q9 -9 5 -4Q0 -9 -5 -4Q-10 -9 -15 -4Z', { tint: ['rose', 'card', 'mist', 'straw'][o.kind % 4], tone: 'r', gap: 1.9, hw: 0.8, w: 1.5 }); k.line('M-7 -44Q-10 -26 -8 -8M6 -46Q10 -24 7 -8', 1); }, { seed: 219 })), q.x + out * 26, q.y - out * 40, { turn: out * 1.4 + Math.sin(t * 0.5) * 0.08 }); c.restore();
+  };
+
+  /* ---- 2. the tunnel ---- */
+  const bricks = strip('tunnel', 960, S.y - 4, F - S.y + 40, k => {
+    k.shape(P.rect(-4, S.y - 6, 970, F - S.y + 48), { tint: '#9a6f56', w: 0, blots: 30 });
+    for (let y = S.y + 4, q = 0; y < F + 30; y += 10, q++) { k.line(`M-2 ${y}H964`, 0.7, { even: true }); for (let x = (q % 2) * 12; x < 964; x += 24) k.line(`M${x} ${y - 10}V${y}`, 0.6, { even: true }); }
+    for (const x of [0, 480]) { k.shape(P.rect(x + 6, S.y - 6, 26, F - S.y + 44), { tint: 'sienna', tone: 'r', gap: 2, hw: 1, w: 1.5 }); k.shape(P.rect(x, F - 34, 38, 70), { tint: 'pearl', tone: 'r', gap: 2, hw: 0.9, w: 1.4 }); }
+    k.line('M-2 96H964', 5); k.line('M-2 96H964', 2.4, { color: 'pearl', even: true }); k.line('M-2 112H964', 3.4); for (let x = 90; x < 960; x += 160) k.shape(P.rect(x, 90, 8, 28), { tint: 'iron', w: 1.1 });
+    /* things nobody has ever read, because it was dark */
+    k.shape(P.rect(96, 178, 128, 46), { tint: 'card', w: 1.6 }); k.text('NO TAXIS', 160, 208, 21, { font: 'gothic', track: 1 });
+    k.shape(P.rect(300, 150, 118, 148), { tint: 'straw', tone: 'br', dark: 0.5, gap: 2.4, hw: 0.6, w: 1.4 }); k.text('MISSING', 359, 180, 20, { font: 'fat', sx: 0.86 }); k.shape(P.rect(326, 190, 66, 58), { tint: 'card', w: 1.1 }); k.shape('M352 246V214Q352 206 358 206Q366 206 366 214V246Z', { tint: 'honey', tone: 'r', gap: 1.6, hw: 0.8, w: 1.2 }); for (const y of [216, 226, 236]) k.line(`M354 ${y}l10 3`, 1.4); k.text('ONE CAT', 359, 268, 15, { font: 'gothic' }); k.text('may answer to an arm', 359, 285, 11, { font: 'text' });
+    k.shape(P.rect(560, 330, 132, 34), { tint: 'crimson', w: 1.5 }); k.text('MIND YOUR HEAD', 626, 353, 17, { font: 'gothic', color: 'card' });
+    k.shape(P.poly([740, 200], [842, 200], [866, 222], [842, 244], [740, 244]), { tint: 'emerald', w: 1.5 }); k.text('THE SEA', 796, 229, 21, { font: 'gothic', color: 'card' });
+  });
+  G.SETS.tunnel = { cloth: () => X.cloth('tunnel', k => k.solid(P.rect(S.x - 8, S.y - 8, S.w + 16, 460), 'umber'), { haze: 0 }), back(r) { wind(r, bricks, 960, 1); }, pit: false };
+  X.SKIN.setts = (k, w, h) => {
+    k.shape(P.rect(0, 0, w, h), { tint: 'iron', w: 0 }); for (let q = 0; q < 4; q++) for (let x = (q % 2) * -9; x < w; x += 18) { const l = Math.max(0, x + 0.8), m = Math.min(w, x + 17.2); if (m - l > 3) k.shape(P.rect(l, 1 + q * 9.4, m - l, 8.6, 3), { tint: k.rng.chance(0.4) ? 'pearl' : 'slate', tone: 'b', gap: 1.8, hw: 0.7, w: 0.9, blots: 2 }); }
+    k.line(`M0 0.6H${w}`, 2.2, { even: true });
+  };
+  A.paw = (r, o) => {
+    if (o.x < S.x - 80 || o.x > S.r + 80) return; const c = r.c, u = ease.out(clamp(o.out, 0, 1)), scared = o.state === 'scared';
+    put(c, keep('act7/cathole', () => bake(-34, -92, 68, 92, k => { k.shape('M-30 0V-54Q-30 -90 0 -90Q30 -90 30 -54V0Z', { tint: 'pearl', tone: 'r', gap: 2, hw: 0.8, w: 1.6 }); k.shape('M-23 0V-52Q-23 -82 0 -82Q23 -82 23 -52V0Z', { tint: 'ink', w: 1.2 }); }, { card: 0, seed: 220 })), o.x + 30, F);
+    if (u < 0.02) return; c.save(); c.beginPath(); c.rect(o.x - 80, F - 96, 134, 98); c.clip(); const bat = o.state === 'out' ? Math.sin(o.t * 0.16) * 8 : 0;
+    put(c, keep('act7/paw', () => bake(-62, -64, 116, 66, k => { k.shape('M50 -50Q2 -64 -26 -50Q-58 -42 -58 -17Q-56 0 -38 0Q-22 2 -18 -10Q4 -16 50 -8Z', { tint: 'honey', tone: 'b', gap: 2.4, hw: 1.1, w: 2 }); for (const x of [-12, 6, 24]) k.line(`M${x} -54Q${x - 8} -34 ${x + 2} -13`, 3.6); for (const x of [-48, -38]) k.line(`M${x} -3Q${x - 2} -11 ${x + 2} -16`, 1.7); for (const x of [-54, -44, -33]) k.shape(`M${x} -3.6L${x - 5} 4L${x + 5} -1Z`, { tint: 'card', w: 1.1 }); }, { seed: 221, card: 2 })), o.x + lerp(76, 14, u) + bat, F - 0.5, { turn: scared ? 0.2 : Math.sin(o.t * 0.16) * 0.06 }); c.restore();
+  };
+
+  /* ---- 3 and 4. a boarding house with the front off ---- */
+  const TOP = 116, LOFT = 304, PAPER = [null, 'mist', 'rose', 'sap', 'straw', null];
+  const paper = (k, i, y) => { const t = PAPER[i]; k.shape(P.rect(50, y - TOP, WALL - 50, TOP), { tint: t, w: 0, blots: 16 }); for (let x = 60; x < WALL; x += 22) { if (i % 2) k.line(`M${x} ${y - TOP}V${y - 26}`, 0.9, { even: true, alpha: 0.5 }); else for (let q = 0; q < 4; q++) k.solid(P.star(x + (q % 2) * 11, y - TOP + 14 + q * 20, 3.2, 1.3, 5), ['', '', 'crimson', '', 'honey'][i] || 'teal', 0.6); } k.shape(P.rect(50, y - 24, WALL - 50, 5), { tint: 'umber', tone: 'b', gap: 1.4, hw: 0.7, w: 1 }); k.shape(P.rect(50, y - 19, WALL - 50, 19), { tint: 'sienna', w: 0.9 }); };
+  const DOORX = i => (i > 1 ? 676 : 420), hang = (k, x, y, w, h, t) => { k.shape(P.rect(x, y, w, h), { tint: 'gamboge', tone: 'br', gap: 1.6, hw: 0.7, w: 1.2 }); k.shape(P.rect(x + 4, y + 4, w - 8, h - 8), { tint: t, w: 0.9 }); };
+  const ROOM = [
+    k => { /* the attic */
+      k.shape(P.rect(50, -LOFT, WALL - 50, LOFT), { tint: '#c9a27a', tone: 't', dark: 0.8, gap: 3, hw: 0.8, w: 0 }); for (let y = -LOFT + 16; y < -TOP; y += 17) k.line(`M50 ${y}H${WALL}`, 0.8, { alpha: 0.7 });
+      for (let x = 70; x < WALL; x += 96) k.shape(P.poly([x, 0], [x, -LOFT], [x + 11, -LOFT], [x + 11, 0]), { tint: 'umber', tone: 'r', gap: 1.8, hw: 0.9, w: 1.3 }); for (const y of [-TOP - 8, -TOP - 104]) k.shape(P.rect(50, y, WALL - 50, 10), { tint: 'umber', tone: 'b', gap: 1.6, hw: 0.8, w: 1.3 });
+      k.shape('M196 -300L206 -262L190 -230L214 -204L208 -178L240 -190L262 -172L282 -196L312 -188L304 -220L326 -244L308 -268L322 -300Z', { tint: '#6f93a8', tone: 't', dark: 0.6, gap: 2.4, hw: 0.7, w: 2 }); for (const [x, y] of [[232, -262], [276, -232], [258, -206]]) k.shape(P.star(x, y, 5, 1.8, 5), { tint: 'card', w: 0.8 }); k.line('M240 -190L246 -166M282 -196L290 -176M208 -178L200 -160', 1.6);
+      k.shape(P.rect(560, -58, 86, 58), { tint: 'iron', tone: 'br', gap: 2, hw: 1, w: 1.5 }); k.text('TANK', 603, -24, 16, { font: 'gothic', color: 'card' }); k.shape(P.rect(364, -38, 60, 38), { tint: 'honey', tone: 'br', gap: 2, hw: 0.9, w: 1.4 }); k.line('M364 -26H424M394 -38V0', 1.1); k.shape('M660 0L668 -70Q672 -84 680 -84Q688 -84 692 -70L700 0Z', { tint: 'card', tone: 'r', gap: 1.8, hw: 0.7, w: 1.4 });
+    },
+    k => { /* somebody is in the bath */
+      paper(k, 1, 0); k.shape('M560 -34Q560 -4 586 -4H664Q690 -4 692 -42H686Q684 -34 678 -34Z', { tint: 'card', tone: 'b', gap: 1.8, hw: 0.8, w: 1.6 }); for (const x of [582, 668]) k.shape(P.circle(x, -3, 4), { tint: 'gamboge', w: 1 }); k.shape(P.circle(640, -48, 12), { tint: 'flesh', tone: 'round', gap: 1.6, hw: 0.7, w: 1.4 }); k.shape('M627 -50Q628 -64 640 -64Q652 -64 653 -50Q640 -56 627 -50Z', { tint: 'carmine', w: 1.2 }); for (const q of [-4, 4]) k.solid(P.circle(640 + q, -48, 1.5), 'ink'); k.shape(P.oval(640, -41, 2.4, 3), { tint: 'wine', w: 0.8 }); k.shape(P.scallop(566, -34, 680, -34, 9, 3), { tint: 'card', w: 1.1 });
+      hang(k, 100, -98, 46, 36, 'sky'); k.shape(P.rect(352, -86, 40, 3), { tint: 'umber', w: 1 }); k.shape('M356 -84H388V-46H356Z', { tint: 'crimson', tone: 'r', gap: 1.8, hw: 0.8, w: 1.2 }); k.shape('M470 0V-40H510V0Z', { tint: 'card', tone: 'r', gap: 1.8, hw: 0.7, w: 1.4 }); k.shape(P.oval(490, -42, 24, 5), { tint: 'card', w: 1.4 }); k.line('M490 -100V-70M482 -70H498', 1.6);
+    },
+    k => { /* somebody is trying to sleep */
+      paper(k, 2, 0); k.shape(P.rect(120, -52, 8, 52), { tint: 'umber', w: 1.2 }); k.shape(P.rect(300, -40, 8, 40), { tint: 'umber', w: 1.2 }); k.shape('M128 -30H300V-14H128Z', { tint: 'card', tone: 'b', gap: 1.8, hw: 0.8, w: 1.4 }); k.shape('M168 -34Q230 -46 298 -32V-16H168Z', { tint: 'teal', tone: 'b', gap: 2, hw: 0.9, w: 1.5 }); for (let x = 184; x < 296; x += 22) k.line(`M${x} -38V-17`, 0.9); k.shape(P.oval(148, -35, 17, 7), { tint: 'card', w: 1.2 }); k.shape(P.circle(152, -43, 11), { tint: 'flesh', tone: 'round', gap: 1.6, hw: 0.7, w: 1.4 }); k.shape('M141 -46Q144 -58 156 -55Q172 -58 178 -44Q166 -50 162 -46Q152 -51 141 -46Z', { tint: 'crimson', w: 1.2 }); k.shape(P.circle(179, -42, 3.6), { tint: 'card', w: 0.9 }); k.line('M146 -42q3 2 5 0M155 -42q3 2 5 0', 1.3);
+      hang(k, 210, -100, 58, 40, 'straw'); k.shape(P.rect(366, -96, 74, 96), { tint: 'umber', tone: 'r', gap: 2, hw: 0.9, w: 1.6 }); k.line('M403 -92V-4M372 -90H398V-6H372ZM408 -90H434V-6H408Z', 1); k.shape(P.circle(399, -48, 2), { tint: 'gamboge', w: 0.7 }); k.shape(P.circle(407, -48, 2), { tint: 'gamboge', w: 0.7 });
+    },
+    k => { /* the good room */
+      paper(k, 3, 0); k.shape(P.rect(110, -64, 104, 64), { tint: 'umber', tone: 'r', gap: 2, hw: 0.9, w: 1.6 }); k.shape(P.rect(104, -36, 116, 9), { tint: 'card', w: 1.2 }); for (let x = 110; x < 218; x += 7) k.line(`M${x} -36V-28`, 1); k.shape(P.rect(134, -86, 30, 20), { tint: 'card', w: 1 }); k.shape('M276 0L282 -26H306L312 0Z', { tint: 'teal', tone: 'r', gap: 1.7, hw: 0.8, w: 1.4 }); for (const [a, b] of [[-26, -66], [-14, -80], [0, -86], [14, -80], [27, -62]]) k.shape(`M294 -26Q${294 + a * 0.4} ${b * 0.7} ${294 + a} ${b}Q${294 + a * 0.9} ${b * 0.5} 298 -26Z`, { tint: 'emerald', w: 1.1 });
+      hang(k, 356, -102, 44, 54, 'blush'); hang(k, 420, -96, 34, 40, 'sky'); k.shape('M452 0V-30Q452 -46 468 -46Q484 -46 484 -30', { tint: null, card: false, w: 0 }); k.shape(P.rect(60, -88, 30, 88), { tint: 'umber', tone: 'r', gap: 2, hw: 0.9, w: 1.5 }); k.shape(P.circle(75, -70, 10), { tint: 'card', w: 1.2 }); k.line('M75 -70V-77M75 -70L80 -68', 1.1); k.shape(P.circle(75, -30, 6), { tint: 'gamboge', w: 1 }); k.line('M75 -52V-34', 1.2);
+    },
+    k => { /* tomorrow's breakfast, begun */
+      paper(k, 4, 0); k.shape(P.rect(96, -62, 128, 62), { tint: 'iron', tone: 'br', gap: 2, hw: 1, w: 1.7 }); for (const x of [106, 166]) k.shape(P.rect(x, -46, 48, 34, 2), { tint: 'slate', w: 1.2 }); k.shape('M126 -62V-90H140V-62Z', { tint: 'iron', w: 1.3 }); k.shape('M160 -66H204V-84H160Z', { tint: 'pearl', tone: 'r', gap: 1.6, hw: 0.8, w: 1.4 }); k.line('M204 -78Q214 -78 214 -70', 2.4); k.shape(P.rect(290, -100, 132, 100), { tint: 'sand', tone: 'r', gap: 2.2, hw: 0.8, w: 1.5 }); for (const y of [-74, -48]) { k.shape(P.rect(294, y, 124, 4), { tint: 'umber', w: 0.9 }); for (let x = 306; x < 412; x += 21) k.shape(P.circle(x, y - 10, 9), { tint: 'card', w: 1.1 }); } k.line('M356 -40V-4', 1.1); k.shape(P.rect(66, -96, 20, 30), { tint: 'card', w: 1 }); k.text('25', 76, -76, 12, { font: 'gothic' });
+    },
+    k => { /* the cellar, and what runs it */
+      k.shape(P.rect(50, -TOP, WALL - 50, TOP), { tint: '#8d6a55', w: 0, blots: 14 }); for (let y = -TOP + 8, q = 0; y < 0; y += 9, q++) { k.line(`M50 ${y}H${WALL}`, 0.7, { even: true }); for (let x = 50 + (q % 2) * 11; x < WALL; x += 22) k.line(`M${x} ${y - 9}V${y}`, 0.6, { even: true }); }
+      for (const [x, t] of [[84, 'umber'], [128, 'sienna']]) { k.shape(`M${x - 18} 0Q${x - 25} -26 ${x - 18} -50H${x + 18}Q${x + 25} -26 ${x + 18} 0Z`, { tint: t, tone: 'column', gap: 1.8, hw: 0.9, angle: 0.25, w: 1.5 }); k.line(`M${x - 22} -14H${x + 22}M${x - 22} -36H${x + 22}`, 2); }
+      k.shape('M640 0L652 -30Q668 -44 690 -30L716 0Z', { tint: 'ink', tone: 't', w: 1.4 }); k.line('M664 -14l6 -5M680 -20l6 4M694 -10l5 -4M672 -28l5 2', 1.4, { color: 'pearl' });
+    },
+  ];
+  const storey = i => keep('act7/room' + i, () => bake(50, i ? -TOP : -LOFT, WALL - 50 + 8, i ? TOP : LOFT, k => { ROOM[i](k); k.shape(P.rect(WALL - 6, i ? -TOP : -LOFT, 12, i ? TOP : LOFT), { tint: 'umber', tone: 'r', gap: 1.6, hw: 0.8, w: 1.3 }); }, { card: 0, seed: 230 + i, grain: 0.5 }));
+  const well = () => keep('act7/well', () => bake(WALL + 6, 0, 124, 128, k => { k.shape(P.rect(WALL + 6, 0, 124, 128), { tint: '#6f5a50', w: 0 }); for (let y = 8, q = 0; y <= 128; y += 10, q++) { k.line(`M${WALL + 6} ${y}H${WALL + 130}`, 0.7, { even: true }); for (let x = WALL + 6 + (q % 2) * 12; x < WALL + 130; x += 24) k.line(`M${x} ${y - 10}V${y}`, 0.6, { even: true }); } for (const x of [WALL + 9, WALL + 118]) k.shape(P.rect(x, 0, 5, 128), { tint: 'iron', w: 1 }); }, { card: 0, seed: 236 }));
+  G.SETS.house7 = { cloth: () => X.cloth('house7', k => k.solid(P.rect(S.x - 8, S.y - 8, S.w + 16, 460), 'umber'), { haze: 0 }), pit: false };
+  X.SKIN.joist = (k, w, h) => { k.shape(P.rect(0, 0, w, 4.4), { tint: 'sand', tone: 'b', gap: 1.4, hw: 0.7, w: 1.2 }); k.shape(P.rect(0, 4, w, h - 4), { tint: 'umber', w: 1 }); for (let x = 8; x < w - 6; x += 26) k.shape(P.rect(x, 4, 8, h - 4), { tint: 'sienna', w: 0.9 }); };
+  X.SKIN.cellar = (k, w, h) => { k.shape(P.rect(0, 0, w, h), { tint: 'slate', w: 1.3 }); for (let x = 0; x < w; x += 44) k.shape(P.rect(x + 1, 1, 42, 13), { tint: 'pearl', tone: 'b', gap: 1.8, hw: 0.8, w: 1.1 }); };
+  A.rooms = (r, o) => {
+    const c = r.c, w = r.world, gy = gone(r, 'y'), t = r.t;
+    for (let y = -(((gy) % 128) + 128) % 128 + S.y - 128; y < F + 34; y += 128) put(c, well(), 0, y);
+    FLOOR.forEach((q, i) => {
+      const y = q - gy; if (y < S.y - 14 || y - TOP > F + 40) return; put(c, storey(i), 0, y);
+      if (i && i < 5) {                                              // a door, and what comes out of it
+        const x = DOORX(i), t0 = r.d.tick - (o.teaAt || 0) + r.a, open = o.tea === i ? clamp(Math.min(t0, 130 - t0) / 14, 0, 1) : 0;
+        put(c, keep('act7/doorway', () => bake(-24, -84, 48, 86, k => { k.shape(P.rect(-21, -82, 42, 82), { tint: 'card', w: 1.3 }); k.shape(P.rect(-17, -78, 34, 78), { tint: 'ink', w: 1 }); }, { card: 0, seed: 237 })), x, y);
+        if (open < 0.95) put(c, keep('act7/leaf', () => bake(-2, -80, 38, 82, k => { k.shape(P.rect(0, -78, 34, 78), { tint: 'emerald', tone: 'r', gap: 1.8, hw: 0.8, w: 1.4 }); k.line(P.rect(6, -70, 22, 26), 0.9); k.line(P.rect(6, -36, 22, 28), 0.9); k.shape(P.circle(28, -40, 2), { tint: 'gamboge', w: 0.8 }); }, { card: 0, seed: 238 })), x - 17, y, { sx: lerp(1, 0.12, open) });
+        if (open > 0.3) { const out = ease.back(clamp((open - 0.3) / 0.7, 0, 1)), s = i > 1 ? -1 : 1; put(c, keep('act7/tea', () => bake(-10, -26, 74, 46, k => { k.shape('M-8 -6H30Q36 -8 40 -4V6Q34 8 28 6H-8Z', { tint: 'plum', tone: 'b', gap: 1.6, hw: 0.8, w: 1.4 }); k.shape('M36 -7H43V8H36Z', { tint: 'card', w: 1 }); k.shape(P.circle(47, 1, 5.4), { tint: 'flesh', w: 1.2 }); k.shape(P.oval(50, -5, 13, 3), { tint: 'card', w: 1.2 }); k.shape('M42 -18H58Q58 -7 50 -7Q42 -7 42 -18Z', { tint: 'card', tone: 'r', gap: 1.4, hw: 0.7, w: 1.3 }); k.line('M58 -16Q64 -14 57 -10', 1.6); }, { seed: 239 })), x + s * lerp(-20, 6, out), y - 44, { sx: s }); smoke2(c, x + s * (6 + 50 * 1), y - 66, t); }
+      }
+      if (i === 5) boiler(r, 330, y, o.hot);
+    });
+    /* hot air, going up through somebody else's evening */
+    if (o.hot) { c.save(); c.lineCap = 'round'; for (let i = 1; i < 6; i++) { const x = (HOLE[i - 1][0] + HOLE[i - 1][1]) / 2, y = FLOOR[i] - gy; for (let q = 0; q < 5; q++) { const u = ((t * 0.012 + q / 5) % 1), yy = y - 6 - u * 116, xx = x - 44 + q * 22; c.globalAlpha = 0.6 * Math.sin(u * Math.PI); c.strokeStyle = PAL.card; c.lineWidth = 3; c.beginPath(); c.moveTo(xx, yy); c.bezierCurveTo(xx + 9, yy - 8, xx - 9, yy - 16, xx, yy - 26); c.stroke(); } } c.restore(); }
+    void w;
+  };
+  const smoke2 = (c, x, y, t) => { c.save(); c.strokeStyle = PAL.card; c.lineWidth = 1.6; c.lineCap = 'round'; for (const q of [-3, 3]) { const s = Math.sin(t * 0.1 + q); c.globalAlpha = 0.7; c.beginPath(); c.moveTo(x + q, y); c.quadraticCurveTo(x + q + 4 * s, y - 7, x + q, y - 13); c.stroke(); } c.restore(); };
+  const boiler = (r, x, y, hot) => { const c = r.c, b = hot ? Math.sin(r.t * 0.6) * 1.4 : 0; put(c, keep('act7/boiler', () => bake(-54, -112, 108, 114, k => { k.shape('M-10 -84V-112H10V-84Z', { tint: 'iron', tone: 'r', gap: 1.7, hw: 0.9, w: 1.4 }); k.shape('M-44 -6V-58Q-44 -88 0 -88Q44 -88 44 -58V-6Z', { tint: 'sienna', tone: 'column', gap: 2.2, hw: 1, angle: 0.25, w: 1.8 }); k.line('M-44 -58H44M-44 -20H44', 1.6); for (let i = -4; i <= 4; i++) k.shape(P.circle(i * 10, -58, 1.8), { tint: 'pearl', w: 0.7 }); for (const q of [-36, 28]) k.shape(P.rect(q, -7, 9, 8), { tint: 'iron', w: 1.1 }); k.shape(P.circle(24, -72, 8), { tint: 'card', w: 1.2 }); k.line('M24 -72L29 -77', 1.4); k.shape(P.rect(-20, -48, 34, 24, 3), { tint: 'gamboge', w: 1.5 }); k.shape('M-14 -26Q-16 -36 -9 -38Q-8 -44 -2 -44Q0 -38 5 -40Q9 -34 7 -26Z', { tint: 'crimson', w: 1 }); }, { seed: 240 })), x, y, { sx: 1 + b * 0.012, sy: 1 - b * 0.012 }); if (hot) { smoke(r, x - 34, y - 70, 3); smoke(r, x + 34, y - 70, 5); } };
+  A.lift = (r, o) => {
+    const c = r.c, q = r.pos(o.solid), x = q.x + 50, y = q.y, tug = o.up ? Math.sin(r.t * 0.35) * 3 : 0;
+    c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 3.6; c.beginPath(); c.moveTo(x + 30 + tug * 0.3, S.y); c.lineTo(x + 30, F + 34); c.stroke(); c.strokeStyle = PAL.sand; c.lineWidth = 2.2; c.stroke(); c.strokeStyle = PAL.umber; c.lineWidth = 0.9; for (let i = -1; i < 44; i++) { const yy = S.y + i * 9 - (((o.pull * 1.3) % 9) + 9) % 9; c.beginPath(); c.moveTo(x + 28.6, yy); c.lineTo(x + 31.6, yy + 3.4); c.stroke(); } c.restore();
+    put(c, keep('act7/liftback', () => bake(-52, -106, 104, 118, k => { k.line('M-46 0V-96M46 0V-96', 3); k.shape(P.rect(-50, -104, 100, 9), { tint: 'gamboge', tone: 'b', gap: 1.6, hw: 0.8, w: 1.4 }); for (let i = 0; i < 6; i++) k.line(`M${-46 + i * 15.3} -95L${-30.6 + i * 15.3} -70M${-30.6 + i * 15.3} -95L${-46 + i * 15.3} -70`, 1); k.shape(P.rect(-50, 0, 100, 10), { tint: 'gamboge', tone: 'b', gap: 1.6, hw: 0.8, w: 1.5 }); k.text('ONE PERSON', 0, 7.8, 8.4, { font: 'gothic' }); }, { card: 1.4, seed: 241 })), x, y, { turn: o.heavy ? Math.sin(r.t * 0.9) * 0.012 : 0 });
+  };
+
+  /* ---- 7. the street, at night this time ---- */
+  const night = () => X.cloth('street7', (k, c) => { X.sky(k, c, [[0, '#23506b'], [0.5, '#3f7f92'], [0.82, '#c9a07f'], [1, '#e6b183']], S.y - 6, F); for (let i = 0; i < 46; i++) { const x = k.rng.range(S.x, S.r), y = k.rng.range(S.y + 30, 230); k.shape(P.star(x, y, k.rng.range(2, 4.6), 1.3, 5, k.rng.next()), { tint: 'card', w: 0.7 }); } }, { haze: 0.05 });
+  const row = strip('row', 1240, 150, 320, k => {
+    X.terrace(k, 0, F, 150, 4, { tint: 'rose', brick: 1, shop: 'PIES', fh: 58, lit: 0.8 }); X.terrace(k, 154, F, 128, 3, { tint: 'mist', door: 'crimson', fh: 60, lit: 0.7 }); X.terrace(k, 286, F, 160, 4, { tint: 'sand', brick: 1, shop: 'HATS', shopTint: 'prussian', fh: 54, lit: 0.8 });
+    X.terrace(k, 450, F, 136, 3, { tint: 'sap', door: 'wine', fh: 62, lit: 0.8 }); X.terrace(k, 590, F, 158, 4, { tint: 'blush', brick: 1, shop: 'CHOPS & CO', shopTint: 'wine', fh: 56, lit: 0.7 }); X.terrace(k, 752, F, 140, 3, { tint: 'straw', door: 'prussian', fh: 58, lit: 0.9 }); X.terrace(k, 896, F, 158, 4, { tint: 'mist', brick: 1, shop: 'BUNS', shopTint: 'sienna', fh: 55, lit: 0.7 }); X.terrace(k, 1058, F, 180, 3, { tint: 'rose', door: 'emerald', fh: 60, bays: 3, lit: 0.8 });
+  });
+  G.SETS.street7 = { cloth: night, back(r) { wind(r, row, 1240, 0.5); rollers(r); } };
+  A.jump = (r, o) => {
+    if (o.x < S.x - 300) return; const c = r.c;
+    put(c, keep('act7/jump', () => bake(-4, -106, 254, 108, k => { for (const [x, h] of [[74, 26], [150, 58], [222, 88]]) { k.line(`M${x} 0V${-h}M${x - 13} 0L${x} ${-h * 0.7}M${x + 13} 0L${x} ${-h * 0.7}`, 3); } k.shape(P.poly([0, 0], [240, -100], [246, -91], [14, 2]), { tint: 'sand', tone: 'b', gap: 1.7, hw: 0.8, w: 1.6 }); for (let x = 20; x < 240; x += 24) k.line(`M${x} ${-x * 0.4167 + 1}l3 8`, 1.1); k.line('M0 -1L240 -101', 2.4); }, { card: 1.4, seed: 242 })), o.x, o.y);
+    put(c, keep('act7/holesign', () => bake(-46, -74, 92, 76, k => { k.line('M-26 0V-34M26 0V-34', 3); k.shape(P.rect(-42, -70, 84, 40, 2), { tint: 'card', w: 1.7 }); k.text('HOLE', 0, -50, 19, { font: 'fat' }); k.text('(now wider)', 0, -36, 13, { font: 'text' }); for (const x of [-34, 34]) k.shape(P.circle(x, -74 + 4, 4), { tint: 'crimson', w: 1.1 }); }, { seed: 243 })), o.x - 60, o.y);
+  };
+
+  /* ---- 8. the last kerb ---- */
+  X.SKIN.kerb = (k, w, h) => { k.shape(P.rect(0, 0, w, h), { tint: 'pearl', tone: 'l', dark: 0.5, gap: 2.4, hw: 0.8, w: 1.6 }); k.shape(P.rect(0, 0, w, 11), { tint: 'card', tone: 'b', gap: 1.6, hw: 0.7, w: 1.4 }); for (let x = 64; x < w; x += 64) k.line(`M${x} 0V11`, 1.1); for (let y = 28; y < h; y += 17) k.line(`M0 ${y}H${w}`, 0.9); for (let y = 11, q = 0; y < h; y += 17, q++) for (let x = 22 + (q % 2) * 24; x < w; x += 48) k.line(`M${x} ${y}V${y + 17}`, 0.8); };
+  const MIDX = (GUT[0] + GUT[1]) / 2;
+  A.kerb = (r, o) => {
+    const c = r.c, q = r.pos(o.solid), y = q.y + 4;
+    /* a lamp on the pavement, and the way in round the back */
+    put(c, keep('act7/backdoor', () => bake(-52, -190, 250, 192, k => { k.shape(P.rect(0, -150, 190, 150), { tint: 'sienna', tone: 'r', dark: 0.6, gap: 2.4, hw: 0.8, w: 1.6 }); for (let yy = -141, n = 0; yy < 0; yy += 9, n++) for (let x = 3 + (n % 2) * 11; x < 170; x += 22) if (k.rng.chance(0.5)) k.line(`M${x} ${yy}h17`, 0.7); k.shape(P.rect(-6, -160, 202, 12), { tint: 'card', tone: 'b', gap: 1.6, hw: 0.7, w: 1.4 }); k.shape(P.rect(96, -92, 50, 92), { tint: 'card', w: 1.4 }); k.shape(P.rect(101, -87, 40, 87), { tint: 'emerald', tone: 'r', gap: 1.9, hw: 0.9, w: 1.5 }); k.shape(P.circle(134, -44, 2.2), { tint: 'gamboge', w: 0.8 }); k.shape(P.rect(82, -122, 78, 20, 2), { tint: 'card', w: 1.3 }); k.text('STAGE DOOR', 121, -107, 13, { font: 'gothic' }); k.shape(P.rect(22, -118, 44, 62), { tint: 'straw', w: 1.2 }); k.text('TONIGHT', 44, -100, 11, { font: 'gothic' }); k.text('THE', 44, -84, 9, { font: 'gothic' }); k.text('BIG', 44, -73, 12, { font: 'fat' }); k.text('FINISH', 44, -61, 10, { font: 'fat', sx: 0.86 }); }, { seed: 244 })), 636, KERB);
+    put(c, keep('act7/cabback', () => bake(-66, -100, 132, 100, k => { k.shape('M-58 -2V-46Q-58 -54 -50 -56L-40 -88Q-38 -94 -30 -94H26Q33 -94 37 -88L50 -56Q58 -54 58 -46V-2Z', { tint: 'sand', tone: 'even', dark: 0.7, gap: 2.4, hw: 0.7, w: 1.6 }); k.shape('M-42 -58L-33 -84H29L42 -58Z', { tint: 'mist', w: 1.2 }); }, { seed: 245 })), MIDX, y);
+  };
+  /* A very small sea, for a very small gutter. */
+  A.gutter = (r, o) => {
+    const c = r.c, q = r.pos(o.solid), y = q.y + 4, deep = o.lift, lvl = y + lerp(20, -5, clamp(deep * 4, 0, 1));
+    put(c, keep('act7/cabfront', () => bake(-70, -64, 140, 66, k => {
+      k.shape('M-62 -8V-42Q-62 -52 -52 -52H-26Q-22 -52 -20 -46L-16 -34H22L28 -46Q30 -52 36 -52H52Q62 -51 62 -40V-8Z', { tint: 'teal', tone: 'b', dark: 0.7, gap: 2.4, hw: 1, w: 1.8 }); k.shape('M-62 -28H62V-21H-62Z', { tint: 'card', w: 1.1 }); for (let i = 0; i < 20; i++) k.solid(P.rect(-62 + i * 6.2, i % 2 ? -28 : -24.4, 6.2, 3.5), 'ink'); k.text('TAXI', 0, -11.4, 11, { font: 'fat', color: 'card' }); k.shape(P.circle(60, -34, 5), { tint: 'straw', w: 1.2 }); k.line('M-52 -52V-60M-50 -58l-6 4', 1.4);
+    }, { seed: 246 })), MIDX, y);
+    for (const x of [-38, 38]) put(c, keep('act7/cabwheel', () => bake(-15, -15, 30, 30, k => { k.shape(P.circle(0, 0, 13), { tint: 'iron', tone: 'round', gap: 1.8, hw: 0.9, w: 1.7 }); k.shape(P.circle(0, 0, 7.4), { tint: 'straw', w: 1.2 }); k.line('M-7 0H7M0 -7V7', 1); }, { seed: 247 })), MIDX + x, y - 10, { turn: deep * 0.5 });
+    c.save(); c.beginPath(); c.rect(GUT[0], KERB - 20, GUT[1] - GUT[0], 140); c.clip();
+    if (deep > 0.01) for (let i = 0; i < 2; i++) { const s = keep('act7/wave' + i, () => bake(0, -6, 208, 62, k => { let d = 'M0 0'; for (let x = 0; x < 208; x += 26) d += `Q${x + 13} -9 ${x + 26} 0`; k.shape(d + 'V60H0Z', { tint: i ? 'teal' : 'sky', tone: 'b', gap: 2.2, hw: 0.8, w: 1.4 }); for (let x = 8; x < 200; x += 26) k.line(`M${x} 9q6 -4 12 0M${x + 9} 20q6 -4 12 0`, 1); }, { card: 1, seed: 248 + i })); const off = ((r.t * (i ? 0.32 : -0.24)) % 26 + 26) % 26; put(c, s, GUT[0] - 40 + off, lvl + i * 7 + Math.sin(r.t * 0.06 + i) * 1.4, { alpha: i ? 0.92 : 1 }); }
+    c.restore();
+  };
 })(globalThis.G = globalThis.G || {});

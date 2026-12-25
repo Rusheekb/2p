@@ -291,7 +291,7 @@
       w.ramp(1484, 368, 1640, 304, { skin: 'none' }); w.ramp(2470, 380, 2570, 336, { skin: 'none' }); w.ramp(2570, 336, 2670, 380, { skin: 'none' });
       w.add(new Pan({ w: 3460 - S.r })); again(w, w.roofs);
       w.wash = [[950, 344], [1330, 368], [1980, 360], [3060, 392]].map(([x, y], i) => w.add(new Wash({ x, y, kind: i })));
-      for (const [kind, x, y, o] of [['gable', 1484, 368, { w: 156, h: 64, half: true }], ['gable', 2470, 380, { w: 200, h: 44 }], ['sweep', 560, 344], ['cat', 1090, 344], ['pots', 1250, 368], ['cock', 1800, 360], ['sweep', 2210, 360], ['pots', 2380, 380], ['mouth', 3300, 392]]) { const q = w.add(new G.Prop(Object.assign({ kind, x, y, seed: x }, o))); q.draw = r => G.art7.roofThing(r, q); }
+      for (const [kind, x, y, o] of [['gable', 1484, 368, { w: 156, h: 64, half: true }], ['gable', 2470, 380, { w: 200, h: 44 }], ['sweep', 560, 344], ['cat', 1090, 344], ['pots', 1250, 368], ['cock', 1800, 360], ['sweep', 2210, 360], ['pots', 2380, 380], ['mouth', 3300, 392], ['breast', 3300, 392, { layer: 'front' }]]) { const q = w.add(new G.Prop(Object.assign({ kind, x, y, seed: x }, o))); q.draw = r => G.art7.roofThing(r, q); }
       up(w, 250, 344);
     },
     *play(d, w) {
@@ -323,14 +323,14 @@
   ride('7.51', 'Same Cat', {
     set: 'tunnel', deal: ['TAXI', 'LAMP'], dark: 0.95, foot: 0.1,
     build(w) {
-      edges(w); w.road = [[40, 640], [1024, 1840], [2368, 3000]].map(([a, b]) => w.solid(a, F, b - a, 60, { skin: 'setts' }));
-      for (const x of [736, 880, 1936, 2080, 2224]) w.solid(x, F, 48, 9, { glow: true, on: false, skin: 'board' });
-      w.add(new Pan({ w: 3000 - S.r })); again(w, w.road); w.paw = w.add(new Paw({ x: 1440 })); up(w, 250, F);
+      edges(w); w.road = [[40, 1120], [1504, 2320], [2848, 3480]].map(([a, b]) => w.solid(a, F, b - a, 60, { skin: 'setts' }));
+      for (const x of [1216, 1360, 2416, 2560, 2704]) w.solid(x, F, 48, 9, { glow: true, on: false, skin: 'board' });
+      w.add(new Pan({ w: 3480 - S.r })); again(w, w.road); w.paw = w.add(new Paw({ x: 1920 })); up(w, 250, F);
     },
     *play(d, w) {
       const E = w.edie, U = w.gus; yield 10;
-      if (U.shape !== 'TAXI') { d.glow('edie', 'C', 'hold'); yield () => U.shape === 'TAXI'; d.dim(); }
-      yield 46; if (!E.shape) { d.glow('gus', 'C', 'hold'); d.hint('It’s dark in there.', 'She rides on top, and she’s the headlamp.', 'Edie: hold CALL on his roof. Gus: wait a second, hold CALL, then drive. Edie: lean right.'); }
+      if (U.shape !== 'TAXI') { d.glow('edie', 'C', 'hold'); yield () => U.shape === 'TAXI'; d.dim(); yield 46; }
+      if (!E.shape) { d.glow('gus', 'C', 'hold'); d.hint('It’s dark in there.', 'She rides on top, and she’s the headlamp.', 'Edie: hold CALL on his roof. Gus: wait a second, hold CALL, then drive. Edie: lean right.'); }
       yield () => E.shape === 'LAMP'; d.dim();
       first(d, () => E.shape && U.shape, 'edie', 'LR', 'lean'); d.fork(function* () { yield () => E.lean > 0.7; d.lit.edie = null; });
       d.fork(function* () {
@@ -361,9 +361,9 @@
     build(w) {
       edges(w);
       FLOOR.forEach((y, i) => { const h = HOLE[i], o = { skin: 'joist' }; if (!h) { w.solid(56, y, 850, 60, { skin: 'cellar' }); return; } w.solid(56, y, h[0] - 56, 12, o); w.solid(h[1], y, WALL - h[1], 12, o); w.solid(h[0], y, h[1] - h[0], 12, { skin: 'thin', thin: 1, tag: 'brief' }); });
+      w.room = w.add(new G.Prop({ x: 0, y: 0, tea: 0, layer: 'back' })); w.room.draw = r => G.art7.rooms(r, w.room);
       w.add(new Pan({ h: FLOOR[5] - 408, eye: 262 })); w.lift = w.add(new Lift());
       w.hot = { on: false, x: 60, y: FLOOR[0] - 330, w: WALL - 70, h: 1100, fy: -0.09, lee: p => p.shape !== 'FEATHER' || p.vy < -1.55 || p.y < S.y + 58 }; w.winds.push(w.hot);
-      w.room = w.add(new G.Prop({ x: 0, y: 0, hits: [], tea: 0 })); w.room.draw = r => G.art7.rooms(r, w.room);
       w.killY = 9999; up(w, 260, FLOOR[0] - 34);
     },
     *play(d, w) {
@@ -378,10 +378,9 @@
       d.hint('Hot air goes up.', 'So does a lift, with one person in it. And a feather weighs nothing.', 'Gus: walk to the lift on the right. Hold CALL and pull the rope (↑). Edie: float up through the holes he made.');
       d.glow('gus', 'C', 'hold'); yield () => E.shape === 'FEATHER'; d.dim();
       first(d, () => U.ground === w.lift.solid, 'gus', 'J', 'pull');
-      d.fork(function* () { for (const i of [4, 3, 2, 1]) { yield () => E.feet < FLOOR[i] - w.pan.y + 30; w.room.tea = i; const y = FLOOR[i]; d.speak('tea' + i, 'Tea?', { life: 70, at: () => ({ x: i > 1 ? 676 : 420, y: y - 74 - w.pan.y }) }); if (i === 3) { yield 40; d.speak('edie', 'Can’t stop!', { life: 80 }); } } });
+      d.fork(function* () { for (const i of [4, 3, 2, 1]) { yield () => E.feet < FLOOR[i] - w.pan.y + 30; w.room.tea = i; w.room.teaAt = d.tick; const y = FLOOR[i]; d.speak('tea' + i, 'Tea?', { life: 70, at: () => ({ x: i > 1 ? 676 : 420, y: y - 74 - w.pan.y }) }); if (i === 3) { yield 40; d.speak('edie', 'Can’t stop!', { life: 80 }); } } });
       yield () => E.feet < FLOOR[0] - w.pan.y + 2 && U.feet < FLOOR[0] - w.pan.y + 2 && !E.away; d.hint(); d.hush(); d.dim(); yield 16;
     },
-    heard(d, e) { const w = d.world; if (e.kind === 'smash') { w.room.hits.push({ x: e.x + w.pan.x, y: e.y + w.pan.y, t: d.tick }); d.laugh(0.05); } },
   });
 
   /* 7. The street again, and it is wider. */

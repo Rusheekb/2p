@@ -71,7 +71,7 @@
     none() {},
   };
   function clipLine(x0, y0, x1, y1, w) { const f = (x, xa, ya, xb, yb) => ya + ((x - xa) / (xb - xa)) * (yb - ya); let a = [x0, y0], b = [x1, y1]; if (a[0] > b[0]) [a, b] = [b, a]; if (b[0] <= 0 || a[0] >= w) return [{ pts: [], closed: false }]; if (a[0] < 0) a = [0, f(0, ...a, ...b)]; if (b[0] > w) b = [w, f(w, ...a, ...b)]; return [{ pts: [a, b], closed: false }]; }
-  const skinArt = s => keep(`skin/${s.skin}/${Math.round(s.w)}x${Math.round(s.h)}/${s.seed % 5}`, () => bake(0, 0, s.w, s.h, k => (SKIN[s.skin] || SKIN.board)(k, s.w, s.h), { card: s.skin === 'stage' ? 0 : 1.2, seed: 60 + (s.seed % 5) }));
+  const skinArt = s => keep(`skin/${s.skin}/${Math.round(s.w)}x${Math.round(s.h)}/${s.seed % 5}`, () => bake(0, 0, s.w, s.h, k => (SKIN[s.skin] || SKIN.board)(k, s.w, s.h, s.seed % 5), { card: s.skin === 'stage' ? 0 : 1.2, seed: 60 + (s.seed % 5) }));
 
   G.scenery = { cloth, sky, cloud, terrace, shop, windowPane, SKIN, skinArt };
 })(globalThis.G = globalThis.G || {});

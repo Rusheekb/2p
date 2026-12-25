@@ -4,6 +4,8 @@
      node tools/film.js 1.2 out.png auto:12      twelve of them
      node tools/film.js 1.2 out.png 60,400,say:lamp,say:worm
      node tools/film.js 1.2 out.png 400 --big    one picture, twice the size, to look closely
+     node tools/film.js 7.5 out.png next:10,next:200 --on    carry on through the scenes that follow: ten ticks into
+                                                 the next one, and two hundred into the one after that
 
    Times are ticks, 60 to the second. "say:lamp" waits until somebody says a line with "lamp" in it.
    Anything that goes wrong in the page is printed, and the tool ends with an error. */
@@ -12,7 +14,7 @@ const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 (async () => {
-  const args = process.argv.slice(2), big = args.includes('--big'), [id, out, when = 'auto:8'] = args.filter(a => !a.startsWith('--'));
+  const args = process.argv.slice(2), big = args.includes('--big'), on = args.includes('--on'), [id, out, when = 'auto:8'] = args.filter(a => !a.startsWith('--'));
   if (!id || !out) { console.log('node tools/film.js SCENE out.png [times] [--big]'); process.exit(1); }
   const file = /^\d/.test(id) ? 'act' + parseInt(id, 10) : 'wings', src = f => fs.readFileSync(path.join(root, 'tests', f), 'utf8');
   const botsFile = 'acts/' + file + '.bots.js', mine = src(botsFile), also = [...mine.matchAll(/load\('acts\/(\w+)'\)/g)].map(m => m[1]);
@@ -24,30 +26,31 @@ const root = path.join(__dirname, '..');
   await page.goto('file://' + root + '/index.html?scene=' + id + '&open=1');
   await page.waitForFunction(() => globalThis.G && G.ready, null, { timeout: 25000 }).catch(() => { throw new Error('the page never got ready. ' + errs.join('\n')); });
   await page.addStyleTag({ content: '*{transition:none!important;animation:none!important}' });          // no fading in: the picture as it is
-  const total = await page.evaluate(([id, bots, mine, when]) => {
+  const total = await page.evaluate(([id, bots, mine, when, on]) => {
     const game = G.game, mods = {}, load = Object.assign(() => G, { rules: () => G, core: () => G }); game.frame = () => {};
     const run = (code, name) => { const m = { exports: {} }; new Function('module', 'exports', 'require', code)(m, m.exports, n => (/load$/.test(n) ? load : /bots$/.test(n) ? mods.bots : {})); return (mods[name] = m.exports); };
     run(bots, 'bots'); const pair = run(mine, 'mine')[id], K = mods.bots.K; if (!pair) throw new Error('no pretend players for ' + id);
     if (game.d.def.id !== id) throw new Error('no scene ' + id);
-    Object.assign(game.d.memo, mods.mine.memo, pair.memo); const F = window.FILM = { t: 0, over: false, said: '' }, d = game.d, start = d.index; let wd = null, play = null, man = null; game.todo = [];
+    Object.assign(game.d.memo, mods.mine.memo, pair.memo); const F = window.FILM = { t: 0, over: false, said: '', opened: 0 }, d = game.d, start = F.at = d.index; let wd = null, play = null, man = null; game.todo = [];
     const n = g => { if (!g) return 0; const r = g.next(); return r.done ? 0 : r.value | 0; };
     if (d.game) d.game = { ui: null };                            // nobody is here to type
     F.step = () => {
-      const w = d.world; if (w !== wd) { wd = w; play = { e: pair.edie && pair.edie(w.edie, w, d), g: pair.gus && pair.gus(w.gus, w, d) }; man = { e: K.manners(w.edie, w, d), g: K.manners(w.gus, w, d) }; }
+      const w = d.world; if (w !== wd) { wd = w; const two = mods.mine[d.def.id] || {}; play = { e: two.edie && two.edie(w.edie, w, d), g: two.gus && two.gus(w.gus, w, d) }; man = { e: K.manners(w.edie, w, d), g: K.manners(w.gus, w, d) }; }
       const own = (pair.own || mods.mine.own), who = d.sheet || d.gag || (d.marksAt && !own) ? man : play, v = game.view; v.before(d); d.step(n(who.e), n(who.g)); F.t++; F.said = '';
-      if (d.index !== start || d.done) { F.over = true; return; }
+      if (d.index !== F.at) { F.at = d.index; F.opened = F.t; }
+      if (d.done || (d.index !== start && !(on && mods.mine[d.def.id]))) { F.over = true; return; }
       v.after(d); v.t++; for (const p of d.world.players) v.puppet(p.id).update({ vx: p.vx, vy: p.vy, ground: p.ground, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, calling: !!p.call, cx: p.cx, y: p.y, flung: p.flung, flat: p.flat, mood: p.mood }, 1);
       for (const e of d.events) if (e.kind === 'line') F.said += e.text;
     };
     F.draw = () => { const v = game.view, t = v.t; v.near = null; v.draw(d, 1, 0.001); v.t = t; };
     if (/auto/.test(when)) { const e = new mods.bots.Rehearsal(id, pair); return e.done ? e.ticks : -e.ticks; }
     return 0;
-  }, [id, src('bots.js'), mine, when]);
+  }, [id, src('bots.js'), mine, when, on]);
   if (total < 0) console.log('the pretend players did not finish it; showing the first ' + -total + ' ticks');
   let marks = when.split(','); const auto = marks.find(m => m.startsWith('auto')); if (auto) { const n = +auto.split(':')[1] || 8; marks = Array.from({ length: n }, (_, i) => Math.round(((i + 0.5) / n) * Math.abs(total))); }
   const shots = [];
   for (const m of marks) {
-    const r = await page.evaluate(m => { const F = window.FILM, say = m.startsWith('say:') ? m.slice(4).toLowerCase() : null, to = say ? 0 : +m; let n = 0; while (!F.over && n++ < 20000 && (say ? !F.said.toLowerCase().includes(say) : F.t < to)) F.step(); if (say) for (let q = 0; q < 24 && !F.over; q++) F.step(); if (!F.over) F.draw(); return { t: F.t, over: F.over }; }, String(m));
+    const r = await page.evaluate(m => { const F = window.FILM, say = m.startsWith('say:') ? m.slice(4).toLowerCase() : null; let n = 0, to = say ? 0 : +m; if (m.startsWith('next:')) { const was = F.opened; while (!F.over && F.opened === was && n++ < 20000) F.step(); to = F.t + +m.slice(5); } while (!F.over && n++ < 20000 && (say ? !F.said.toLowerCase().includes(say) : F.t < to)) F.step(); if (say) for (let q = 0; q < 24 && !F.over; q++) F.step(); if (!F.over) F.draw(); return { t: F.t, over: F.over }; }, String(m));
     if (r.over) { console.log('the scene was over by tick ' + r.t + ', looking for ' + m); break; }
     shots.push({ t: r.t, png: await page.screenshot() });
   }
