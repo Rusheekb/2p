@@ -43,5 +43,33 @@ module.exports = {
     *edie(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(40); while (!d.memo.told) yield C; yield* K.wait(9999); },
     *gus(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(30); yield* K.tap(C); yield* K.wait(9999); },
   },
+  /* ---- the ride ---- */
+  '7.5': {
+    *edie(me, w) { for (;;) { const n = w.wash.find(q => !q.off && q.x > me.cx - 8); if (me.ground === w.gus && w.gus.shape && n && n.x - me.cx < 118 && n.x - me.cx > 60) { for (let i = 0; i < 26; i++) yield C | J; } yield C | (me.ground === w.gus ? 0 : K.toward(me, w.gus.cx, 6)); } },
+    *gus(me) { for (;;) yield me.shape ? R : 0; },
+  },
+  '7.51': {
+    *edie(me, w) { for (;;) yield C | (me.shape ? R : me.ground === w.gus ? 0 : K.toward(me, w.gus.cx, 5) | (me.ground && Math.abs(me.cx - w.gus.cx) < 50 && me.age % 40 < 22 ? J : 0)); },
+    *gus(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(20); let n = 0; for (;;) { const go = w.edie.lean > 0.8 ? R : 0; yield C | go | (w.paw.state === 'out' && ++n > 30 && n % 20 < 3 ? J : 0); } },
+  },
+  '7.52': {
+    *edie(me, w, d) {
+      const U = w.gus, low = () => U.feet > G.act7.FLOOR[5] - 20 - w.pan.y;
+      while (!low()) { const thin = w.solids.some(s => s.thin && s.on && U.cx > s.x + 26 && U.cx < s.r - 26 && s.y > U.feet - 12 && s.y < U.feet + 150); yield (thin ? C : 0) | (me.ground === U ? 0 : K.toward(me, U.cx, 5) | (me.ground && Math.abs(me.cx - U.cx) < 60 && Math.abs(me.feet - U.feet) < 6 ? J : 0)); }
+      yield* K.until(() => me.shape === 'FEATHER', () => (me.ground === U ? L : K.toward(me, 560, 8)));
+      for (;;) { const y = me.feet + w.pan.y; yield K.toward(me, y > 590 ? 550 : 260, 5); }
+    },
+    *gus(me, w, d) {
+      const F = G.act7.FLOOR, y = () => me.feet + w.pan.y, low = () => y() > F[5] - 20;
+      while (!low()) { const x = y() < F[2] - 6 ? 260 : 550; if (me.shape === 'ANVIL') yield me.ground && !(me.age % 12) ? J : 0; else yield K.toward(me, x, 8); }
+      yield* K.until(() => me.card === 'FEATHER'); yield* K.to(me, 800); yield* K.wait(4);
+      for (;;) yield C | (w.edie.feet < me.feet + 60 ? J : 0);
+    },
+  },
+  '7.55': { *edie(me, w) { yield* K.until(() => w.gus.cx > 884 - w.pan.x - 8, C); for (;;) yield me.ground === w.gus ? 0 : K.toward(me, 830, 8); }, *gus(me, w) { for (;;) yield me.shape || me.cx + w.pan.x > 1112 ? R : 0; } },
+  '7.56': {
+    *edie(me, w) { yield* K.until(() => me.shape === 'MOON'); yield* K.until(() => w.gus.x > G.act7.GUT[1], () => J | K.toward(me, 458, 6)); yield* K.until(() => me.cx > 610, R); yield* K.wait(9999); },
+    *gus(me, w, d) { yield* K.until(() => lit(me, d, 'C')); yield* K.wait(10); yield* K.until(() => w.cab.lift > 0.97, C); yield* K.until(() => me.cx > 760, C | R); yield* K.until(() => w.edie.cx > 600, C); yield* K.wait(9999); },
+  },
 };
-void L; void R;
+void L;

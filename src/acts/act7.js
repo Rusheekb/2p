@@ -231,5 +231,206 @@
     },
     after(view, d) { G.art7.tellCard(view, d.world.show); },
   });
-  G.act7 = { TALK, LINE, Dud, Tone, Bridge, both };
+
+  /* ---- the ride ----
+     The big finish that nobody ever saw. The stage stays where it is, so it is the town that has to move:
+     everything slides by the same amount, and the pair of them stay near the middle. */
+  const S = G.STAGE, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k) && typeof o[k] === 'number';
+  class Pan {
+    constructor(o) { Object.assign(this, { layer: 'back', x: 0, y: 0, dx: 0, dy: 0, w: 0, h: 0, at: 390, eye: 270, speed: 0.14 }, o); }
+    enter(w) { w.pan = this; }
+    late(w) {
+      const on = w.players.filter(p => !p.away), n = on.length; if (!n) { this.dx = this.dy = 0; return; }
+      const l = Math.min(...on.map(p => p.x)), r = Math.max(...on.map(p => p.x + p.w)), t = Math.min(...on.map(p => p.y)), b = Math.max(...on.map(p => p.feet));
+      const go = (want, lo, hi, was, end) => { want = clamp(want, -19, 19); if (want > 0) want = Math.min(want, Math.max(0, lo)); else want = Math.max(want, Math.min(0, hi)); return clamp(was + want, 0, end) - was; };
+      const dx = go((on.reduce((a, p) => a + p.cx, 0) / n - this.at) * this.speed, l - S.x - 14, r - S.r + 14, this.x, this.w);
+      const dy = this.h ? go((on.reduce((a, p) => a + p.cy, 0) / n - this.eye) * this.speed * 2, t - S.y - 34, b - F + 6, this.y, this.h) : 0;
+      this.slide(w, dx, dy);
+    }
+    slide(w, dx, dy) {
+      this.dx = dx; this.dy = dy; if (!dx && !dy) return; this.x += dx; this.y += dy;
+      for (const s of w.solids) if (s.tag !== 'edge') { s.x -= dx; s.y -= dy; s.dx -= dx; s.dy -= dy; }
+      for (const q of w.lines) { q.x0 -= dx; q.x1 -= dx; q.y0 -= dy; q.y1 -= dy; }
+      for (const z of w.winds) { z.x -= dx; z.y -= dy; }
+      for (const o of w.things) if (o !== this) { if (own(o, 'x')) o.x -= dx; if (own(o, 'y')) o.y -= dy; if (own(o, 'feet')) o.feet -= dy; }
+      for (const p of w.players) { p.x -= dx; p.y -= dy; if (p.at) p.at.x -= dx; for (const q of new Set([p.safe, p.home])) if (q) { q.x -= dx; q.feet -= dy; } }
+    }
+  }
+  const ride = (id, title, o) => G.scene(Object.assign({ id, act: 7, title, music: 'finish', whip: true, empty: 1, stays: 'hatman', board: d => 'THE FLYING ' + (d.memo.word || 'PUDDING') }, o));
+  /* She is on his hat, and he is where he was. */
+  const up = (w, x, feet) => { w.gus.place(x, feet, 1); w.edie.place(x, feet - w.gus.h, 1); };
+  const edges = w => { w.walls({ tag: 'edge' }); };
+  /* Whoever falls comes back to the start of the last firm thing, with room to take a run at it. */
+  const again = (w, firm) => {
+    w.returnTo = p => {
+      const x = p.at ? p.at.x : p.cx, seen = firm.filter(s => s.r > S.x + 90), s = seen.filter(q => q.x < x - 30).pop() || seen[0]; if (!s) return null;
+      return { x: Math.max(s.x + 80, S.x + 80) - (p.id === 'gus' ? 0 : 40), feet: s.y };
+    };
+  };
+  const away = w => w.pan.x >= w.pan.w - 1 && w.players.every(p => !p.away && p.cx > 742);
+  const first = (d, f, who, key, note) => { d.fork(function* () { yield f; d.glow(who, key, note); const mine = d.lit[who]; yield d.until(() => d.hit(who, key === 'J' ? G.BTN.J : C), 100); if (d.lit[who] === mine) d.lit[who] = null; }); };
+
+  /* Somebody's washing, at the height of somebody standing on a cab. */
+  class Wash {
+    constructor(o) { Object.assign(this, { layer: 'mid', w: 40, off: 0, t: 0, kind: 0 }, o); }
+    step(w) {
+      this.t++; const e = w.edie; if (this.off) { this.off++; return; }
+      if (e.away || e.shape || e.x > this.x + this.w / 2 - 6 || e.x + e.w < this.x - this.w / 2 + 6 || e.y > this.y - 62 || e.feet < this.y - 104) return;
+      this.off = 1; e.ground = null; e.vx = -1.2; e.vy = -2.2; w.emit('sfx', { name: 'sheet' }); w.emit('bump', { who: 'edie', v: 3 });
+    }
+    draw(r) { G.art7.wash(r, this); }
+    over(r) { if (this.off) G.art7.wrapped(r, this); }
+  }
+
+  /* 1. The rooftops. */
+  const ROOFS = [[40, 620, 344], [708, 1130, 344], [1216, 1640, 368], [1764, 2260, 360], [2346, 2800, 380], [2886, 3460, 392]];
+  ride('7.5', 'The Big Finish', {
+    set: 'roofs', deal: ['TAXI', null],
+    build(w) {
+      edges(w); w.roofs = ROOFS.map(([a, b, y], i) => w.solid(a, y, b - a, 470 - y, { skin: 'house7', seed: i }));
+      w.ramp(1484, 368, 1640, 304, { skin: 'none' }); w.ramp(2470, 380, 2570, 336, { skin: 'none' }); w.ramp(2570, 336, 2670, 380, { skin: 'none' });
+      w.add(new Pan({ w: 3460 - S.r })); again(w, w.roofs);
+      w.wash = [[950, 344], [1330, 368], [1980, 360], [3060, 392]].map(([x, y], i) => w.add(new Wash({ x, y, kind: i })));
+      for (const [kind, x, y, o] of [['gable', 1484, 368, { w: 156, h: 64, half: true }], ['gable', 2470, 380, { w: 200, h: 44 }], ['sweep', 560, 344], ['cat', 1090, 344], ['pots', 1250, 368], ['cock', 1800, 360], ['sweep', 2210, 360], ['pots', 2380, 380], ['mouth', 3300, 392]]) { const q = w.add(new G.Prop(Object.assign({ kind, x, y, seed: x }, o))); q.draw = r => G.art7.roofThing(r, q); }
+      up(w, 250, 344);
+    },
+    *play(d, w) {
+      const E = w.edie, U = w.gus; yield 6;
+      if (U.shape !== 'TAXI') { d.glow('edie', 'C', 'hold'); d.hint('The big finish. She has the first word.', 'Edie: say it, and hang on. Gus: drive.', 'Edie: hold CALL and ride on the roof. Gus: hold right. Edie: jump the washing.'); }
+      yield () => U.shape === 'TAXI'; d.dim(); d.speak('edie', 'You’re a TAXI!', { big: true, mood: 'glad', life: 80 });
+      first(d, () => U.vx > 2 || U.shape, 'gus', 'LR', 'drive'); d.fork(function* () { yield () => U.vx > 3; d.lit.gus = null; });
+      first(d, () => E.ground === U && w.wash[0].x - E.cx < 210, 'edie', 'J', 'jump');
+      d.hint('Don’t stop.', 'Edie: hold on. Gus: drive.', 'Edie: hold CALL and ride on the roof. Gus: hold right. Edie: jump the washing.');
+      yield () => away(w);
+    },
+  });
+
+  /* A longer reach than last time. */
+  class Paw {
+    constructor(o) { Object.assign(this, { x: 0, out: 0, state: 'in', t: 0, layer: 'mid' }, o); }
+    enter(w) { this.solid = w.solid(this.x - 20, F - 60, 40, 60, { skin: 'none', tag: 'brief', on: false }); }
+    step(w) {
+      const p = w.gus, d = this.x - p.cx, over = q => G.phys.overlaps(q, this.solid); this.t++;
+      if (this.state === 'in' && d > 0 && d < 290 && !this.done) { this.state = 'out'; this.t = 0; w.emit('paw', { x: this.x, out: true }); }
+      this.out = approach(this.out, this.state === 'out' ? 1 : 0, 0.09);
+      this.solid.on = this.out >= 0.5 && (this.solid.on || !w.players.some(over));
+    }
+    late(w) { if (this.state !== 'out') return; for (const e of w.events) if (e.kind === 'honk' && Math.abs(w[e.who].cx - this.x) < 360) { this.state = 'scared'; this.done = true; this.t = 0; w.emit('paw', { x: this.x, out: false }); } }
+    draw(r) { G.art7.paw(r, this); }
+  }
+
+  /* 2. A tunnel. Only there while you look at it. */
+  ride('7.51', 'Same Cat', {
+    set: 'tunnel', deal: ['TAXI', 'LAMP'], dark: 0.95, foot: 0.1,
+    build(w) {
+      edges(w); w.road = [[40, 640], [1024, 1840], [2368, 3000]].map(([a, b]) => w.solid(a, F, b - a, 60, { skin: 'setts' }));
+      for (const x of [736, 880, 1936, 2080, 2224]) w.solid(x, F, 48, 9, { glow: true, on: false, skin: 'board' });
+      w.add(new Pan({ w: 3000 - S.r })); again(w, w.road); w.paw = w.add(new Paw({ x: 1440 })); up(w, 250, F);
+    },
+    *play(d, w) {
+      const E = w.edie, U = w.gus; yield 10;
+      if (U.shape !== 'TAXI') { d.glow('edie', 'C', 'hold'); yield () => U.shape === 'TAXI'; d.dim(); }
+      yield 46; if (!E.shape) { d.glow('gus', 'C', 'hold'); d.hint('It’s dark in there.', 'She rides on top, and she’s the headlamp.', 'Edie: hold CALL on his roof. Gus: wait a second, hold CALL, then drive. Edie: lean right.'); }
+      yield () => E.shape === 'LAMP'; d.dim();
+      first(d, () => E.shape && U.shape, 'edie', 'LR', 'lean'); d.fork(function* () { yield () => E.lean > 0.7; d.lit.edie = null; });
+      d.fork(function* () {
+        yield () => w.paw.state === 'out'; if (!w.paw.done) d.glow('gus', 'J', 'honk'); d.speak('edie', 'Same cat.', { life: 120 }); yield 64; d.speak('gus', 'Same arm.', { life: 110 });
+        yield () => w.paw.done; d.lit.gus = null;
+      });
+      d.hint('Light first. Then wheels.', 'Lean right, drive right, and mind the cat.', 'Both: keep holding CALL. Edie: hold right to light the way. Gus: hold right. Honk (↑) at the paw.');
+      yield () => away(w); d.hush();
+    },
+  });
+
+  /* 3. Down through a boarding house, and 4. up again. He makes the holes; she uses them. */
+  const FLOOR = [340, 468, 596, 724, 852, 980], HOLE = [[190, 330], [190, 330], [480, 620], [480, 620], [480, 620]], WALL = 740;
+  class Lift {
+    constructor(o) { Object.assign(this, { layer: 'back', pull: 0, heavy: 0, x: 750 }, o); }
+    enter(w) { this.solid = w.solid(752, FLOOR[5] - 5, 100, 10, { skin: 'none', tag: 'lift' }); this.top = FLOOR[0] - 5; this.low = FLOOR[5] - 5; this.at = this.low; }
+    step(w) {
+      const s = this.solid, U = w.gus, on = U.ground === s && !U.shape && !U.away, n = w.load(s); if (on) U.hands = this;
+      this.up = on && !!(w.raw.gus & G.BTN.J); this.heavy = this.up && n > 2.5 ? this.heavy + 1 : 0; if (this.heavy === 1) w.emit('sfx', { name: 'creak' });
+      this.wait = U.y < S.y + 26; let to = this.at; if (this.up && !this.heavy && !this.wait) to = Math.max(this.top, this.at - 2.1);
+      else if (!w.on(s).length && U.ground && !U.away) { const y = FLOOR.find(q => Math.abs(U.feet + w.pan.y - q) < 9); if (y !== undefined) to = approach(this.at, y - 5, 4); }      // it comes when he wants it
+      if (to !== this.at) { this.pull += to - this.at; w.moveSolid(s, 0, to - this.at); this.at = to; }
+    }
+    draw(r) { G.art7.lift(r, this); }
+  }
+  ride('7.52', 'Down and Up', {
+    set: 'house7', deal: ['ANVIL', null],
+    build(w) {
+      edges(w);
+      FLOOR.forEach((y, i) => { const h = HOLE[i], o = { skin: 'joist' }; if (!h) { w.solid(56, y, 850, 60, { skin: 'cellar' }); return; } w.solid(56, y, h[0] - 56, 12, o); w.solid(h[1], y, WALL - h[1], 12, o); w.solid(h[0], y, h[1] - h[0], 12, { skin: 'thin', thin: 1, tag: 'brief' }); });
+      w.add(new Pan({ h: FLOOR[5] - 408, eye: 262 })); w.lift = w.add(new Lift());
+      w.hot = { on: false, x: 60, y: FLOOR[0] - 330, w: WALL - 70, h: 1100, fy: -0.09, lee: p => p.shape !== 'FEATHER' || p.vy < -1.55 || p.y < S.y + 58 }; w.winds.push(w.hot);
+      w.room = w.add(new G.Prop({ x: 0, y: 0, hits: [], tea: 0 })); w.room.draw = r => G.art7.rooms(r, w.room);
+      w.killY = 9999; up(w, 260, FLOOR[0] - 34);
+    },
+    *play(d, w) {
+      const E = w.edie, U = w.gus, low = p => p.feet > FLOOR[5] - 14 - w.pan.y; yield 8;
+      if (U.shape !== 'ANVIL') { d.glow('edie', 'C', 'hold'); }
+      d.hint('What goes down?', 'He should be something heavy. Where the floor is thin.', 'Edie: hold CALL on the thin boards. Gus: hop (↑). Let go when he lands, walk to the next thin floor, and again.');
+      d.fork(function* () { yield () => U.shape === 'ANVIL'; d.lit.edie = null; yield 40; if (U.shape && U.ground) first(d, () => true, 'gus', 'J', 'clang'); });
+      yield () => low(U) && U.ground; d.dim(); d.hint(); d.sfx('boiler'); d.emit('jolt', { size: 6 }); w.hot.on = true; w.room.hot = 1; yield 34;
+      d.cards(null, null); d.chat([['gus', 'I’ve found the cellar.']]);
+      yield () => low(E) && !E.away; yield 40;
+      d.cards(null, 'FEATHER');
+      d.hint('Hot air goes up.', 'So does a lift, with one person in it. And a feather weighs nothing.', 'Gus: walk to the lift on the right. Hold CALL and pull the rope (↑). Edie: float up through the holes he made.');
+      d.glow('gus', 'C', 'hold'); yield () => E.shape === 'FEATHER'; d.dim();
+      first(d, () => U.ground === w.lift.solid, 'gus', 'J', 'pull');
+      d.fork(function* () { for (const i of [4, 3, 2, 1]) { yield () => E.feet < FLOOR[i] - w.pan.y + 30; w.room.tea = i; const y = FLOOR[i]; d.speak('tea' + i, 'Tea?', { life: 70, at: () => ({ x: i > 1 ? 676 : 420, y: y - 74 - w.pan.y }) }); if (i === 3) { yield 40; d.speak('edie', 'Can’t stop!', { life: 80 }); } } });
+      yield () => E.feet < FLOOR[0] - w.pan.y + 2 && U.feet < FLOOR[0] - w.pan.y + 2 && !E.away; d.hint(); d.hush(); d.dim(); yield 16;
+    },
+    heard(d, e) { const w = d.world; if (e.kind === 'smash') { w.room.hits.push({ x: e.x + w.pan.x, y: e.y + w.pan.y, t: d.tick }); d.laugh(0.05); } },
+  });
+
+  /* 7. The street again, and it is wider. */
+  ride('7.55', 'That Was a Jump', {
+    set: 'street7', deal: ['TAXI', null],
+    build(w) {
+      edges(w); w.road = [w.solid(40, F, 844, 60, { skin: 'setts' }), w.solid(1112, F, 640, 60, { skin: 'setts' })]; w.ramp(644, F, 884, F - 100, { skin: 'none' });
+      w.add(new Pan({ w: 1752 - S.r })); again(w, w.road); const q = w.add(new G.Prop({ x: 644, y: F })); q.draw = r => G.art7.jump(r, q); up(w, 220, F);
+    },
+    *play(d, w) {
+      const E = w.edie, U = w.gus; yield 8;
+      if (U.shape !== 'TAXI') d.glow('edie', 'C', 'hold');
+      d.hint('They have done this before. It was narrower.', 'Flat out up the ramp. Then she lets go.', 'Edie: hold CALL on his roof. Gus: from the far left, hold right. Edie: let go at the very top of the ramp.');
+      d.fork(function* () { yield () => U.shape === 'TAXI'; d.lit.edie = null; });
+      yield () => U.cx > w.road[1].x && U.ground && !U.away; if (!U.shape) { d.speak('gus', 'THAT was a jump!', { big: true, mood: 'glad', life: 130 }); d.emit('jolt', { size: 3 }); }
+      yield () => away(w); d.hint(); d.hush(); void E;
+    },
+  });
+
+  /* 8. The last kerb. */
+  const GUT = [392, 524], KERB = F - 46;
+  class Float {
+    constructor(o) { Object.assign(this, { layer: 'mid', up: 0, lift: 0 }, o); }
+    enter(w) { this.solid = w.solid(GUT[0] + 4, F - 4, GUT[1] - GUT[0] - 8, 10, { skin: 'none', tag: 'brief' }); }
+    step(w) {
+      const E = w.edie, near = E.shape === 'MOON' ? clamp(1.5 - Math.abs(E.cx - 458) / 70, 0, 1) : 0; this.lift = approach(this.lift, near * (0.25 + 0.75 * E.lean), 0.011);
+      const y = F - 4 - (F - 4 - KERB) * this.lift, s = this.solid; if (Math.abs(y - s.y) > 0.01) w.moveSolid(s, 0, y - s.y); if (near && E.lean > 0.5) this.on = (this.on || 0) + 1;
+    }
+    draw(r) { G.art7.kerb(r, this); }
+    over(r) { G.art7.gutter(r, this); }
+  }
+  ride('7.56', 'Six Inches', {
+    set: 'street7', deal: [null, 'MOON'],
+    build(w) {
+      edges(w); w.sky = 150; w.solid(30, F, GUT[0] - 30, 60, { skin: 'setts' }); w.solid(GUT[1], KERB, 420, 100, { skin: 'kerb' }); w.solid(GUT[0], F + 6, GUT[1] - GUT[0], 40, { skin: 'none' });
+      w.cab = w.add(new Float()); w.gus.place(458, F - 4, 1); w.edie.place(340, F, 1);
+    },
+    *play(d, w) {
+      const E = w.edie, U = w.gus, on = p => !p.away && p.ground && p.x > GUT[1] - 4 && p.feet < KERB + 4; d.band('finish', { level: 0.35 }); yield 40;
+      yield* d.talk([['gus', 'Six inches short.', { mood: 'worry' }], ['edie', 'Go on, then.', { mood: 'smug' }]]);
+      d.glow('gus', 'C', 'hold'); d.hint('It’s only six inches.', 'She’s a very small moon. It’s a very small gutter.', 'Gus: hold CALL. Edie: float over the cab and hold W. Gus: walk right when it’s level.');
+      yield () => E.shape === 'MOON'; d.dim(); d.emit('drumroll', { long: true }); yield 24; d.speak('gus', 'Aw.', { mood: 'glad', life: 80 }); first(d, () => Math.abs(E.cx - 458) < 60, 'edie', 'J', 'shine');
+      yield () => on(U); d.dim(); d.hint('She’s still up there.', 'Bring her down on the pavement.', 'Edie: float right. Gus: let go. Both stand on the pavement.');
+      yield () => on(E) && on(U); d.hint(); d.hush();
+      d.emit('stopdead', {}); d.band(null); d.light.spotsTo = 1; E.pose = U.pose = 'proud'; yield 150;
+      yield* d.voice('hatman', '…I’ll have to think about that one.'); E.pose = U.pose = null; yield 20; d.light.spotsTo = 0;
+      yield* d.talk([['edie', 'It didn’t get a laugh.', { mood: 'worry' }], ['gus', 'Give him time.', { mood: 'glad' }]]);
+      d.marks(622, 764, KERB, KERB); yield* d.closing('dish'); yield 20;
+    },
+  });
+  G.act7 = { TALK, LINE, Dud, Tone, Bridge, Pan, Wash, Paw, Lift, both, ride, up, edges, again, away, first, FLOOR, HOLE, GUT, KERB };
 })(globalThis.G = globalThis.G || {});
