@@ -7,7 +7,8 @@
   const { clamp, approach } = G.util;
   const { J } = G.BTN;
 
-  /* A word card lying about. Walk into it with empty hands to take it; bow to lay yours down. */
+  /* A word card lying about. Walk into it with empty hands to take it; bow to lay yours down.
+     With `swap`, walking into it changes it for the one you have. */
   class Card {
     constructor(o) { Object.assign(this, { x: 0, feet: G.STAGE.floor, word: 'TAXI', idle: 0, layer: 'mid', only: null, on: true, vy: 0, falls: true }, o); }
     get y() { return this.feet - 34; }
@@ -21,7 +22,11 @@
         this.feet = to; if (hit) { this.vy = 0; if (hit.dy) this.feet = hit.y; }
       }
       if (this.idle) return;
-      for (const p of w.players) if (!p.card && !p.shape && !p.away && !p.still && (!this.only || this.only === p.id) && this.near(p)) { this.take(w, p); return; }
+      for (const p of w.players) {
+        const near = !p.shape && !p.away && !p.still && (!this.only || this.only === p.id) && this.near(p), was = this['at' + p.id]; this['at' + p.id] = near;
+        if (near && !p.card) { this.take(w, p); return; }
+        if (near && !was && this.swap && !p.call) { const mine = p.card; p.card = this.word; this.word = mine; w.emit('pickup', { who: p.id, word: p.card, swap: true }); if (this.taken) this.taken(w, p); }
+      }
     }
     take(w, p) { p.card = this.word; this.gone = true; w.emit('pickup', { who: p.id, word: this.word }); if (this.taken) this.taken(w, p); }
     draw(r) { if (this.on && G.props) G.props.looseCard(r, this); }
@@ -39,9 +44,10 @@
     }
   }
 
-  /* A red rope with a tassel, hung where only Gus can reach. He holds it down with his "up" key. */
+  /* A red rope with a tassel, hung where only Gus can reach. He holds it down with his "up" key.
+     y is about 108 above the boards he stands on. */
   class Tassel {
-    constructor(o) { Object.assign(this, { x: 0, y: 270, only: 'gus', pull: 0, held: false, layer: 'mid', span: 22, top: G.STAGE.y }, o); }
+    constructor(o) { Object.assign(this, { x: 0, y: G.STAGE.floor - 108, only: 'gus', pull: 0, held: false, layer: 'mid', span: 22, top: G.STAGE.y }, o); }
     reach(p) { return !p.away && !p.shape && !p.flat && p.ground && (!this.only || p.id === this.only) && Math.abs(p.cx - this.x) < this.span && p.y - 34 < this.y && p.y > this.y - 6; }
     step(w) {
       const was = this.held; this.held = false; this.by = null;
@@ -51,6 +57,7 @@
       if (this.on) this.on(w, this.pull, this.held);
     }
     draw(r) { if (G.props) G.props.tassel(r, this); }
+    glow(r) { if (G.props) G.props.tasselKey(r, this); }
   }
 
   /* A mat, a plate, a pedal: down while enough weight is on it. */

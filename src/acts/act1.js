@@ -38,6 +38,7 @@
       yield () => U.shape;
       d.dim(); d.hint(); d.hush(); d.speak('edie', 'You’re a TAXI!', { big: true, mood: 'glad', life: 150 });
       yield 12; d.emit('rimshot', {}); d.laugh(0.95); yield 46;
+      d.fork(function* () { yield 100; d.heckle('hatman', 'I don’t get it.', { life: 130 }); });
 
       /* she holds it; he drives it */
       let far = 0; d.glow('gus', 'LR', 'drive');
@@ -46,7 +47,7 @@
       d.dim(); if (U.shape) d.glow('edie', 'C', 'let go');
       yield d.until(() => !U.shape && !E.call, 60 * 12);
       d.dim(); d.hint(); yield 14;
-      yield* d.talk([['gus', 'Same joke.'], ['edie', 'Same taxi.']]);
+      yield* d.talk([['gus', 'It got a laugh.', { mood: 'glad' }], ['edie', 'It’s had practice.']]);
 
       /* the council */
       yield d.until(() => !w.traps.some(t => w.on(t).length), 220);
@@ -56,7 +57,7 @@
       const right = U.cx < 500, goal = right ? { e: 648, g: 794, in: p => p.x > 597 } : { e: 142, g: 290, in: p => p.x + p.w < 329 };
       w.goal = goal;
       d.hint(`${right ? 'Over there.' : 'Back over there.'} He can’t jump it. Cabs can roll over it.`, 'Hold the word ALL the way across.', 'Edie: hold CALL. Gus: drive over both holes. Edie: don’t let go till he’s across.');
-      let slow = 0; yield () => { if (++slow === 60 * 16 && !w.falls0) d.chat([['gus', 'I can’t jump that.'], ['edie', 'You could be something longer.']]); return both(w, goal.in); };
+      let slow = 0; yield () => { if (++slow === 60 * 16) d.chat([['gus', 'I can’t jump that.'], ['edie', 'You could be something longer.']]); return both(w, goal.in); };
       d.hint(); yield 30;
 
       /* lights out: his turn to call */
@@ -71,13 +72,13 @@
       const tapes = w.things.filter(t => t instanceof Tape);
       yield () => tapes.every(t => t.found);
       d.dim(); d.hint(); yield 26;
-      yield* d.talk([['gus', 'Same marks.'], ['edie', 'They never swept up.']]);
+      yield* d.talk([['gus', 'Those are our marks.'], ['edie', 'They never swept up.']]);
       d.light.darkTo = 0; d.light.footTo = 1; for (const t of tapes) t.gone = true;
       d.marks(goal.e, goal.g);
       yield* d.closing('road');
     },
     heard(d, e) {
-      if (e.kind === 'fall' && e.who === 'gus' && !d.world.falls0) { d.world.falls0 = 1; d.fork(function* () { yield 72; yield* d.say('gus', 'That WAS a jump.', { mood: 'smug' }); }); }
+      const w = d.world; if (e.kind === 'jump' && e.who === 'gus' && !w.hopped && !d.sheet) { w.hopped = true; d.chat([['edie', 'Jump, then.', { life: 62 }], ['gus', 'That WAS a jump.', { mood: 'smug' }]]); }
     },
   });
 
@@ -92,12 +93,12 @@
     *play(d, w) {
       const E = w.edie, U = w.gus, over = p => p.x > 624;
       d.cards('TAXI', 'LAMP'); yield 30;
-      yield* d.talk([['edie', 'I can’t see the street.'], ['gus', 'There isn’t one. Not till somebody looks at it.']]);
-      d.hint('Someone small ought to ride up front.', 'On the roof: a LAMP. Underneath: a TAXI. Not in the same breath.', 'Edie: stand on his hat and hold CALL. Gus: wait a second, then hold CALL. Lean right, drive right, nobody let go.');
+      yield* d.talk([['edie', 'I can’t see the street.'], ['gus', 'There isn’t one. Not till you look.']]);
+      d.hint('Someone small ought to ride on top.', 'On the roof: a LAMP. Underneath: a TAXI. Not in the same breath.', 'Edie: stand on his hat and hold CALL. Gus: wait a second, then hold CALL. Lean right, drive right, nobody let go.');
       let said = 0;
       yield () => {
         if (E.shape === 'LAMP' && U.shape === 'TAXI' && E.ground === U) {
-          if (!said) { said = 1; d.chat([['edie', 'Drive where I’m looking.']]); }
+          if (!said) { said = 1; d.chat([['edie', 'Then drive where I’m looking.']]); }
           else if (said === 1 && U.cx > 330) { said = 2; d.chat([['gus', 'Where are we going?'], ['edie', 'Left a bit.'], ['gus', 'There IS no left.'], ['edie', 'Then don’t.']]); }
         }
         return both(w, over);
@@ -151,7 +152,7 @@
       const over = p => p.x > 629 && p.feet < F - 30;
       d.cards('TAXI', 'LAMP'); yield 24;
       yield* d.talk([['gus', 'That’s a ramp.'], ['edie', 'That’s a hole.']]);
-      d.chat([['gus', 'I’m too heavy.'], ['edie', 'The CAB’S too heavy. You’re just tall.'], 20, ['gus', 'Don’t let go.'], ['edie', 'At the top, I’m letting go.'], ['gus', 'Say when.']]);
+      d.chat([['gus', 'I’m too heavy.'], ['edie', 'The CAB’S too heavy. You’re just tall.'], 20, ['gus', 'Don’t let go.'], ['edie', 'At the top, I’m letting go.'], ['gus', 'Say when.'], ['edie', 'You’ll know when.']]);
       d.hint('It isn’t the cab that has to land.', 'Flat out up the ramp. Then she lets go.', 'Gus: start at the far left and drive flat out. Edie: hold CALL until the very top of the ramp, then let go.');
       yield () => both(w, over);
       d.hint(); d.hush(); yield 20;
@@ -196,7 +197,7 @@
     *play(d, w) {
       const E = w.edie;
       d.cards('LAMP', 'TAXI'); yield 30;
-      yield* d.talk([['gus', 'You’ll never fit through that.'], ['edie', 'Not like this. Call ME a taxi.']]);
+      yield* d.talk([['gus', 'I’ll never fit through that.'], ['edie', 'Nobody asked you. Call ME a taxi.']]);
       d.glow('gus', 'C', 'hold');
       d.hint('Gus has the taxi this time.', 'Gus: hold CALL. Edie: drive through the flap.', 'Gus: hold CALL. Edie: hold right.');
       yield () => E.shape === 'TAXI';
@@ -214,8 +215,8 @@
       yield () => both(w, p => p.x > 634 && p.feet > F - 4);
       d.hint(); d.marks(662, 798); yield* d.closing('pyjamas');
 
-      /* the Tall Hat gets it */
-      yield 60; d.speak('hatman', '…HA! TAXI.', { at: { x: 268, y: 474 }, life: 170, mood: 'laugh' }); d.sfx('hat'); d.regular('hatman'); yield 26; d.laugh(0.8); yield 120;
+      /* the Tall Hat gets one, a scene late. Not the taxi. He never gets the taxi. */
+      yield 60; d.heckle('hatman', '…HA! DEER!', { life: 170, mood: 'laugh' }); d.sfx('hat'); yield 26; d.laugh(0.8); yield 110; d.regular('hatman'); yield 40;
       yield* d.curtainDown();
       yield* d.card('notice', G.notice1(d), 110);
     },
@@ -228,7 +229,8 @@
     bits.push(f.gus ? `Mr Bolster fell down a hole ${n(f.gus)} and says that each of them was a jump.` : 'Mr Bolster did not fall down a single hole, and looked almost sorry.');
     bits.push(f.edie ? `Miss Tuck fell down ${f.edie === 1 ? 'one' : n(f.edie)} and says nothing.` : 'Miss Tuck did not fall at all, and mentioned it.');
     bits.push(s.beeps ? `They spoke at the same time ${n(s.beeps)}.` : 'They never once spoke at the same time, which is either timing or manners.');
-    bits.push('It is the same joke as it ever was. One gentleman laughed.');
+    if (f.gus + f.edie > 2) bits.push('The council has been informed.');
+    bits.push('It is the same joke as it ever was. One gentleman is still thinking about it.');
     return { title: 'TUCK AND BOLSTER: STILL THERE', text: bits.join(' ') };
   };
   G.Tape = Tape;

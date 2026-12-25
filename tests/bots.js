@@ -1,8 +1,11 @@
 /* bots.js: two pretend players, so that the evening can be sat through without anybody sitting there.
-   A bot is a generator: it is given (me, w, d) and yields the keys it is holding, once a tick. */
+   A bot is a generator: it is given (me, w, d) and yields the keys it is holding, once a tick.
+   Only the act under test is loaded, so that a slip in one act never spoils another's rehearsal. */
 'use strict';
 const load = require('./load');
-const G = load.rules(); load('acts/act1', 'acts/act2', 'acts/act3', 'acts/act4', 'acts/act5', 'acts/act6', 'acts/act7', 'acts/act8', 'acts/act0');
+const G = load.rules();
+/* Which file a scene lives in: 2.3 is in act2, w1 and the interval are in wings. */
+const fileOf = id => (/^\d/.test(id) ? 'act' + parseInt(id, 10) : 'wings');
 const { L, R, J, B, C } = G.BTN;
 
 /* ---- habits a bot can borrow ---- */
@@ -55,6 +58,7 @@ const K = {
 /* Play one scene. Returns { done, ticks, d, w, lines, events }. */
 function play(id, bots, o) {
   o = Object.assign({ limit: 60 * 60 * 4, seed: 7 }, o);
+  load('acts/' + fileOf(id));
   const d = new G.Director(Object.assign({ seed: o.seed }, o.director)); if (o.memo) Object.assign(d.memo, o.memo); if (o.names) d.names = o.names;
   const i = G.sceneAt(id); if (i < 0) throw new Error('no scene ' + id);
   d.open(i, true); d.curtain = d.curtainTo = 1;
@@ -75,4 +79,4 @@ function play(id, bots, o) {
   return { done: false, ticks: t, d, w, lines, kinds, heard };
 }
 class Rehearsal { constructor(id, bots) { const r = play(id, bots); this.ticks = r.ticks; this.done = r.done; } }
-module.exports = { G, K, play, load, Rehearsal };
+module.exports = { G, K, play, load, fileOf, Rehearsal };

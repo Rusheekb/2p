@@ -11,6 +11,7 @@
   G.SETS = G.SETS || {};
   G.SHEETS = G.SHEETS || {};
   G.CARDART = G.CARDART || {};
+  G.DRESS = G.DRESS || {};            // name -> who => something with update, draw and hand, like G.people.Puppet
 
   class View {
     constructor(canvas) {
@@ -100,7 +101,7 @@
     draw(d, a, dt) {
       const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return;
       c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
-      if (d.def.bare) { c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); d.def.draw(this, d, dt); this.words(d); for (const f of this.fx) if (f.kind === 'beeps') this.beeps(f); this.fades(d); return; }
+      if (d.def.bare) { c.fillStyle = '#0d0a0c'; c.fillRect(0, 0, S.W, S.H); d.def.draw(this, d, dt); this.words(d); this.prompts(d); if (d.sheet && G.SHEETS[d.sheet.kind]) this.sheet(d); for (const f of this.fx) if (f.kind === 'beeps') this.beeps(f); this.fades(d); return; }
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
       c.fillStyle = '#120c0a'; c.fillRect(0, 0, S.W, S.H);
       c.save(); c.beginPath(); c.rect(S.x, S.y, S.w, S.floor + 31 - S.y); c.clip(); c.translate(jx, jy);
@@ -121,7 +122,7 @@
       G.props.cardFrame(this, 'edie', 32, 236, cards); G.props.cardFrame(this, 'gus', S.W - 32, 236, cards);
       this.colour(d);
       this.missCue(d);
-      if (!d.change) { this.words(d); for (const p of w.players) if (d.lit[p.id] && !p.away) { const q = this.pos(p), h = p.guise ? 100 : p.h; G.props.prompt(this, p.id, q.x, Math.max(S.y + 66, q.y - h - 34)); } }
+      if (!d.change) { this.words(d); this.prompts(d); }
       for (const f of this.fx) if (f.kind === 'beeps') this.beeps(f);
       if (d.def.after) d.def.after(this, d);
       this.fades(d);
@@ -152,11 +153,11 @@
     }
     items(w, layer) { for (const t of w.things) if ((t.layer || 'mid') === layer && t.draw) t.draw(this); }
     solids(w, floors) {
-      const c = this.c, cam = w.cam || 0;
+      const c = this.c;
       for (const n of w.lines) if (n.on) this.ramp(n);
       for (const s of w.solids) {
         if (s.skin === 'none' || s.hidden || (!floors && s.skin === 'stage' && Math.abs(s.y - S.floor) < 2)) continue;
-        if (s.x + s.w < S.x - 20 + cam || s.x > S.r + 20 + cam) continue;
+        if (s.x + s.w < S.x - 20 || s.x > S.r + 20) continue;
         const q = this.pos(s);
         if (s.hung) { c.save(); c.strokeStyle = 'rgba(27,20,16,0.5)'; c.lineWidth = 0.9; for (const k of [0.08, 0.92]) { c.beginPath(); c.moveTo(q.x + s.w * k, S.y - 6); c.lineTo(q.x + s.w * k, q.y); c.stroke(); } c.restore(); }
         if (s.glow) { if (s.lit > 0) put(c, X.skinArt(s.skin === 'board' ? { skin: 'lit', w: s.w, h: s.h, seed: s.seed } : s), q.x, q.y, { alpha: clamp(s.lit / 24, 0, 1) }); continue; }
@@ -181,10 +182,15 @@
       }
     }
 
-    /* ---- people ---- */
+    /* ---- people ----
+       A scene may dress them differently: `def.dress` names a set of puppets in G.DRESS. */
+    puppet(id) {
+      const set = this.d && this.d.def && this.d.def.dress, make = set && G.DRESS[set]; if (!make) return this.pup[id];
+      const box = this.wardrobe = this.wardrobe || {}; box[set] = box[set] || { edie: make('edie'), gus: make('gus') }; return box[set][id];
+    }
     people(w, dt) { const order = w.gus.ground === w.edie ? [w.edie, w.gus] : [w.gus, w.edie]; for (const p of order) this.person(p, dt); }
     person(p, dt) {
-      const L = this.live[p.id], q = this.pos(p), c = this.c, pup = this.pup[p.id]; if (p.away || p.unseen) return;
+      const L = this.live[p.id], q = this.pos(p), c = this.c, pup = this.puppet(p.id); if (p.away || p.unseen) return;
       const mood = p.mood || 'plain', st = { mood: this.moodOf(p, pup), look: L.look, t: this.t, roll: L.roll, tilt: 0, age: p.age };
       const lookAt = p.lookAt || { x: p.mate.away ? p.cx + p.face * 80 : p.mate.cx, y: p.mate.y + 10 };
       const view = { vx: p.vx, vy: p.vy, ground: p.ground, stand: !!p.pose, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, mood, flung: p.flung, flat: p.flat, calling: !!p.call, bare: p.bare, cx: q.x, y: q.y - p.h, feet: q.y, lookAt, squash: 0 };
@@ -211,7 +217,7 @@
     bustle(d, ch, u, dt) {
       const w = d.world, k = ease.inOut(u);
       for (const p of [w.gus, w.edie]) {
-        const a = ch.last[p.id], x = lerp(a[0], p.cx, k), hop = Math.abs(a[1] - p.feet) > 20 ? 60 + Math.abs(a[1] - p.feet) * 0.3 : 0, y = lerp(a[1], p.feet, k) - Math.sin(u * Math.PI) * hop, dx = p.cx - a[0], moving = u > 0 && u < 1 && Math.abs(dx) > 8, pup = this.pup[p.id];
+        const a = ch.last[p.id], x = lerp(a[0], p.cx, k), hop = Math.abs(a[1] - p.feet) > 20 ? 60 + Math.abs(a[1] - p.feet) * 0.3 : 0, y = lerp(a[1], p.feet, k) - Math.sin(u * Math.PI) * hop, dx = p.cx - a[0], moving = u > 0 && u < 1 && Math.abs(dx) > 8, pup = this.puppet(p.id);
         const view = { vx: moving ? Math.sign(dx) * clamp(Math.abs(dx) / 40, 1.2, 4) : 0, vy: 0, ground: !hop || !moving, face: moving ? Math.sign(dx) : p.face, bow: 0, mood: 'plain', cx: x, y: y - p.h, feet: y, stand: false };
         pup.update(view, dt); this.shadow(x, y, p.w); pup.draw(this.c, x, y, view);
       }
@@ -222,7 +228,7 @@
       const w = d.world;
       for (const p of w.players) {
         const call = p.call, q = p.mate; if (!call || p.away || q.away) continue;
-        const a = this.pos(p), b = this.pos(q), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.pup[p.id].hand({ cx: a.x, feet: a.y, face: p.face });
+        const a = this.pos(p), b = this.pos(q), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.puppet(p.id).hand({ cx: a.x, feet: a.y, face: p.face });
         const top = b.y - q.h, fly = call.state === 'fly' ? (call.t + this.a) / G.TIMES.FLY : 1;
         G.props.string(this, p.id, hand.x, hand.y, b.x, top - 3, call.word, { fly, fray: clamp(call.quiet / G.TIMES.QUIET, 0, 1), taut: clamp((call.on || 0) / 20, 0, 1), text: d.printed ? d.printed(call.word) : call.word });
       }
@@ -281,7 +287,19 @@
         if (at) { x = at.x; y = at.y; } else if (p) { const q = this.pos(p), tag = p.mate.call && p.mate.call.state === 'on' ? 30 : 0, h = (p.guise ? 96 : p.h) + tag; x = q.x; y = q.y - h - 4; if (p.away) y = S.floor; } else { x = 480; y = 200; }
         let up = n.up || 0; const probe = G.props.layout(this.c, n.text, (n.big ? 21 : 15.6) * this.textScale, n.big ? 330 : 236), bw = probe.w + 24, bh = probe.h + 14;
         for (let k = 0; k < 4; k++) { const bx = clamp(x, S.x + bw / 2 + 6, S.r - bw / 2 - 6) - bw / 2, by = Math.max(y - 13 - up, S.y + 42 + bh) - bh, hit = used.find(u => bx < u.x + u.w + 4 && bx + bw > u.x - 4 && by < u.y + u.h + 4 && by + bh > u.y - 4); if (!hit) break; up += by + bh - hit.y + 8; if (y - 13 - up - bh < S.y + 42) { up = 0; y = hit.y + hit.h + bh + 24; } }
-        used.push(G.props.balloon(this, n, x, y, up));
+        used.push(Object.assign(G.props.balloon(this, n, x, y, up), { who: n.who }));
+      }
+      this.boxes = used;
+    }
+    /* A lit key goes over its owner's head; if somebody is talking there, above the talk, and if there is no room, at their feet. */
+    prompts(d) {
+      for (const p of d.world.players) {
+        if (!d.lit[p.id] || p.away) continue;
+        const q = this.pos(p), top = Math.max(S.y + 66, q.y - (p.guise ? 100 : p.h) - 34 - (p.mate.call && p.mate.call.state === 'on' ? 26 : 0)), w = G.props.promptWidth(this, p.id) / 2, x = clamp(q.x, S.x + 60, S.r - 60);
+        const over = y => (this.boxes || []).filter(b => x - w < b.x + b.w + 4 && x + w > b.x - 4 && y - 20 < b.y + b.h && y + 20 > b.y);
+        let y = top; const hit = over(y);
+        if (hit.length) { const own = hit.every(b => b.who === p.id), above = Math.min(...hit.map(b => b.y)) - 24; y = own && above > S.y + 62 && !over(above).length ? above : Math.min(q.y + 24, S.floor + 24); }
+        G.props.prompt(this, p.id, q.x, y);
       }
     }
     missCue(d) {

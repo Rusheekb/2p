@@ -19,6 +19,10 @@
   const COUNT = ['not once', 'once', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times', 'ten times', 'eleven times', 'twelve times'];
   G.times = n => COUNT[n] || (n < 20 ? 'more than a dozen times' : 'more times than there is room for');
 
+  /* What the evening remembers: the word Gus forgot, whether it has been told, who was the front of the
+     camel, what they called the Special, who has been won over, and what is still waiting to be said. */
+  const blankMemo = () => ({ word: '', told: false, front: '', special: '', regulars: [], notes: ['', ''], best: '', nights: 0, towns: 0 });
+
   const CHANGE = 74;                  // ticks for one set to fly out and the next to fly in
   const HINTS = [55 * 60, 95 * 60, 140 * 60];
 
@@ -28,7 +32,7 @@
       this.seed = o.seed || 7;
       this.help = Object.assign({ linger: [0, 0], hints: 1 }, o.help);
       this.names = o.names || { edie: '', gus: '' };     // what each player calls the person beside them
-      this.memo = Object.assign({ word: '', front: '', special: '', regulars: [], notes: ['', ''], best: '', turned: 0, nights: 0, towns: 3 }, o.memo);
+      this.memo = Object.assign(blankMemo(), o.memo);
       this.total = o.total || null;
       this.events = []; this.tick = 0;
       this.lines = []; this.jobs = []; this.world = null; this.index = -1;
@@ -41,7 +45,7 @@
       this.pad = [0, 0]; this.was = [0, 0]; this.fade = 0; this.fadeStay = false;
     }
     /* Forget the whole evening and begin again. */
-    reset() { this.names = { edie: '', gus: '' }; this.memo = { word: '', front: '', special: '', regulars: [], notes: ['', ''], best: '', turned: 0, nights: 0, towns: 3 }; this.world = null; this.def = null; }
+    reset() { this.names = { edie: '', gus: '' }; this.memo = blankMemo(); this.world = null; this.def = null; }
     emit(kind, d) { this.events.push(Object.assign({ kind, tick: this.tick }, d)); }
 
     /* ---- moving through the evening ---- */
@@ -58,7 +62,7 @@
       for (const p of w.players) { if (!p.home) p.home = { x: p.cx, feet: p.feet }; p.safe = { x: p.cx, feet: p.feet }; }
       this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.cue = null; this.cueT = 0; this.cueLevel = 0; this.sheet = null;
       this.light.darkTo = def.dark || 0; this.light.footTo = def.foot === undefined ? 1 : def.foot; this.light.spotsTo = 0; this.light.tone = def.tone || '#0c1626'; this.light.pennyTo = def.penny || 0;
-      this.house.lean = 0;
+      this.house.lean = 0; this.flood = null; this.voices = {}; this.gag = null; this.flash = null;
       this.board = def.board || this.board;
       this.emit('scene', { id: def.id, act: def.act, music: def.music });
       if (old && !straight && prev && prev.act === def.act && !def.cut) this.change = { t: 0, from: old, set: was, last: { edie: [old.edie.cx, old.edie.feet], gus: [old.gus.cx, old.gus.feet] }, sameSet: was === this.set };
@@ -107,10 +111,12 @@
       w.step(a, b);
       for (const e of w.events) {
         this.events.push(e); if (this.def.heard) this.def.heard(this, e);
+        if (e.kind === 'fall' && !this.memo.bows) this.teachBow(e.who === 'edie' ? 'gus' : 'edie');
         if (e.kind === 'beeps' && !this.memo.signed && G.Sign) { this.memo.signed = true; w.add(new G.Sign({ x: 480, y: 150, text: 'ONE AT A TIME, PLEASE', stay: 230 })); }
       }
       for (const n of this.lines) n.t++;
       this.lines = this.lines.filter(n => n.t < n.life);
+      if (this.flash && ++this.flash.t > this.flash.life) this.flash = null;
       this.prompter();
       if (job.done) this.next();
     }
@@ -130,6 +136,11 @@
       this.emit('line', { who, text, mood: n.mood });
       const p = this.world[who]; if (p && o.mood) p.mood = o.mood; else if (p) p.mood = 'plain';
       return n;
+    }
+    /* Somebody in the House. The regulars speak from the front row; the Tall Hat starts further back. */
+    heckle(who, text, o) {
+      const i = this.memo.regulars.indexOf(who), at = i >= 0 ? { x: 268 + i * 106, y: who === 'hatman' ? 474 : 492 } : { x: 716, y: 462 };
+      return this.speak(who, text, Object.assign({ at }, o));
     }
     *say(who, text, o) { const n = this.speak(who, text, o); yield Math.max(8, Math.round(n.life * (o && o.over ? 0.55 : 0.92))); if (this.world[who] && (!o || !o.keep)) this.world[who].mood = 'plain'; }
     /* A run of lines, back and forth: talk([['edie', 'Nice hat.'], ['gus', 'Same hat.', { mood: 'glad' }]]) */
@@ -165,8 +176,18 @@
       const n = this.cueT > HINTS[2] ? 3 : this.cueT > HINTS[1] ? 2 : this.cueT > HINTS[0] ? 1 : 0;
       if (n > this.cueLevel) { this.cueLevel = n; this.emit('cue', { level: n }); }
     }
-    get cueText() { return this.cue && this.cueLevel ? this.cue[Math.min(this.cueLevel, this.cue.length) - 1] : ''; }
+    /* A card that comes up at once, says one thing, and goes. */
+    pop(text, life) { this.flash = { text, t: 0, life: life || 200 }; this.emit('cue', { level: 1 }); }
+    get cueText() { if (this.flash) return this.flash.text; return this.cue && this.cueLevel ? this.cue[Math.min(this.cueLevel, this.cue.length) - 1] : ''; }
     ask() { if (this.cue) { this.cueT = Math.max(this.cueT, HINTS[Math.min(this.cueLevel, 2)] + 1); } }
+
+    /* The first time anybody falls: a bow covers for them. The one below waits long enough for it to be read. */
+    teachBow(who) {
+      const w = this.world, p = w[who], q = p.mate; if (p.away || !this.help.hints) return;
+      this.memo.bows = true; this.pop('BOW. They’ll think you meant it.', 230); q.away = 230; w.cover = 230;
+      const was = this.lit[who]; this.glow(who, 'B', 'bow'); const mine = this.lit[who], me = this;
+      this.fork(function* () { yield () => !q.away; if (me.lit[who] === mine) me.lit[who] = was; me.flash = null; w.cover = 0; });
+    }
 
     /* ---- marks ---- */
     marks(ex, gx, ey, gy) { this.marksAt = { edie: { x: ex, y: ey || S.floor }, gus: { x: gx, y: gy || S.floor }, t: 0 }; }
@@ -234,6 +255,28 @@
     }
     /* The number on the bill: curtain shut, card up, curtain open. */
     *number(no, title, sub) { this.curtain = 0; this.curtainTo = 0; yield* this.card('number', { no, title, sub }, 70); yield* this.curtainUp(); }
+
+    /* What a card says. Two of them are not what they seem. */
+    printed(word) {
+      const m = this.memo;
+      if (word === 'FLYING') return 'THE FLYING ' + (m.told ? m.word || 'PUDDING' : '▇▇▇▇▇');
+      if (word === 'SPECIAL') return m.special || 'THE SPECIAL';
+      return word;
+    }
+    /* One of them shuts their eyes and the other one chooses. Answers with the choice. */
+    *secret(shut, o) {
+      const who = shut === 'gus' ? 'edie' : 'gus', s = this.sheet = Object.assign({ kind: 'eyes', t: 0, shut, stage: 'shut', at: 0 }, o); this.emit('sheet', { sheet: 'eyes' });
+      let n = 0; yield () => { s.t = ++n; return n > 30 && this.hit(who, C); };
+      s.stage = 'pick'; s.t = n = 0; this.emit('sheet', { sheet: 'eyes' });
+      yield () => { s.t = ++n; for (const [k, by] of [[L, -1], [R, 1]]) if (this.hit(who, k)) { s.at = (s.at + by + s.list.length) % s.list.length; this.emit('flick', {}); } return n > 30 && this.hit(who, C); };
+      const got = s.list[s.at]; s.out = true; this.emit('chosen', { who }); yield 16; this.sheet = null; return got;
+    }
+    /* Ask for a few words of writing. With nobody at a page to type them, the first suggestion will do. */
+    *write(o) {
+      let got = null; const ui = this.game && this.game.ui;
+      if (ui) ui.write(Object.assign({}, o, { done: v => { got = v; } })); else got = (o.list && o.list[0]) || '…';
+      yield () => got !== null; return got;
+    }
 
     regular(kind) { if (!this.memo.regulars.includes(kind)) this.memo.regulars.push(kind); this.emit('regular', { regular: kind }); }
     snapshot() { return { scene: this.def && this.def.id, names: this.names, memo: this.memo, stats: this.world && JSON.parse(JSON.stringify(this.world.stats)) }; }

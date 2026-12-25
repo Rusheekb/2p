@@ -10,13 +10,13 @@
     o = o || {};
     return keep('cloth/' + name, () => bake(S.x - 6, S.y - 6, S.w + 12, S.floor - S.y + 40, (k, c) => {
       k.wob = 0.5; draw(k, c, new Rng(G.util.hash(name)));
-      if (o.haze !== 0) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = o.haze === undefined ? 0.26 : o.haze; c.fillStyle = o.air || '#efe6d2'; c.fillRect(0, 0, 9999, 9999); c.restore(); }
+      if (o.haze !== 0) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = o.haze === undefined ? 0.2 : o.haze; c.fillStyle = o.air || '#f6eeda'; c.fillRect(0, 0, 9999, 9999); c.restore(); }
     }, { card: 0, seed: G.util.hash(name) % 997, grain: 0.55 }));
   }
   /* bands of colour, brushed sideways */
   function sky(k, c, stops, y0, y1) {
     const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach(([t, v]) => g.addColorStop(t, col(v))); c.fillStyle = g; c.fillRect(S.x - 10, y0, S.w + 20, y1 - y0);
-    k.hatch(P.rect(S.x - 10, y0, S.w + 20, y1 - y0), { tone: (x, y) => 0.55 - 0.45 * ((y - y0) / (y1 - y0)), gap: 3.6, w: 0.8, angle: 0.003, alpha: 0.55, color: 'night' });
+    k.hatch(P.rect(S.x - 10, y0, S.w + 20, y1 - y0), { tone: (x, y) => 0.55 - 0.45 * ((y - y0) / (y1 - y0)), gap: 3.8, w: 0.7, angle: 0.003, alpha: 0.42, color: 'night' });
   }
   function cloud(k, x, y, w, tint) {
     const n = Math.max(3, Math.round(w / 22)); let d = `M${x} ${y}`; const r = k.rng;

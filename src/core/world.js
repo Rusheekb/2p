@@ -21,7 +21,6 @@
       this.lamps = [];                       // fixed lights that glow boards can see by
       this.sky = 104; this.sea = null;
       this.killY = G.STAGE.H + 20; this.left = G.STAGE.x; this.right = G.STAGE.r;
-      this.cam = 0;                          // how far the scenery has rolled by
       this.help = Object.assign({ linger: [0, 0], slack: false }, o.help);
       this.young = false; this.hush = false;
       this.stats = { falls: { edie: 0, gus: 0 }, covers: { edie: 0, gus: 0 }, dropped: { edie: 0, gus: 0 }, bows: { edie: 0, gus: 0 }, calls: { edie: 0, gus: 0 }, honks: 0, beeps: 0, longest: 0, flattened: 0 };
@@ -194,7 +193,7 @@
     bowed(p) {
       const q = p.mate;
       this.stats.bows[p.id]++;
-      if (q.away && q.at && this.tick - q.at.tick < COVER) {
+      if (q.away && q.at && this.tick - q.at.tick < (this.cover || COVER)) {
         q.away = 1; this.stats.covers[p.id]++;
         this.emit('cover', { who: p.id });
       }
@@ -209,7 +208,7 @@
       if (p.home) list.push(p.home);
       const b = p.body;
       for (const s of list) {
-        const x = clamp(s.x, this.left + b.w / 2 + 2 + this.cam, this.right - b.w / 2 - 2 + this.cam);
+        const x = clamp(s.x, this.left + b.w / 2 + 2, this.right - b.w / 2 - 2);
         if (!G.phys.room(this, p, x - b.w / 2, s.feet - b.h, b.w, b.h)) continue;
         if (this.solids.some(o => o.on && o.holds(p) && !o.glow && Math.abs(o.y - s.feet) < 3 && x > o.x && x < o.x + o.w)) return { x, feet: s.feet };
       }

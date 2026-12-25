@@ -2,10 +2,10 @@
    Nothing may be finished alone. Run with TELL=1 to see how long each scene took. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert');
-const { G, play } = require('./bots');
+const { G, play, load, fileOf } = require('./bots');
 
 module.exports = function sit(act, bots, o) {
-  o = o || {};
+  o = o || {}; load('acts/' + act);
   for (const id of Object.keys(bots)) {
     const extra = Object.assign({}, o.all, o[id]);
     test(`${id} can be finished by two`, () => {
@@ -20,7 +20,7 @@ module.exports = function sit(act, bots, o) {
     });
   }
   test(`${act}: every scene has a pair of pretend players`, () => {
-    const n = +act.replace(/\D/g, ''), missing = G.SCENES.filter(s => s.act === n && !bots[s.id]).map(s => s.id);
+    const missing = G.SCENES.filter(s => fileOf(s.id) === act && !bots[s.id]).map(s => s.id);
     assert.deepStrictEqual(missing, []);
   });
 };

@@ -144,9 +144,9 @@
         const x = b.x + this.rng.next() * b.w, y = b.y + this.rng.next() * b.h, r = Math.max(6, Math.min(b.w, b.h) * this.rng.range(0.3, 0.75));
         const g = c.createRadialGradient(x, y, 0, x, y, r), on = i % 2 ? dark : light;
         g.addColorStop(0, on); g.addColorStop(1, on.replace('rgb', 'rgba').replace(')', ',0)'));
-        c.globalAlpha = 0.15; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+        c.globalAlpha = i % 2 ? 0.1 : 0.16; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
       }
-      c.globalAlpha = 0.3; c.strokeStyle = dark; c.lineWidth = Math.min(3, Math.max(1, Math.min(b.w, b.h) * 0.07)); this.trace(runs); c.stroke();
+      c.globalAlpha = 0.26; c.strokeStyle = dark; c.lineWidth = Math.min(3, Math.max(1, Math.min(b.w, b.h) * 0.07)); this.trace(runs); c.stroke();
       c.restore(); return this;
     }
 
@@ -207,7 +207,7 @@
   function paper() {
     if (grain) return grain;
     const S = 256; grain = mk(S, S); const c = grain.getContext('2d'), im = c.createImageData(S, S), r = new Rng(99);
-    for (let i = 0; i < S * S; i++) { const v = 238 + (r.next() - 0.5) * 26 | 0; im.data[i * 4] = v; im.data[i * 4 + 1] = v - 2; im.data[i * 4 + 2] = v - 7; im.data[i * 4 + 3] = 255; }
+    for (let i = 0; i < S * S; i++) { const v = 246 + (r.next() - 0.5) * 18 | 0; im.data[i * 4] = v; im.data[i * 4 + 1] = v - 2; im.data[i * 4 + 2] = v - 7; im.data[i * 4 + 3] = 255; }
     c.putImageData(im, 0, 0);
     c.globalAlpha = 0.1; for (let i = 0; i < 170; i++) { c.strokeStyle = r.chance(0.5) ? '#7a6a50' : '#ffffff'; c.lineWidth = 0.6; const x = r.range(0, S), y = r.range(0, S), a = r.range(0, TAU), l = r.range(4, 15); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + 2, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
     return grain;

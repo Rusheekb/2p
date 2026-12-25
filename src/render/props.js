@@ -73,6 +73,11 @@
     c.restore(); return wide;
   };
   /* A key that wants pressing, over somebody's head: "hold SPACE". */
+  props.promptWidth = function (r, who) {
+    const lit = r.d.lit[who], c = r.c, seat = who === 'edie' ? 0 : 1; if (!lit) return 0; let w = 18;
+    if (lit.note) { c.font = G.font(16, 'text', 'italic'); w += c.measureText(lit.note).width + 9; }
+    c.font = G.font(16.8, 'gothic'); for (const k of lit.key === 'LR' ? ['L', 'R'] : [lit.key]) w += Math.max(26, c.measureText(G.input.label(seat, k)).width + 14) + 4; return w;
+  };
   props.prompt = function (r, who, x, y) {
     const lit = r.d.lit[who]; if (!lit) return;
     const seat = who === 'edie' ? 0 : 1, c = r.c, bob = Math.sin(r.t * 0.12) * 1.6, keys = lit.key === 'LR' ? ['L', 'R'] : [lit.key];
@@ -124,7 +129,7 @@
     if (calling || p.mute > 0) { c.save(); c.globalAlpha = p.mute > 0 ? 0.5 : 0.22; c.fillStyle = p.mute > 0 ? '#7d1526' : PAL[SHADE[who]]; c.fillRect(x - 25, y - 35, 50, 71); c.restore(); }
     const lit = r.d.lit[who];
     if (word || lit) props.keycap(r, x, y + 66, G.input.label(seat, 'C'), { size: 13.5, down: calling || (r.d.held && r.d.held(who, G.BTN.C)), lit: !!(lit && lit.key === 'C') });
-    c.font = G.font(13, 'text', 'italic'); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = 'rgba(253,249,239,0.92)'; c.fillText(who === 'edie' ? 'Edie calls' : 'Gus calls', x, y - 60);
+    put(c, keep('card/plaque/' + who, () => bake(-29, -9, 58, 18, k => { k.shape(P.rect(-28, -8, 56, 16, 3), { tint: SHADE[who], tone: 'b', dark: 0.5, gap: 1.6, hw: 0.6, w: 1.3 }); k.text(who === 'edie' ? 'Edie calls' : 'Gus calls', 0, 4.2, 13.2, { font: 'text', color: who === 'gus' ? 'card' : 'ink' }); }, { card: 0, seed: 73 })), x, y - 66);
   };
   props.looseCard = function (r, o) {
     const c = r.c, bob = Math.sin(r.t * 0.07) * 1.5; c.save(); c.translate(o.x, o.feet - 24 + bob); c.rotate(Math.sin(r.t * 0.045) * 0.05);
@@ -155,10 +160,14 @@
 
   /* ---- ropes, mats, switches, notices ---- */
   props.tassel = function (r, o) {
-    const c = r.c, y = o.y + o.pull * 16, near = r.world.gus && Math.abs(r.world.gus.cx - o.x) < 70 && !r.world.gus.shape;
+    const c = r.c, y = o.y + o.pull * 16;
     c.save(); c.lineCap = 'round'; for (const [w, s] of [[4.2, PAL.ink], [2.2, PAL.crimson]]) { c.lineWidth = w; c.strokeStyle = s; c.beginPath(); c.moveTo(o.x, o.top); c.lineTo(o.x + Math.sin(r.t * 0.03) * 1.5 * (1 - o.pull), y - 12); c.stroke(); } c.restore();
     put(c, keep('prop/tassel', () => bake(-9, -14, 18, 38, k => { k.shape(P.circle(0, -8, 5), { tint: 'gamboge', tone: 'round', gap: 1.3, hw: 0.8, w: 1.2 }); k.shape('M-5.4 -4H5.4L4.4 0H-4.4Z', { tint: 'gamboge', w: 1 }); k.shape('M-5 0Q-8.4 14 -6.6 21L-3 19.6L0 21.6L3.2 19.6L6.6 21Q8.4 14 5 0Z', { tint: 'crimson', tone: 'b', gap: 1.6, hw: 0.9, angle: 0.25, w: 1.3 }); for (const x of [-3, 0, 3]) k.line(`M${x} 2L${x * 1.4} 18`, 0.8); }, { seed: 73 })), o.x, y, { turn: Math.sin(r.t * 0.03) * 0.05 * (1 - o.pull) });
-    if (near && !o.held && !o.quiet) props.keycap(r, o.x + 24, y - 2, G.input.label(1, 'J'), { size: 12, alpha: 0.95 });
+  };
+  /* Which key pulls it, once somebody who can is close by. Drawn over the dark. */
+  props.tasselKey = function (r, o) {
+    if (o.held || o.quiet) return; const who = o.only || 'gus', p = r.world[who]; if (!p || p.shape || p.away || Math.abs(p.cx - o.x) > 70 || Math.abs(p.y - o.y) > 60) return;
+    props.keycap(r, o.x + 24, o.y + o.pull * 16 - 2, G.input.label(who === 'edie' ? 0 : 1, 'J'), { size: 12, alpha: 0.95 });
   };
   props.plate = function (r, o) {
     const c = r.c; put(c, keep(`prop/plate/${o.w}/${o.kind}`, () => bake(0, -6, o.w, 8, k => { k.shape(`M2 0L5 -5H${o.w - 5}L${o.w - 2} 0Z`, { tint: o.kind === 'mat' ? 'sap' : 'iron', tone: 'b', gap: 1.3, hw: 0.8, w: 1.2 }); if (o.kind === 'mat') for (let x = 7; x < o.w - 5; x += 3.4) k.line(`M${x} -5V-7`, 0.8); }, { seed: 74 })), o.x, o.y + o.sink * 2.6);
