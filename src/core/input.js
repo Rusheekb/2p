@@ -45,7 +45,10 @@
       this.nav = win.navigator;
     }
     tell(kind, detail) { let used = false; for (const f of this.listeners) used = f(kind, detail) || used; return used; }
-    letGo() { this.down.clear(); this.touch = [0, 0]; this.lock = [false, false]; }
+    letGo() { this.down.clear(); this.touch = [0, 0]; this.tapped = [0, 0]; this.lock = [false, false]; }
+
+    /* A thumb on one of the buttons on the screen. */
+    thumb(seat, act, on) { if (on) { this.touch[seat] |= B[act]; this.tapped[seat] |= B[act]; } else this.touch[seat] &= ~B[act]; }
 
     onKey(e, on) {
       const t = e.target;
@@ -111,7 +114,8 @@
     }
     /* Somebody would rather have the keys. */
     putDown(seat) { this.pads[seat] = null; this.used[seat] = 'keys'; }
-    swapSeats() { this.pads.reverse(); this.keys.reverse(); this.used.reverse(); }
+    /* The two of them keep their places and change parts, and what was set for somebody's hands goes with them. */
+    swapSeats() { for (const l of [this.pads, this.keys, this.used, this.latch]) l.reverse(); this.lock = [false, false]; }
 
     /* Called once per tick. Quick taps are never lost, even at low frame rates. */
     read(world) {

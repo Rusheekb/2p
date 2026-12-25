@@ -8,6 +8,11 @@ const press = (i, code, o) => { const e = event(code, o); i.onKey(e, true); retu
 test('a press too quick for a tick is still a press', () => {
   const i = new G.Input(); press(i, 'Space'); let_go(i, 'Space'); assert.deepEqual(i.read(), [C, 0]); assert.deepEqual(i.read(), [0, 0]);
 });
+test('and so is a tap of the thumb, and one meant for something else is not kept for later', () => {
+  const i = new G.Input(); i.thumb(1, 'J', true); i.thumb(1, 'J', false); assert.deepEqual(i.read(), [0, G.BTN.J]); assert.deepEqual(i.read(), [0, 0]);
+  i.thumb(0, 'C', true); assert.equal(i.read()[0], C); assert.equal(i.read()[0], C, 'held for as long as it is down'); i.thumb(0, 'C', false); assert.equal(i.read()[0], 0);
+  i.thumb(0, 'C', true); i.thumb(0, 'C', false); i.letGo(); assert.deepEqual(i.read(), [0, 0]);
+});
 test('left and right together are neither', () => { const i = new G.Input(); press(i, 'KeyA'); press(i, 'KeyD'); i.read(); assert.equal(i.read()[0] & (L | R), 0); });
 test('press-on, press-off', () => {
   const i = new G.Input(); i.latch = [true, false]; const tap = () => { press(i, 'Space'); const v = i.read()[0]; let_go(i, 'Space'); i.read(); return v & C; };
@@ -24,6 +29,10 @@ test('a new key takes the place of an old one, and nobody is left without', () =
   const i = new G.Input(); assert.ok(i.bind(0, 'C', 'KeyG')); assert.equal(i.label(0, 'C'), 'G'); assert.ok(!i.bind(0, 'C', 'ShiftLeft'));
   assert.ok(i.bind(0, 'J', 'ArrowUp')); for (const s of i.keys) for (const a in s) assert.ok(s[a].length && s[a][0], a); assert.equal(i.label(1, 'J'), 'W', 'the two change places');
   const j = new G.Input(); j.load(JSON.parse(JSON.stringify(i.save()))); assert.equal(j.label(0, 'C'), 'G'); j.load({ keys: 'rubbish' }); assert.equal(j.label(0, 'C'), 'G');
+});
+test('changing parts: everybody keeps their keys, their gamepad and their help', () => {
+  const i = new G.Input(); i.pads = [null, 3]; i.used = ['keys', 'pad']; i.latch = [true, false]; i.swapSeats();
+  assert.equal(i.label(1, 'C'), 'SPACE'); assert.deepEqual(i.pads, [3, null]); assert.deepEqual(i.used, ['pad', 'keys']); assert.deepEqual(i.latch, [false, true]);
 });
 test('the menu gets its keys, and the stage does not', () => {
   const i = new G.Input(); i.listeners.push(kind => kind === 'key' ? 'page' : false);

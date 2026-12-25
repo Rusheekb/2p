@@ -75,7 +75,7 @@
         el('fieldset', {}, el('legend', {}, 'Picture and words'), pick('Size of speech', [[1, 'usual'], [1.18, 'large'], [1.36, 'larger']], () => s.text, v => { s.text = v; }), tick('No shaking or flashing', () => s.calm, v => { s.calm = v; }), pick('Hints', [[1, 'when you need them'], [2.2, 'early'], [0, 'only if asked']], () => s.hints, v => { s.hints = v; })),
         seat(0), seat(1),
         el('fieldset', {}, el('legend', {}, 'Does your keyboard keep up?'), el('p', {}, 'Cheap keyboards lose keys when several are held. Hold these four at once:'), el('div', { class: 'check', id: 'check' }), el('p', { id: 'checksay', class: 'dim', 'aria-live': 'polite' }, 'If they do not all light, turn on press-on, press-off.')),
-        el('div', { class: 'stack' }, el('button', { onclick: () => { G.input.swapSeats(); g.save(); this.settings(); } }, 'Swap sides'), el('button', { onclick: () => { G.input.resetKeys(); g.save(); this.settings(); } }, 'Put the usual keys back'), el('button', { onclick: () => this.main() }, 'Back')));
+        el('div', { class: 'stack' }, el('button', { onclick: () => { G.input.swapSeats(); s.linger.reverse(); g.save(); this.settings(); } }, 'Swap sides'), el('button', { onclick: () => { G.input.resetKeys(); g.save(); this.settings(); } }, 'Put the usual keys back'), el('button', { onclick: () => this.main() }, 'Back')));
       this.check();
     }
     check() {
@@ -104,7 +104,7 @@
     touch() {
       const box = document.getElementById('touch'); let on = false;
       window.addEventListener('touchstart', () => { if (on) return; on = true; box.hidden = false; document.body.classList.add('touching'); G.input.used = ['touch', 'touch']; this.game.size(); }, { passive: true });
-      const press = (b, v) => { const seat = +b.dataset.seat, bit = G.BTN[b.dataset.act]; if (v) { G.input.touch[seat] |= bit; G.audio.start(); } else G.input.touch[seat] &= ~bit; b.classList.toggle('on', v); };
+      const press = (b, v) => { if (v) G.audio.start(); G.input.thumb(+b.dataset.seat, b.dataset.act, v); b.classList.toggle('on', v); };
       for (const b of box.querySelectorAll('button')) {
         const set = v => e => { e.preventDefault(); press(b, v); };
         b.addEventListener('pointerdown', e => { set(true)(e); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } });
@@ -124,7 +124,7 @@
       this.writing = input; this.pen = false; this.still = 0; this.kept = ''; this.shut = o.shut; this.typed = false;
       input.addEventListener('input', () => { this.typed = !!input.value.trim(); });
       /* Somebody is still leaning on a key when the card comes up. That is not writing. */
-      input.addEventListener('keydown', e => { if (e.repeat && (e.code === 'Enter' || e.key.length === 1) || e.code === 'Space' && !input.value.trim()) e.preventDefault(); else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+      input.addEventListener('keydown', e => { if (e.repeat && (e.code === 'Enter' || e.key.length === 1) || e.code === 'Space' && !input.value.trim()) e.preventDefault(); else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } });
       box.replaceChildren(el('p', { class: 'ask' }, o.ask), ...(o.note ? [el('p', { class: 'dim' }, o.note)] : []), el('div', { class: 'line' }, input, el('button', { type: 'button', onclick: send }, 'That’s it')), el('div', { class: 'picks' }, (o.list || []).map(t => el('button', { type: 'button', onclick: () => done(t) }, t))));
       box.hidden = false;
       /* They are running about when the card comes up, and that is not writing either. The pen comes out when their hands have been quiet for half a second. */
