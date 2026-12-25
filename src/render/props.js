@@ -60,6 +60,9 @@
     return { x: cx - w / 2, y: top, w, h };
   };
 
+  /* BEEP. */
+  props.beep = (r, x, y, k, turn) => put(r.c, keep('fx/beep', () => bake(-44, -30, 88, 60, q => { q.shape(P.star(0, 0, 41, 27, 11, 0.02).map(r => ({ closed: true, pts: r.pts.map(([px, py]) => [px, py * 0.66]) })), { tint: 'crimson', tone: 'br', dark: 0.5, gap: 2.4, hw: 0.8, w: 1.8 }); q.text('BEEP', 0, 6, 17, { font: 'fat', color: 'card' }); }, { seed: 84 })), x, y, { sx: k, sy: k, turn: turn || 0 });
+
   /* ---- keys ---- */
   props.keycap = function (r, x, y, label, o) {
     o = o || {};

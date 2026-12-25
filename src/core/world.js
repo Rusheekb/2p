@@ -23,6 +23,8 @@
       this.killY = G.STAGE.H + 20; this.left = G.STAGE.x; this.right = G.STAGE.r;
       this.help = Object.assign({ linger: [0, 0], slack: false }, o.help);
       this.young = false; this.hush = false;
+      this.instead = null;                   // when words are not working: what a press of CALL reports instead
+      this.tell = false;                     // may she say the one she was told not to?
       this.stats = { falls: { edie: 0, gus: 0 }, covers: { edie: 0, gus: 0 }, dropped: { edie: 0, gus: 0 }, bows: { edie: 0, gus: 0 }, calls: { edie: 0, gus: 0 }, honks: 0, beeps: 0, longest: 0, flattened: 0 };
       this.edie = new G.Player(this, 'edie'); this.gus = new G.Player(this, 'gus');
       this.players = [this.edie, this.gus];
@@ -90,7 +92,8 @@
     }
     start(p, q) {
       if (p.away || p.mute || p.flat) return;
-      if (!p.card || G.WORDS[p.card].mum) { this.emit('dots', { who: p.id }); return; }       // nothing to say, or not allowed to say it
+      if (this.instead) { this.emit(this.instead, { who: p.id, word: p.card }); return; }
+      if (!p.card || (G.WORDS[p.card].mum && !this.tell)) { this.emit('dots', { who: p.id }); return; }       // nothing to say, or not allowed to say it
       const other = q.call;
       p.call = { word: p.card, t: 0, state: 'fly', quiet: 0 };
       this.emit('call', { who: p.id, word: p.card });

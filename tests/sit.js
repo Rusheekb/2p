@@ -7,7 +7,8 @@ const { G, play, load, fileOf } = require('./bots');
 module.exports = function sit(act, bots, o) {
   o = o || {}; load('acts/' + act);
   for (const id of Object.keys(bots)) {
-    const extra = Object.assign({}, o.all, o[id]);
+    if (!bots[id].edie && !bots[id].gus) continue;                    // `memo`: what this pair remembers of the evening so far
+    const extra = Object.assign({ memo: bots.memo }, o.all, o[id]);
     test(`${id} can be finished by two`, () => {
       const r = play(id, bots[id], extra), at = p => [p.cx | 0, p.feet | 0, p.shape || ''];
       assert.ok(r.done, 'not finished: ' + JSON.stringify({ edie: at(r.w.edie), gus: at(r.w.gus), said: r.lines.slice(-3) }));

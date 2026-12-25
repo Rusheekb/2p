@@ -24,6 +24,7 @@
   const blankMemo = () => ({ word: '', told: false, front: '', special: '', regulars: [], notes: ['', ''], timed: {}, nights: 0, towns: 0 });
 
   const CHANGE = 74;                  // ticks for one set to fly out and the next to fly in
+  const WHIP = 44;                    // and for one to be snatched away sideways, while they run on the spot
   const HINTS = [55 * 60, 95 * 60, 140 * 60];
 
   class Director {
@@ -62,12 +63,22 @@
       for (const p of w.players) { if (!p.home) p.home = { x: p.cx, feet: p.feet }; p.safe = { x: p.cx, feet: p.feet }; }
       this.lines = []; this.jobs = []; this.lit = { edie: null, gus: null }; this.marksAt = null; this.cue = null; this.cueT = 0; this.cueLevel = 0; this.sheet = null; this.fadeStay = false;
       this.light.darkTo = def.dark || 0; this.light.footTo = def.foot === undefined ? 1 : def.foot; this.light.spotsTo = 0; this.light.tone = def.tone || '#0c1626'; this.light.pennyTo = def.penny || 0;
-      Object.assign(this.house, { lean: 0, empty: def.empty ? 1 : 0, gone: def.empty ? this.memo.regulars.slice() : [], hat: def.hat || 0 }); this.flood = null; this.voices = {}; this.gag = null; this.flash = null;
-      this.board = def.board || this.board;
+      Object.assign(this.house, { lean: 0, empty: def.empty ? 1 : 0, gone: def.empty ? this.memo.regulars.filter(k => k !== def.stays) : [], hat: def.hat || 0 }); this.flood = null; this.voices = {}; this.gag = null; this.flash = null;
+      this.board = (typeof def.board === 'function' ? def.board(this) : def.board) || this.board;
       this.emit('scene', { id: def.id, act: def.act, music: def.music });
-      if (old && !straight && prev && prev.act === def.act && !def.cut) this.change = { t: 0, from: old, set: was, last: { edie: [old.edie.cx, old.edie.feet], gus: [old.gus.cx, old.gus.feet] }, sameSet: was === this.set };
-      else { this.change = null; this.light.dark = this.light.darkTo; }
+      if (def.deal) { if (!old || old.edie.card !== def.deal[0] || old.gus.card !== def.deal[1]) this.emit('cards', { edie: def.deal[0], gus: def.deal[1] }); w.edie.card = def.deal[0]; w.gus.card = def.deal[1]; }
+      if (def.whip && old && !straight) this.carryOn(old, w);
+      if (old && !straight && prev && prev.act === def.act && !def.cut) this.change = { t: 0, len: def.whip ? WHIP : CHANGE, whip: !!def.whip, from: old, set: was, last: { edie: [old.edie.cx, old.edie.feet], gus: [old.gus.cx, old.gus.feet] }, sameSet: was === this.set };
+      else { this.change = null; this.light.dark = this.light.darkTo; this.light.penny = this.light.pennyTo; }
       this.job = this.start(def.play(this, w));
+    }
+    /* In the middle of a ride nobody lets go: a word that is still wanted in the next picture is still held. */
+    carryOn(old, w) {
+      for (const p of w.players) {
+        const o = old[p.id], q = p.mate, c = o.call; p.key = o.key; p.vx = old.gus.shape === 'TAXI' ? old.gus.vx : 0;
+        if (c && c.state === 'on' && c.word === p.card && !q.shape) { const up = w.edie.feet < w.gus.y + 6 && Math.abs(w.edie.cx - w.gus.cx) < 20; if (q.become(p.card)) { p.call = { word: p.card, t: 99, state: 'on', on: c.on, quiet: 0 }; q.age = 99; if (up) w.edie.y = w.gus.y - w.edie.h; } }
+        else p.key = false;                                // but one that is not has to be said again
+      }
     }
     next() { this.open(this.index + 1); }
     retry() { this.open(this.index, true); this.curtain = 1; this.curtainTo = 1; }
@@ -100,7 +111,7 @@
       l.dark = approach(l.dark, l.darkTo, 0.02); l.foot = approach(l.foot, l.footTo, 0.03); l.spots = approach(l.spots, l.spotsTo, 0.05); l.penny = approach(l.penny, l.pennyTo, 0.008);
       if (this.fade > 0 && !this.fadeStay) this.fade = Math.max(0, this.fade - 0.022);
       if (this.frozen > 0) { this.frozen--; return; }
-      if (this.change) { if (++this.change.t >= CHANGE) this.change = null; return; }
+      if (this.change) { if (++this.change.t >= this.change.len) this.change = null; return; }
       if (!this.job) return;
       const job = this.job;
       this.run(job);
@@ -265,7 +276,7 @@
     /* What a card says. Two of them are not what they seem. */
     printed(word) {
       const m = this.memo;
-      if (word === 'FLYING') return 'THE FLYING ' + (m.told ? m.word || 'PUDDING' : '▇▇▇▇▇');
+      if (word === 'FLYING') { const it = m.word || 'PUDDING', n = m.told ? it.length : Math.floor((m.peel || 0) * it.length); return 'THE FLYING ' + it.slice(0, n) + '▇'.repeat(n ? it.length - n : 5); }
       if (word === 'SPECIAL') return m.special || 'THE SPECIAL';
       return word;
     }

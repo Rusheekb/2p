@@ -39,6 +39,7 @@
     art(name, box, draw, o) { return keep(name, () => bake(box[0], box[1], box[2], box[3], draw, o)); }
     put(s, x, y, o) { put(this.c, s, x, y, o); }
     pos(p) {
+      if (this.rush && this.rush[p.id]) return this.rush[p.id];
       if (p.id && this.from[p.id] && p === this.d.world[p.id]) { const f = this.from[p.id]; if (Math.hypot(p.cx - f.x, p.feet - f.y) < 44) return { x: lerp(f.x, p.cx, this.a), y: lerp(f.y, p.feet, this.a) }; }
       return p.feet !== undefined ? { x: p.cx, y: p.feet } : { x: p.x - (p.dx || 0) * (1 - this.a), y: p.y - (p.dy || 0) * (1 - this.a) };
     }
@@ -63,6 +64,7 @@
       this.shake = Math.max(0, this.shake - 0.5);
       for (const f of this.fx) { f.t++; if (f.vx !== undefined) { f.x += f.vx; f.y += f.vy; if (f.g) f.vy += f.g; if (f.spin) f.a += f.spin; if (f.floor && f.y > f.floor && f.vy > 0) { f.y = f.floor; f.vy *= -0.3; f.vx *= 0.6; f.spin *= 0.4; } } }
       this.fx = this.fx.filter(f => f.t < f.life);
+      if (w.pan && !d.change) for (const f of this.fx) if (f.kind !== 'beeps') { f.x -= w.pan.dx; f.y -= w.pan.dy; }       // when the town moves, its dust moves with it
       this.house.lean += (d.house.lean - this.house.lean) * 0.1; this.house.empty = d.house.empty || 0;
       this.house.regulars = d.def.then ? [] : d.memo.regulars; this.house.gone = d.house.gone || []; this.house.hat = d.house.hat; this.house.step(1);
       this.cueUp = approach(this.cueUp, d.cueText && !d.change ? 1 : 0, 0.05); if (d.cueText) this.cueText = d.cueText;
@@ -101,12 +103,13 @@
     draw(d, a, dt) {
       const c = this.c; this.d = d; this.a = a; this.t += dt; const w = this.world = d.world; if (!w) return; G.people.then = d.def.then;
       c.setTransform(this.K, 0, 0, this.K, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high';
-      if (d.def.bare) { this.bare(d, dt); return; } this.near = null;
+      if (d.def.bare) { this.bare(d, dt); return; } this.near = null; this.rush = d.change && d.change.whip ? this.rushing(d.change, w) : null;
       const jx = this.shake ? Math.sin(this.t * 2.1) * this.shake * 0.6 : 0, jy = this.shake ? Math.cos(this.t * 2.7) * this.shake * 0.6 : 0;
       c.fillStyle = '#120c0a'; c.fillRect(0, 0, S.W, S.H);
       c.save(); c.beginPath(); c.rect(S.x, S.y, S.w, S.floor + 31 - S.y); c.clip(); c.translate(jx, jy);
       this.stage(d, dt);
       this.darkness(d);
+      if (this.rush) this.strings(d);
       if (!d.change) { this.strings(d); for (const t of w.things) if (t.glow) t.glow(this); if (G.SETS[d.set] && G.SETS[d.set].glow) G.SETS[d.set].glow(this); }
       c.restore();
       c.save(); c.beginPath(); c.rect(S.x, S.y - 4, S.w, S.floor + 34 - S.y); c.clip();
@@ -148,7 +151,8 @@
     /* The set, the props and the people. When the scene changes, the old one goes up on its strings. */
     stage(d, dt) {
       const c = this.c, w = d.world, ch = d.change, set = G.SETS[d.set] || {};
-      if (!ch) { this.cloth(set, d, 0); this.pit(); this.items(w, 'back'); this.solids(w, true); this.items(w, 'mid'); this.tape(d); this.people(w, dt); this.items(w, 'front'); this.effects(); for (const t of w.things) if (t.over) t.over(this); if (set.front) set.front(this); return; }
+      if (ch && ch.whip) { this.whip(d, ch, dt); return; }
+      if (!ch) { this.cloth(set, d, 0); this.pit(set); this.items(w, 'back'); this.solids(w, true); this.items(w, 'mid'); this.tape(d); this.people(w, dt); this.items(w, 'front'); this.effects(); for (const t of w.things) if (t.over) t.over(this); if (set.front) set.front(this); return; }
       const t = ch.t + this.a, out = ease.in(clamp(t / 30, 0, 1)), u = clamp((t - 22) / 44, 0, 1), down = 1 - ease.back(u) * 1;
       this.cloth(set, d, 0);
       if (!ch.sameSet && ch.set && G.SETS[ch.set] && out < 1) { c.save(); c.translate(0, -out * 430); this.cloth(G.SETS[ch.set], d, 0); c.restore(); }
@@ -159,8 +163,22 @@
       this.bustle(d, ch, clamp((t - 6) / 58, 0, 1), dt);
       c.save(); c.translate(0, -down * 430); if (u > 0) this.items(w, 'front'); c.restore(); if (set.front) set.front(this);
     }
+    /* One picture is snatched away and the next arrives, and the two of them keep going. */
+    whip(d, ch, dt) {
+      const c = this.c, w = d.world, u = ease.inOut(clamp((ch.t + this.a) / ch.len, 0, 1)), W = S.w + 40;
+      for (const [world, name, x] of [[ch.from, ch.set, -u * W], [w, d.set, (1 - u) * W]]) {
+        const set = G.SETS[name] || {}; this.world = world; c.save(); c.translate(x, 0); c.beginPath(); c.rect(S.x - 20, S.y - 10, S.w + 40, S.floor); c.clip();
+        this.cloth(set, d); this.pit(set); this.items(world, 'back'); this.solids(world, true); this.items(world, 'mid'); this.items(world, 'front'); if (set.front) set.front(this); c.restore();
+      }
+      this.world = w; for (const p of ch.from.gus.ground === ch.from.edie ? [ch.from.edie, ch.from.gus] : [ch.from.gus, ch.from.edie]) this.person(p, dt);
+    }
+    rushing(ch, w) {
+      const u = ease.inOut(clamp((ch.t + this.a) / ch.len, 0, 1)), at = {}; for (const p of w.players) { const l = ch.last[p.id]; at[p.id] = { x: lerp(l[0], p.cx, u), y: lerp(l[1], p.feet, u) }; }
+      if (Math.abs(ch.last.edie[1] - ch.from.gus.y) < 8 && w.edie.feet < w.gus.y + 8) at.edie.y = at.gus.y - ch.from.gus.h;      // if she is riding, she rides
+      return at;
+    }
     cloth(set, d) { if (set.cloth) put(this.c, set.cloth(), 0, 0); if (set.back) set.back(this, d); }
-    pit() { const c = this.c; c.fillStyle = '#17100d'; c.fillRect(S.x - 8, S.floor, S.w + 16, 60); }
+    pit(set) { if (set && set.pit === false) return; const c = this.c; c.fillStyle = '#17100d'; c.fillRect(S.x - 8, S.floor, S.w + 16, 60); }
     /* Boards slide over the holes while the scenery changes, and slide away again. */
     shut(w, open) {
       const full = X.skinArt({ skin: 'stage', w: S.w, h: 40, seed: 2 }), c = this.c, floors = w.solids.filter(s => s.skin === 'stage' && Math.abs(s.y - S.floor) < 2).sort((p, q) => p.x - q.x);
@@ -171,7 +189,7 @@
     items(w, layer) { for (const t of w.things) if ((t.layer || 'mid') === layer && t.draw) t.draw(this); }
     solids(w, floors) {
       const c = this.c;
-      for (const n of w.lines) if (n.on) this.ramp(n);
+      for (const n of w.lines) if (n.on && n.skin !== 'none') this.ramp(n);
       for (const s of w.solids) {
         if (s.skin === 'none' || s.hidden || (!floors && s.skin === 'stage' && Math.abs(s.y - S.floor) < 2)) continue;
         if (s.x + s.w < S.x - 20 || s.x > S.r + 20) continue;
@@ -210,8 +228,9 @@
       const L = this.live[p.id], q = this.pos(p), c = this.c, pup = this.puppet(p.id); if (p.away || p.unseen) return;
       const mood = p.mood || 'plain', st = { mood: this.moodOf(p, pup), look: L.look, t: this.t, roll: L.roll, tilt: 0, age: p.age };
       const lookAt = p.lookAt || { x: p.mate.away ? p.cx + p.face * 80 : p.mate.cx, y: p.mate.y + 10 };
-      const view = { vx: p.vx, vy: p.vy, ground: p.ground, stand: !!p.pose, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, mood, flung: p.flung, flat: p.flat, calling: !!p.call, bare: p.bare, cx: q.x, y: q.y - p.h, feet: q.y, lookAt, squash: 0 };
+      const view = { vx: this.rush ? 3.4 : p.vx, vy: p.vy, ground: this.rush || p.ground, stand: !!p.pose, face: p.face, bow: p.bow, pose: p.reaching ? 'reach' : p.pose, mood, flung: p.flung, flat: p.flat, calling: !!p.call, bare: p.bare, cx: q.x, y: q.y - p.h, feet: q.y, lookAt, squash: 0 };
       if (p.ground && Math.abs(p.vx) > 8) view.vx = Math.sign(p.vx) * 8;
+      if (this.rush) view.face = 1;
       pup.update(view, dt);
       if (p.guise && G.guise) {
         const gag = this.d.gag, beat = gag && gag.state === 'done' ? gag.t + this.a : -1, age = this.d.tick - p.guiseT + this.a; let m = {};
@@ -265,7 +284,7 @@
     colour(d) {
       const l = d.light; if (l.penny <= 0.01) return;
       const c = this.c; c.save(); c.beginPath(); c.rect(0, 0, S.W, S.H);
-      if (d.flood) { c.moveTo(d.flood.x + d.flood.r, d.flood.y); c.arc(d.flood.x, d.flood.y, Math.max(0.1, d.flood.r), 0, TAU, true); c.clip('evenodd'); }
+      for (const f of d.flood || []) { c.beginPath(); c.rect(0, 0, S.W, S.H); c.moveTo(f.x + f.r, f.y); c.arc(f.x, f.y, Math.max(0.1, f.r), 0, TAU, true); c.clip('evenodd'); }       // where the colour has come back
       c.globalCompositeOperation = 'saturation'; c.globalAlpha = l.penny; c.fillStyle = '#808080'; c.fillRect(0, 0, S.W, S.H);
       c.globalCompositeOperation = 'multiply'; c.globalAlpha = l.penny * 0.35; c.fillStyle = '#e9e4d8'; c.fillRect(0, 0, S.W, S.H);
       c.restore();
@@ -290,7 +309,7 @@
       for (let i = 0; i < 3; i++) {
         const t = f.t + this.a - i * 36; if (t < 0 || t > 40) continue;
         const k = t < 6 ? ease.back(t / 6) : t > 30 ? 1 - (t - 30) / 10 : 1, x = f.x + (i - 1) * 96;
-        put(c, keep('fx/beep', () => bake(-44, -30, 88, 60, q => { q.shape(P.star(0, 0, 41, 27, 11, 0.02).map(r => ({ closed: true, pts: r.pts.map(([px, py]) => [px, py * 0.66]) })), { tint: 'crimson', tone: 'br', dark: 0.5, gap: 2.4, hw: 0.8, w: 1.8 }); q.text('BEEP', 0, 6, 17, { font: 'fat', color: 'card' }); }, { seed: 84 })), x, f.y + (i === 1 ? -8 : 0), { sx: k, sy: k, turn: (i - 1) * 0.08 });
+        G.props.beep(this, x, f.y + (i === 1 ? -8 : 0), k, (i - 1) * 0.08);
       }
     }
 

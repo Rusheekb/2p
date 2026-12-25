@@ -128,7 +128,7 @@
   }
   /* One bulb in a cage, on a stand. */
   A.ghost = (r, x, y, lit) => {
-    const c = r.c; put(c, keep('act6/ghost', () => bake(-24, -132, 48, 134, k => {
+    const c = r.c; if (!lit) put(c, keep('act6/ghost', () => bake(-24, -132, 48, 134, k => {
       k.shape('M-19 0Q-18 -7 -4 -8H4Q18 -7 19 0Z', { tint: 'iron', tone: 'b', gap: 1.5, hw: 0.8, w: 1.3 }); k.shape(P.rect(-1.8, -96, 3.6, 90), { tint: 'iron', tone: 'r', gap: 1.4, hw: 0.7, w: 1 }); k.shape(P.rect(-5, -102, 10, 7, 1), { tint: 'umber', w: 1 });
       k.shape('M-3.4 -102Q-8.4 -110 -7 -116Q-5 -122 0 -122Q5 -122 7 -116Q8.4 -110 3.4 -102Z', { tint: 'straw', w: 1.1 }); k.line('M-2 -103L-3 -112L0 -109L3 -112L2 -103', 0.8);
       for (const q of [-11, 0, 11]) k.line(`M${q * 0.5} -100Q${q * 1.25} -114 0 -128`, 1); k.line('M-10 -108Q0 -105 10 -108M-9.6 -118Q0 -115 9.6 -118', 0.9);
