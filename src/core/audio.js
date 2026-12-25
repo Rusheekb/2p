@@ -287,8 +287,8 @@
       top.curve = curve; top.connect(ctx.destination);
       const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.16;
       lim.connect(this.gain(0.5 * MAKEUP, top)); this.out = this.gain(this.loud('all'), lim);
-      /* The veil: what a shut door does to a band. */
-      this.veil = this.filter('lowpass', 19000, 0.4, this.out);
+      /* The veil: what a shut door does to a band. Some telephones run too slowly for 19000. */
+      this.clear = Math.min(19000, ctx.sampleRate / 2); this.veil = this.filter('lowpass', this.clear, 0.4, this.out);
       this.music_ = this.gain(this.loud('music'), this.veil); this.duck = this.gain(1, this.music_);
       this.sfx_ = this.gain(this.loud('sfx'), this.veil); this.props = this.gain(1, this.sfx_); this.hushed = this.gain(1, this.veil); this.house_ = this.gain(this.loud('sfx'), this.hushed);
       this.voice_ = this.gain(this.loud('voice'), this.out); this.wire = this.gain(this.loud('sfx'), this.out);
@@ -322,7 +322,7 @@
       if (on) { this.out.gain.setTargetAtTime(0, this.now, 0.012); setTimeout(() => { if (this.paused) c.suspend().catch(() => {}); }, 80); } else { c.resume().catch(() => {}); this.out.gain.setTargetAtTime(this.loud('all'), this.now, 0.03); }
     }
     /* A shut door, 0 to 1: the band, the effects and the House go behind it. Speech does not. */
-    muffle(v) { this.veiled = clamp(+v || 0, 0, 1); if (this.ready) this.veil.frequency.setTargetAtTime(this.veiled <= 0 ? 19000 : lerp(5200, 260, Math.pow(this.veiled, 0.6)), this.now, 0.1); }
+    muffle(v) { this.veiled = clamp(+v || 0, 0, 1); if (this.ready) this.veil.frequency.setTargetAtTime(this.veiled <= 0 ? this.clear : lerp(5200, 260, Math.pow(this.veiled, 0.6)), this.now, 0.1); }
 
     /* How empty the theatre is, 0 to 1. Three hundred coats soak up a good deal; empty seats give it all back. */
     hollow(v) { v = clamp(+v || 0, 0, 1); if (Math.abs(v - this.empty) < 0.01) return; this.empty = v; if (this.ready) for (const [n, full, bare] of this.wets) n.gain.setTargetAtTime(lerp(full, bare, v), this.now, 0.4); }

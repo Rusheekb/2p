@@ -275,6 +275,7 @@
         break;
       }
       for (const p of w.players) p.guise = null;
+      if (g.past) { const x = w.edie.cx; w.edie.place(w.gus.cx, w.edie.feet, w.edie.face); w.gus.place(x, w.gus.feet, w.gus.face); }
       this.gag = null; this.hush(); this.light.spotsTo = 0; this.light.darkTo = dark0; this.light.footTo = this.def.foot === undefined ? 1 : this.def.foot;
       this.marksAt = null; this.still(false); yield 8;
     }

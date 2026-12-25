@@ -218,10 +218,10 @@
       put(c, A, at.arm2[0], at.arm2[1], { turn: j.a2, sy: j.s2 });
       c.restore();
     }
-    /* where the front hand is, for holding strings and cards */
-    hand(p) {
-      const at = parts[this.who].at, a = this.j.a2, L = at.armLen * this.j.s2;
-      return { x: p.cx + p.face * (at.arm2[0] - Math.sin(a) * L), y: p.feet + at.arm2[1] + Math.cos(a) * L };
+    /* where the front hand is, for holding strings and cards; or the other one */
+    hand(p, back) {
+      const at = parts[this.who].at, a = back ? this.j.a1 : this.j.a2, from = back ? at.shoulder : at.arm2, L = at.armLen * (back ? 1 : this.j.s2);
+      return { x: p.cx + p.face * (from[0] - Math.sin(a) * L), y: p.feet + this.j.bob + from[1] + Math.cos(a) * L };
     }
   }
 

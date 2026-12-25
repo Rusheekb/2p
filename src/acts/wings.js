@@ -18,7 +18,7 @@
     near(d) { const w = d.world, m = G.util.clamp((w.edie.cx + w.gus.cx) / 2 + 30, 340, 620); return { k: 1.42, x: d.tea && d.tea.sit ? 536 : m, y: 326 }; },
     draw(view, d, dt) { if (G.artW) G.artW.draw(view, d, dt); },
     glass(view, d) { if (G.artW) G.artW.glass(view, d); },
-    after(view, d) { if (G.artW) G.artW.waiting(view, d); },
+    after(view, d) { if (G.artW) G.artW.waiting(view, d); view.missCue(d); },
   }, o));
   function* off(d, w, line) {
     d.exit = 0; d.fork(function* () { for (;;) { d.exit++; yield 1; } }); if (line) d.speak('cue', line, { at: { x: 812, y: 214 }, life: 190 }); d.sfx('call-boy');

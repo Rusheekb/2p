@@ -282,7 +282,7 @@
       const w = d.world;
       for (const part of ['line', 'tag']) for (const p of w.players) {
         const call = p.call, q = p.mate; if (!call || p.away || q.away) continue;
-        const a = this.pos(p), b = this.pos(q), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.puppet(p.id).hand({ cx: a.x, feet: a.y, face: this.facing(p) });
+        const a = this.pos(p), b = this.pos(q), face = this.facing(p), hand = p.shape ? { x: a.x, y: a.y - p.h * 0.6 } : this.puppet(p.id).hand({ cx: a.x, feet: a.y, face }, (b.x - a.x) * face < -16);          // to somebody behind them, from the other hand, and not across their own face
         const top = b.y - q.h - 3, low = part === 'line' ? clamp((hand.y - b.y) / 26, 0, 1) : 0, fly = call.state === 'fly' ? (call.t + this.a) / G.TIMES.FLY : 1;      // to somebody overhead it comes up from below, and not across the face
         G.props.string(this, p.id, hand.x, hand.y, b.x - (p.ground === q && p.shape ? q.w / 2 + 34 : 0), lerp(top, b.y - 3, low), call.word, { part, fly, fray: clamp(call.quiet / G.TIMES.QUIET, 0, 1), taut: clamp((call.on || 0) / 20, 0, 1), text: d.printed ? d.printed(call.word) : call.word });
       }

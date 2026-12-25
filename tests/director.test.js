@@ -39,3 +39,8 @@ test('the drummer waits for the last word, and the House for the drummer', () =>
     assert.ok(said && at.rimshot - said >= 24, name + ': drums on top of the line'); assert.equal(at.laugh - at.rimshot, G.CYMBAL); assert.ok(Math.abs(at.rimshot - said - G.beat(g.second)) < 2);
   }
 });
+test('a scene without a theatre that asks the prompter for a card shows it', () => {
+  const load = require('./load'); load('acts/wings'); load('acts/act8'); let n = 0;
+  for (const s of G.SCENES) if (s.bare && /^(w|interval|8\.[123])/.test(s.id)) { let seen = false; s.after({ missCue() { seen = true; } }, {}); assert.ok(seen, s.id); n++; }
+  assert.ok(n > 5, n + ' of them');
+});

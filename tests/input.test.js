@@ -34,3 +34,10 @@ test('a slider keeps its arrow keys, but Escape always gets through', () => {
   assert.ok(!press(i, 'ArrowLeft', { target }).stopped); press(i, 'Escape', { target }); assert.deepEqual(heard, ['Escape']);
 });
 test('letting go of the window lets go of every key', () => { const i = new G.Input(); press(i, 'Space'); i.read(); i.letGo(); assert.deepEqual(i.read(), [0, 0]); });
+test('in the menu the cross and the stick go up and down, and only a button presses', () => {
+  const i = new G.Input(), { J, B } = G.BTN, pad = { index: 0, connected: true, axes: [0, 0], buttons: [] }, heard = []; i.nav = { getGamepads: () => [pad] }; i.listeners.push((kind, e) => { if (kind === 'pad') heard.push([e.m, e.up]); });
+  const held = (...n) => { pad.buttons = []; for (const k of n) pad.buttons[k] = { pressed: true, value: 1 }; return i.read(); }, now = () => heard.splice(0);
+  held(1); held(); now();
+  assert.equal(held(12)[1], J, 'on the stage it jumps'); assert.deepEqual(now(), [[0, true]], 'up'); held(12, 0); assert.deepEqual(now(), [[J, false]], 'and a button all the same'); held(); held(13); assert.deepEqual(now(), [[B, false]], 'down'); held();
+  pad.axes = [0, -1]; assert.equal(i.read()[1], 0, 'the stick does not jump'); assert.deepEqual(now(), [[0, true]]); i.read(); assert.deepEqual(now(), [], 'once');
+});

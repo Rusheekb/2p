@@ -436,7 +436,7 @@
       c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 1.4; for (const [x0, x1] of [[S.x - 4, 470], [482, S.r + 4]]) { c.beginPath(); c.moveTo(x0, 150); c.quadraticCurveTo((x0 + x1) / 2, 166, x1, 150); c.stroke(); } c.restore();
       [[150, 0], [214, 2], [286, 1], [352, 3], [420, 2], [540, 1], [604, 3], [668, 0], [730, 2], [796, 1]].forEach(([x, n], i) => { const v = x < 476 ? (x - S.x) / 374 : (x - 482) / 382, y = 151 + Math.sin(v * Math.PI) * 7.6, f = Math.sin(r.t * (0.05 + Math.abs(wind) * 0.42) + i * 1.3) * (0.06 + Math.abs(wind) * 0.16); put(c, wash(n), x, y, { turn: -wind * 1.12 + f }); });
       /* and what is across the gangway */
-      if (!w.port) { c.save(); c.lineWidth = 2.4; c.strokeStyle = PAL.ink; c.setLineDash([4, 2.6]); c.beginPath(); c.moveTo(187, F - 50); c.quadraticCurveTo(226, F - 34, 265, F - 50); c.stroke(); c.restore(); put(c, pic('notyet', -34, -10, 68, 22, k => notice(k, 0, 0, 'NOT YET', 11, 'rose'), { seed: 398 }), 226, F - 38, { turn: Math.sin(r.t * 0.04) * 0.05 + wind * 0.2 }); }
+      if (!w.port) { c.save(); c.lineWidth = 2.4; c.strokeStyle = PAL.ink; c.setLineDash([4, 2.6]); c.beginPath(); c.moveTo(187, F - 50); c.quadraticCurveTo(226, F - 34, 265, F - 50); c.stroke(); c.restore(); const near = w.helm && w.helm.done; put(c, pic(near ? 'nearly' : 'notyet', -34, -10, 68, 22, k => notice(k, 0, 0, near ? 'NEARLY' : 'NOT YET', 11, near ? 'straw' : 'rose'), { seed: 398 }), 226, F - 38, { turn: Math.sin(r.t * 0.04) * 0.05 + wind * 0.2 }); }
       else put(c, gangplank(), 226, F - 30);
     },
   };

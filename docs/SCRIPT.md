@@ -256,16 +256,17 @@ At the end the sea is wound down, the posts go with it, and they walk to their m
 
 - When she is called up: G: Is that all of it? / E: You've ASKED me that.
 - Up again on the second post. E: I can't see you! / G: That's the idea! I can see YOU. … On the third. G: Which way? / E: TOWARDS!
+- If she has hopped on to the next post and left him in the dark. G: Where have you gone? / E: I went on ahead. / G: Lighthouses don't go on AHEAD. `[CALL: G]` *let go*, and then `[LEFT: E]` *go back*.
 - If she lands in the bath. E: Room for a small one? / G: It's a nice bath.
 
-**Gag: ship / so are you.** (Two ships. They pass. It is very quiet. Then somebody coughs.)
-Hints, until he is under way: *He can't paddle in the dark.* / *The light goes where she leans.* / *Gus: hold CALL. Edie: lean left, until the light is on the bath. Gus: paddle right, and stay in it.* Then: *Her light only goes so far.* / *In the dark, she can jump.* / *Gus: hold CALL and paddle where it's lit, then let go. Edie: jump to the next post. Gus: hold CALL again.* If she has gone too far ahead: *He's back there, in the dark.* / *A lighthouse ought to be somewhere near the ship.* / *Edie: jump back to the post nearest the bath. Then Gus: hold CALL and paddle right.*
+**Gag: ship / so are you.** (Two ships. They pass, and stay where they have got to, looking the other way. It is very quiet. Then somebody coughs.)
+Hints, until he is under way: *He can't paddle in the dark.* / *The light goes where she leans.* / *Gus: hold CALL. Edie: lean left, until the light is on the bath. Gus: paddle right, and stay in it.* Then: *Her light only goes so far.* / *In the dark, she can jump.* / *Gus: hold CALL and paddle where it's lit, then let go. Edie: jump to the next post. Gus: hold CALL again.* If she has gone too far ahead: *He's back there, in the dark.* / *A lighthouse ought to be somewhere near the ship.* / *Gus: let go of CALL. Edie: jump back to the post nearest the bath. Then Gus: hold CALL and paddle right.*
 
 ### 3.5 Blow
 A cardboard deck. In the wings a man cranks the wind machine; you can hear him wind up.
 *Tried:* gusts of `fx` 6 against them, 104 ticks on, 120 off, the crank heard for the last 60. (At 90 they could creep across without a word, and at 96 a tap of it was enough.) Shelter only from an ANVIL: `a = p.mate, d = a.cx − p.cx; a.shape === 'ANVIL' && (half === 1 ? d > 0 && d < a.w / 2 + 80 : Math.abs(d) < (a.w + p.w) / 2 + 26)`; and in a corner at either end. About 11 seconds and three gusts each way; never across if either is idle or nobody calls.
 First one short gust, for nothing, so that everybody knows. Then he waits until they have finished talking, or have set off without him.
-*Out, left to right, wind from the right: she has ANVIL. He is the windbreak; she hides behind him, and between gusts they run. At the far end is the ship's wheel* (x 698). *Both of them hold jump, and it turns; the ship comes about, and now the wind is from the left and the gangway is back where they started.*
+*Out, left to right, wind from the right: she has ANVIL. He is the windbreak; she hides behind him, and between gusts they run. At the far end is the ship's wheel* (x 698). *Both of them hold jump, and it turns; the ship comes about, and now the wind is from the left and the gangway is back where they started.* A board on its chain says NOT YET, and after this NEARLY.
 *Back, right to left: she lays her card down* `[BOW: E]` *and the next gust, a weak one, takes it to him. E: Catch. Now she is the anvil: one ounce, but it does not move. He only has to keep touching her, and flaps like a flag.* The card cannot be picked up on foot, and if she never lays it down the wind has it anyway.
 
 - G: Who's doing that? / E: That's Derek. He does the wind. / A VOICE IN THE HOUSE: That's my Derek. He does ALL the wind.

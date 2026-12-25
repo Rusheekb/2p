@@ -74,3 +74,14 @@ test('3.4 the third hint, word for word, and they get to the last joke', () => {
   assert.ok(r.done && /Which way\?.*TOWARDS!/.test(r.lines.join(' ')), r.lines.join(' '));
 });
 test('the last taxi of the evening can borrow the sea and the bath', () => { for (const k of ['Sea', 'Near', 'Bath', 'Nudge']) assert.equal(typeof (G.act3 || {})[k], 'function', k); });
+test('3.4 if she hops on ahead, they are told, and the right keys light', () => {
+  const on = [], said = []; let n = 0;
+  const eager = function* (me, w, d) { yield* K.wait(30); while (me.ground && me.cx < 262) yield R; yield R | J; while (!me.ground && !me.shape) yield K.toward(me, 430, 6) | J; while (!(d.lit.edie && d.lit.edie.note === 'go back')) yield 0; while (me.cx > 238 && me.ground) yield L; yield L | J; while (!me.ground) yield K.toward(me, 250, 6) | J; yield* pairs['3.4'].edie(me, w, d); };
+  const his = function* (me, w, d) { yield* K.wait(95); while (!(d.lit.gus && d.lit.gus.note === 'let go')) yield C | R; for (let i = 0; i < 400; i++) yield C | R; while (w.at !== 0 || !w.edie.ground) yield 0; yield* pairs['3.4'].gus(me, w, d); };
+  const r = go('3.4', eager, his, (t, d) => { n = t; for (const who of ['edie', 'gus']) if (d.lit[who]) { const s = who + ' ' + d.lit[who].note; if (on[on.length - 1] !== s) on.push(s); } for (const l of d.lines) if (!said.includes(l.text)) said.push(l.text); });
+  assert.ok(r.done, 'and they get home, at ' + n); assert.ok(on.includes('gus let go') && on.includes('edie go back'), on.join()); assert.ok(said.includes('I went on ahead.') && said.indexOf('I went on ahead.') < said.indexOf('I can’t see you!'), said.join(' | '));
+});
+test('3.4 two ships that have passed stay past each other', () => {
+  let at = null; const r = go('3.4', null, null, (t, d) => { if (d.gag && d.gag.state === 'done') at = [d.world.edie.cx, d.world.gus.cx]; });
+  assert.ok(Math.abs(r.w.edie.cx - at[1]) < 2 && Math.abs(r.w.gus.cx - at[0]) < 2, [at, r.w.edie.cx, r.w.gus.cx].join());
+});

@@ -1,5 +1,6 @@
 /* gags.js: the closing jokes. Each is one old joke or saying, sawn in half.
    `a` speaks first and turns the other into `one`; the other answers and turns them into `two`.
+   `past`: they go by each other, and stay where they got to.
    The pictures are in art/guises.js. */
 (function (G) {
   'use strict';
@@ -15,7 +16,7 @@
     jar: { a: 'edie', first: 'You’re a DOOR.', one: 'DOOR', second: 'You’re AJAR.', two: 'JAR' },
     fish: { a: 'edie', first: 'You’re a BIG FISH.', one: 'FISH', second: 'You’re a SMALL POND.', two: 'POND' },
     storm: { a: 'gus', first: 'You’re a STORM.', one: 'STORM', second: 'You’re a TEACUP.', two: 'TEACUP' },
-    ships: { a: 'gus', first: 'You’re a SHIP.', one: 'SHIP', second: 'So are YOU.', two: 'SHIP', quiet: true },
+    ships: { a: 'gus', first: 'You’re a SHIP.', one: 'SHIP', second: 'So are YOU.', two: 'SHIP', quiet: true, past: true },
     biscuit: { a: 'edie', first: 'You’re my CUP OF TEA.', one: 'MUG', second: 'You take the BISCUIT.', two: 'BISCUIT' },
     soup: { a: 'edie', first: 'You’re the SOUP.', one: 'TUREEN', second: 'You’re a FLY.', two: 'FLY' },
     kettle: { a: 'gus', first: 'You’re a KETTLE.', one: 'KETTLE', second: 'Says the POT.', two: 'POT' },

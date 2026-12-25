@@ -59,6 +59,7 @@ legend { font: 400 18px/1 "Ultra", Georgia, serif; padding: 0 10px 0 0; }
 #write .picks button { background: var(--shade); }
 #write button:hover, #write button:focus-visible { background: #ffe39a; }
 #write :focus-visible { outline-color: var(--crimson); }
+@media (max-height: 480px) { #write { top: 50%; width: min(580px, 97%); padding: 8px 16px 10px; } #write .ask { font-size: 18px; margin: 2px 0 7px; } #write .dim { margin: 0 0 7px; } #write .picks { gap: 5px; margin-top: 8px; } }
 
 #touch { flex: none; display: flex; justify-content: space-between; gap: 10px; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; touch-action: none; }
 .hand { display: flex; gap: 6px; flex: 1 1 0; min-width: 0; }

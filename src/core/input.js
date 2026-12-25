@@ -93,16 +93,18 @@
         if (b(13) || ay > 0.75) m |= B.B;
         if (b(1) || b(2) || b(3) || b(4) || b(5) || b(6) || b(7)) m |= B.C;
         const was = this.lastPads[pad.index] || { m: 0, start: false };
-        const start = !!b(9);
+        const start = !!b(9), up = b(12) || ay < -0.75, a = !!b(0);
         if (start && !was.start) this.tell('start', { pad: pad.index });
-        this.lastPads[pad.index] = { m, start };
+        this.lastPads[pad.index] = { m, start, up, a };
+        /* For the menu: there the cross only goes up and down, and a button presses. */
+        const hit = { m: m & ~was.m & ~B.J | (a && !was.a ? B.J : 0), up: up && !was.up }, news = hit.m || hit.up;
         let seat = this.pads.indexOf(pad.index);
         if (seat < 0 && m && !was.m && claim !== false) {
           seat = this.pads[1] === null ? 1 : this.pads[0] === null ? 0 : -1;
           if (seat >= 0) { this.pads[seat] = pad.index; this.tell('padjoin', { seat, pad: pad.index }); }
         }
-        if (seat >= 0) { raw[seat] |= m; if (m) this.used[seat] = 'pad'; if (m & ~was.m) this.tell('pad', { seat, m: m & ~was.m }); }
-        else if (claim === false && m & ~was.m) this.tell('pad', { seat, m: m & ~was.m });          // nobody's yet, but it can work the menu
+        if (seat >= 0) { raw[seat] |= m; if (m) this.used[seat] = 'pad'; if (news) this.tell('pad', { seat, m: hit.m, up: hit.up }); }
+        else if (claim === false && news) this.tell('pad', { seat, m: hit.m, up: hit.up });          // nobody's yet, but it can work the menu
       }
       return raw;
     }

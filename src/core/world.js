@@ -95,7 +95,7 @@
       p.dead = down && !p.call ? (p.dead || 0) + 1 : 0; if (!p.dead) p.lost = false;          // leaning on a key that is saying nothing; and whether it was saying something before
     }
     start(p, q) {
-      if (p.away || p.mute || p.flat) { p.lost = true; return; }
+      if (p.away || p.mute || p.flat) { p.lost = p.mute < 1e6; return; }
       if (this.instead) { this.emit(this.instead, { who: p.id, word: p.card }); return; }
       if (!p.card || (G.WORDS[p.card].mum && !this.tell)) { if (!(this.director && this.director.sheet)) this.emit('dots', { who: p.id }); return; }       // nothing to say, or not allowed to say it. (Putting a card away says nothing)
       const other = q.call;

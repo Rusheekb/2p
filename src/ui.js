@@ -11,6 +11,8 @@
       document.getElementById('menu').addEventListener('click', () => this.toggle());
       /* The second half of a double click is not an answer to whatever has come up under it. */
       this.panel.addEventListener('click', e => { if (e.detail > 1 && e.target.closest('button')) { e.preventDefault(); e.stopPropagation(); } }, true);
+      /* On the card for writing, the arrows go to the words that lie ready. */
+      document.getElementById('write').addEventListener('keydown', e => { const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.code]; if (!by || e.target === this.writing && /Left|Right/.test(e.code)) return; e.preventDefault(); this.walk(by, e.currentTarget); });
       this.touch(); this.rest();
     }
     /* Nobody has moved the mouse for a while: the arrow and the menu button get out of the way of the picture. */
@@ -18,8 +20,22 @@
       let t = 0; const wake = () => { document.body.classList.remove('resting'); clearTimeout(t); t = setTimeout(() => { if (!this.open && !this.writing && this.game.d.index > 0) document.body.classList.add('resting'); }, 3500); };
       for (const k of ['pointermove', 'pointerdown', 'focusin']) window.addEventListener(k, wake, { passive: true }); wake();
     }
-    toggle(on) { G.input.capture = null; this.open = on === undefined ? !this.open : on; this.root.hidden = !this.open; for (const id of ['house', 'touch']) document.getElementById(id).inert = this.open; document.getElementById('menu').setAttribute('aria-expanded', this.open); this.game.pause(this.open); if (this.open) this.main(); else { G.input.letGo(); (this.writing || document.getElementById('stage')).focus(); } }
-    show(title, ...kids) { G.input.capture = null; this.panel.replaceChildren(el('h2', {}, title), ...kids.flat()); const f = this.panel.querySelector('button, input, select'); if (f) f.focus(); this.root.scrollTop = 0; }
+    toggle(on) { G.input.capture = null; this.page = null; this.open = on === undefined ? !this.open : on; this.root.hidden = !this.open; for (const id of ['house', 'touch']) document.getElementById(id).inert = this.open; document.getElementById('menu').setAttribute('aria-expanded', this.open); this.game.pause(this.open); if (this.open) this.main(); else { G.input.letGo(); (this.writing || document.getElementById('stage')).focus(); } }
+    /* The same page again, with something changed on it, stays where it was. */
+    show(title, ...kids) {
+      const same = this.page === title, top = same ? this.root.scrollTop : 0, i = same ? this.list().indexOf(document.activeElement) : 0; this.page = title; G.input.capture = null;
+      this.panel.replaceChildren(el('h2', {}, title), ...kids.flat()); const l = this.list(), f = l[i] || l[0]; if (f) f.focus({ preventScroll: same }); this.root.scrollTop = top;
+    }
+    list(home) { return [...(home || this.panel).querySelectorAll('button:not([disabled]), input, select')]; }
+    /* On to the next button, or back to the one before; round and round. */
+    walk(by, home) { const l = this.list(home), i = l.indexOf(document.activeElement), n = l[i < 0 ? (by > 0 ? 0 : l.length - 1) : (i + by + l.length) % l.length]; if (n) n.focus(); }
+    /* Left and right on something that has a value change it. */
+    turn(by) {
+      const a = document.activeElement; if (!a) return false;
+      if (a.type === 'range') { a.value = +a.value + by * 10; a.dispatchEvent(new Event('input')); return true; }
+      if (a.tagName === 'SELECT') { a.selectedIndex = (a.selectedIndex + by + a.options.length) % a.options.length; a.dispatchEvent(new Event('change')); return true; }
+      return false;
+    }
     main() {
       const g = this.game, d = g.d, def = d.def || {};
       this.show('The stage door',
@@ -69,18 +85,16 @@
     /* While the door is open the arrow keys and WASD walk the buttons. */
     key(e, down) {
       this.held = this.held || new Set(); if (down) this.held.add(e.code); else this.held.delete(e.code);
-      if (!down || !this.open || G.input.capture) return;
+      if (!down || !this.open || G.input.capture || e.defaultPrevented) return;          // a key that has just been given a new job does not walk about as well
       const four = document.getElementById('check'); if (four && [...four.children].filter(k => this.held.has(k.dataset.code)).length > 1) { e.preventDefault(); document.activeElement.blur(); return; }          // trying the four keys presses nothing else
-      const list = [...this.panel.querySelectorAll('button:not([disabled]), input, select')], i = list.indexOf(document.activeElement), t = document.activeElement && document.activeElement.tagName, typing = t === 'INPUT' || t === 'SELECT';
+      const list = this.list(), i = list.indexOf(document.activeElement), by = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 }[e.code], side = { ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 }[e.code];
       if (e.code === 'Tab') { if (e.shiftKey ? i <= 0 : i === list.length - 1) { e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus(); } return; }          // round and round, not out of the door
-      if (e.code === 'ArrowDown' || e.code === 'KeyS') { if (t === 'SELECT') return; e.preventDefault(); (list[i + 1] || list[0]).focus(); } else if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (t === 'SELECT') return; e.preventDefault(); (list[i - 1] || list[list.length - 1]).focus(); } else if (e.code === 'Space' && !typing) { /* the browser presses the button */ }
+      if (by) { e.preventDefault(); this.walk(by); } else if (side && this.turn(side)) e.preventDefault();
     }
     /* And a gamepad can do the same. */
-    pad(m) {
-      const B = G.BTN, home = this.open ? this.panel : document.getElementById('write'), list = [...home.querySelectorAll('button:not([disabled]), input, select')], a = document.activeElement, i = list.indexOf(a), go = by => { const n = list[(i + by + list.length) % list.length]; if (n) n.focus(); };
-      if (a && a.type === 'range' && m & (B.L | B.R)) { a.value = +a.value + (m & B.R ? 10 : -10); a.dispatchEvent(new Event('input')); return; }
-      if (a && a.tagName === 'SELECT' && m & (B.L | B.R)) { a.selectedIndex = (a.selectedIndex + (m & B.R ? 1 : -1) + a.options.length) % a.options.length; a.dispatchEvent(new Event('change')); return; }
-      if (m & (B.B | B.R)) go(1); else if (m & B.L) go(-1); else if (m & (B.C | B.J) && i >= 0 && a.type !== 'text') a.click();
+    pad(m, up) {
+      const B = G.BTN, home = this.open ? this.panel : document.getElementById('write'), a = document.activeElement;
+      if (up) this.walk(-1, home); else if (m & (B.L | B.R)) { const by = m & B.R ? 1 : -1; if (!this.turn(by)) this.walk(by, home); } else if (m & B.B) this.walk(1, home); else if (m & (B.C | B.J) && home.contains(a) && a.type !== 'text') a.click();
     }
     touch() {
       const box = document.getElementById('touch'); let on = false;

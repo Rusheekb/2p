@@ -13,7 +13,7 @@
       G.input.load(this.saved.keys); G.input.attach(window);
       this.ui = new G.UI(this); this.apply();
       G.input.listeners.push((kind, e) => this.heard(kind, e));
-      window.addEventListener('keydown', e => { if (!this.ui.writing) this.ui.key(e, true); }); window.addEventListener('keyup', e => this.ui.key(e, false));
+      window.addEventListener('keydown', e => { if (!this.ui.writing || this.ui.open) this.ui.key(e, true); }); window.addEventListener('keyup', e => this.ui.key(e, false));
       this.canvas.addEventListener('pointerdown', () => { G.audio.start(); this.canvas.focus(); });
       this.wide = innerWidth; window.addEventListener('resize', () => { if (Math.abs(innerWidth - this.wide) > 80) { this.wide = innerWidth; this.pace = null; this.view.fine = 1; } this.size(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { G.audio.pause(true); } else { this.then = 0; G.audio.pause(this.paused); } });
       if (globalThis.ResizeObserver) new ResizeObserver(() => this.size()).observe(document.getElementById('house'));        // the touch buttons take some of the room
@@ -46,7 +46,7 @@
         if (ui.writing && !ui.open && !ui.pen) return ui.early(e);
         if (ui.writing && !ui.open && !document.getElementById('write').contains(document.activeElement)) ui.writing.focus(); return ui.open || ui.writing ? 'page' : false; }
       if (kind === 'start') { this.ui.toggle(); return true; }
-      if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m); }
+      if (kind === 'pad') { G.audio.start(); if (this.ui.open || this.ui.writing) this.ui.pad(e.m, e.up); }
       if (kind === 'padlost' && !this.ui.open) this.ui.toggle(true);
       return false;
     }

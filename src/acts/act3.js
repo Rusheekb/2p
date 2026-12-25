@@ -300,20 +300,26 @@
       const help = () => d.hint('Her light only goes so far.', 'In the dark, she can jump.', 'Gus: hold CALL and paddle where it’s lit, then let go. Edie: jump to the next post. Gus: hold CALL again.');
       d.hint('He can’t paddle in the dark.', 'The light goes where she leans.', 'Gus: hold CALL. Edie: lean left, until the light is on the bath. Gus: paddle right, and stay in it.');
       yield () => E.shape;
-      d.dim(); key.show('LR', 'paddle'); d.glow('edie', 'LR', 'lean the light'); let rowed = 0, best = 0, lost = 0, said = 0;
+      let rowed = 0, best = 0, lost = 0, said = 0, alone = false, lit = '';
+      /* Which keys are of any use now. Left behind in the dark, he can only let go of her, and she can only come back. */
+      const keys = () => {
+        const now = w.behind ? (lost < 45 ? '' : E.shape ? 'let go' : 'go back') : rowed > 59 ? '' : E.shape ? 'paddle' : 'hold'; if (now === lit) return; lit = now; d.dim(); key.show(now === 'paddle' ? 'LR' : null, now);
+        if (now === 'paddle') d.glow('edie', 'LR', 'lean the light'); else if (now === 'go back') d.glow('edie', 'L', now); else if (now) d.glow('gus', 'C', now);
+      };
       const patter = () => {                                                  // she is up there again, and nobody is talking
         if (!E.shape || talking(d)) return;
+        if (w.behind) { if (!alone && lost > 30) { alone = true; d.chat([['gus', 'Where have you gone?', keel(tub)], ['edie', 'I went on ahead.'], ['gus', 'Lighthouses don’t go on AHEAD.', keel(tub)]]); } return; }
         if (!said && w.at > 0) { said = 1; d.chat([['edie', 'I can’t see you!'], ['gus', 'That’s the idea! I can see YOU.', keel(tub)]]); }
         else if (said === 1 && w.at > 1) { said = 2; d.chat([['gus', 'Which way?', keel(tub)], ['edie', 'TOWARDS!', { mood: 'shout' }]]); }
       };
       yield () => {
         patter();
-        if (Math.abs(tub.vx) > 0.8 && ++rowed === 60) { d.dim(); key.show(null); help(); }
+        if (Math.abs(tub.vx) > 0.8 && ++rowed === 60) help();
         const i = w.posts.indexOf(E.ground), was = !!w.behind; if (i >= 0) w.at = i; w.behind = tub.x < POSTS[w.at] - 240;
-        if (w.behind && !was) d.hint('He’s back there, in the dark.', 'A lighthouse ought to be somewhere near the ship.', 'Edie: jump back to the post nearest the bath. Then Gus: hold CALL and paddle right.');
+        if (w.behind && !was) d.hint('He’s back there, in the dark.', 'A lighthouse ought to be somewhere near the ship.', 'Gus: let go of CALL. Edie: jump back to the post nearest the bath. Then Gus: hold CALL and paddle right.');
         else if (was !== w.behind || !w.behind && i > best) help();
         best = Math.max(best, i);
-        if (w.behind) { if (++lost === 150) d.glow('edie', 'L', 'go back'); } else { if (lost >= 150) d.glow('edie', rowed < 60 ? 'LR' : null, 'lean the light'); lost = 0; }
+        lost = w.behind ? lost + 1 : 0; keys();
         return tub.x > 770;
       };
       /* home; and somebody winds the sea in */

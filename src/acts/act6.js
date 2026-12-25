@@ -121,7 +121,7 @@
       d.hint('Her hand’s up his back.', 'Edie: hold CALL, and work him.', 'Edie: hold CALL and tap jump. Left and right turn his head.');
       yield () => {
         left--; if (!U.shape && left % 200 === 0) { d.speak('gus', 'Call me a…', { life: 80, mood: 'sad' }); giggle(0.3); }
-        if (!U.shape && !d.lit.edie) d.glow('edie', 'C', 'hold'); else if (U.shape && last < 2 && !(d.lit.edie && d.lit.edie.key === 'J')) d.glow('edie', 'J', 'his mouth'); else if (U.shape && last > 1 && d.lit.edie) d.dim();
+        if (!U.shape && !(d.lit.edie && d.lit.edie.key === 'C')) d.glow('edie', 'C', 'hold'); else if (U.shape && last < 2 && !(d.lit.edie && d.lit.edie.key === 'J')) d.glow('edie', 'J', 'his mouth'); else if (U.shape && last > 1 && d.lit.edie) d.dim();
         return last >= 6 || left <= 0;
       };
 
