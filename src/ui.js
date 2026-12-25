@@ -100,10 +100,16 @@
     touch() {
       const box = document.getElementById('touch'); let on = false;
       window.addEventListener('touchstart', () => { if (on) return; on = true; box.hidden = false; document.body.classList.add('touching'); G.input.used = ['touch', 'touch']; this.game.size(); }, { passive: true });
+      const press = (b, v) => { const seat = +b.dataset.seat, bit = G.BTN[b.dataset.act]; if (v) { G.input.touch[seat] |= bit; G.audio.start(); } else G.input.touch[seat] &= ~bit; b.classList.toggle('on', v); };
       for (const b of box.querySelectorAll('button')) {
-        const seat = +b.dataset.seat, bit = G.BTN[b.dataset.act];
-        const set = v => e => { e.preventDefault(); if (v) { G.input.touch[seat] |= bit; G.audio.start(); } else G.input.touch[seat] &= ~bit; b.classList.toggle('on', v); };
-        b.addEventListener('pointerdown', e => { set(true)(e); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, set(false)); b.addEventListener('contextmenu', e => e.preventDefault());
+        const set = v => e => { e.preventDefault(); press(b, v); };
+        b.addEventListener('pointerdown', e => { set(true)(e); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } });
+        /* Nobody lifts a thumb to turn round. If it slides on to another button of the same person, that one is pressed and this one is not. */
+        b.addEventListener('pointermove', e => {
+          if (!b.hasPointerCapture(e.pointerId)) return; const at = document.elementFromPoint(e.clientX, e.clientY), n = at && at.closest('#touch button'); if (!n || n === b || n.dataset.seat !== b.dataset.seat) return;
+          try { n.setPointerCapture(e.pointerId); } catch (x) { return; } press(b, false); press(n, true);
+        });
+        for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, set(false)); b.addEventListener('contextmenu', e => e.preventDefault());
       }
     }
     /* A line of writing, for the cards that ask for one. Returns nothing: calls back with the text. */

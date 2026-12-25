@@ -10,10 +10,11 @@ test('8.2: two people who ring at the same time are never quite at the same time
   }
 });
 test('8.1: whoever simply walks home stops at the lamp, and nobody stands in front of anybody', () => {
-  let seen = 0; const walk = way => function* (me, w, d) { for (;;) { const k = d.lit[me.id]; if (k && k.key === 'B' && !me.still) yield* K.tap(K.B); yield d.way.part ? way : L; } };
+  let seen = 0, last = 999; const walk = way => function* (me, w, d) { for (;;) { const k = d.lit[me.id]; if (k && k.key === 'B' && !me.still) yield* K.tap(K.B); yield d.way.part ? way : L; } };
   const r = play('8.1', { memo: pairs.memo, edie: walk(L), gus: walk(R) }, { limit: 60 * 90, watch(t, d, w) {
+    if (!w.edie.away) last = w.edie.x + w.edie.w;
     if (!d.lines.some(l => /What train|Nice hat/.test(l.text))) return; seen++; const [e, u] = [w.edie.cx, w.gus.cx];
     assert.ok(Math.abs((e + u) / 2 - G.act8.CORNER) < 40 && Math.abs(e - u) > 40, `they say goodbye at ${Math.round(e)} and ${Math.round(u)}`);
   } });
-  assert.ok(seen > 60 && r.done, 'and they do get home');
+  assert.ok(seen > 60 && r.done, 'and they do get home'); assert.ok(last < 0, 'she does not go out like a lamp in the middle of the pavement: ' + last);
 });

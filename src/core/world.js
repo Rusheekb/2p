@@ -41,8 +41,7 @@
     /* A floor with holes in it: floor(424, [[96, 300], [380, 864]]) */
     floor(y, spans, o) { return spans.map(([a, b]) => this.solid(a, y, b - a, Math.max(40, G.STAGE.H - y), Object.assign({ skin: 'stage' }, o))); }
     walls(o) {
-      this.solid(this.left - 40, -600, 40, 1400, Object.assign({ skin: 'none' }, o));
-      this.solid(this.right, -600, 40, 1400, Object.assign({ skin: 'none' }, o));
+      return [this.left - 40, this.right].map(x => this.solid(x, -600, 40, 1400, Object.assign({ skin: 'none' }, o)));
     }
     add(thing) { thing.world = this; this.things.push(thing); if (thing.enter) thing.enter(this); return thing; }
     remove(t) { t.gone = true; }

@@ -31,7 +31,7 @@
     id: '8.1', act: 8, title: 'Stage Door', bare: true, cards: false, music: 'town',
     bill: { title: 'The Eleven O’Clock Number', sub: 'It has been on the programme all night.' },
     build(w, d) {
-      w.left = 20; w.right = END - 20; w.floor(F, [[0, END]]); w.walls(); w.edie.place(1296, F, -1); w.gus.place(1354, F, -1);
+      w.left = 20; w.right = END - 20; w.floor(F, [[-120, END]]); [w.edge] = w.walls(); w.edie.place(1296, F, -1); w.gus.place(1354, F, -1);
       for (const [x, n] of [[1010, 96], [664, 74], [470, 110]]) w.add(new Puddle({ x, w: n }));
       d.way = { t: 0, open: 0, rain: 0, rainTo: 0, ticket: 0, hat: 0, part: false, cab: 0, lamps: 0, gone: { edie: false, gus: false }, look: { edie: 0, gus: 0 } };
     },
@@ -79,12 +79,12 @@
       yield* d.talk([['gus', 'Nice hat.'], ['edie', 'Same hat.'], 44, ['gus', 'Ring me.'], ['edie', 'When?'], ['gus', 'You know when.'], 16]);
 
       /* They live in opposite directions. Who looks back is up to them. */
-      s.part = true; E.still = U.still = false; d.glow('edie', 'L', 'home'); d.glow('gus', 'R', 'home'); d.hint('Somebody has to go first.', 'Edie lives that way ←, and Gus lives that way →.', 'Edie: walk left, out of the picture. Gus: walk right, to his taxi.'); let idle = 0, said = false;
+      s.part = true; w.edge.only = 'gus'; E.still = U.still = false; d.glow('edie', 'L', 'home'); d.glow('gus', 'R', 'home'); d.hint('Somebody has to go first.', 'Edie lives that way ←, and Gus lives that way →.', 'Edie: walk left, out of the picture. Gus: walk right, to his taxi.'); let idle = 0, said = false;
       yield () => {
         const seen = {};
         for (const p of w.players) {
           if (s.gone[p.id]) continue; const far = (p.cx - CORNER) * OUT[p.id];
-          if (p.id === 'edie' ? p.cx < 48 : p.cx > CAB - 26) { s.gone[p.id] = true; p.away = 1e9; p.vx = 0; d.lit[p.id] = null; if (p.id === 'gus') { s.lamps = 1; d.sfx('door'); } continue; }
+          if (p.id === 'edie' ? p.cx < -24 : p.cx > CAB - 26) { s.gone[p.id] = true; p.away = 1e9; p.vx = 0; d.lit[p.id] = null; if (p.id === 'gus') { s.lamps = 1; d.sfx('door'); } continue; }
           if (d.lit[p.id] && far > 60) d.lit[p.id] = null;
           seen[p.id] = p.ground && far > 80 && p.face === -OUT[p.id];
           if (seen[p.id] && !s.look[p.id]) { s.look[p.id] = d.tick; d.memo.looked = d.memo.looked || p.id; }
