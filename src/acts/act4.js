@@ -169,7 +169,7 @@
     turn(n) { this.span = this.turning = n; this.from = this.phi; this.peek++; this.hat = { from: this.cook, t: 0, slow: n > 70 }; this.cook = this.cook === 'edie' ? 'gus' : 'edie'; for (const t of this.tables) t.guest = null; this.gust.on = false; this.gust.rest = 0; this.world.director.emit('turntable', {}); }
     go(w) {
       this.turning--; const u = 1 - this.turning / this.span; this.phi = this.from + Math.PI * smooth(u);
-      const s = Math.cos(this.phi) >= 0 ? 1 : -1; if (s !== this.side) { this.side = s; for (const p of w.players) p.card = null; }
+      const s = G.util.cos(this.phi) >= 0 ? 1 : -1; if (s !== this.side) { this.side = s; for (const p of w.players) p.card = null; }
       if (this.span > 70 && this.turning === this.span - 42) w.emit('turntable', {});
       if (!this.turning) { this.phi = this.side > 0 ? 0 : Math.PI; w.emit('jolt', { size: 3 }); w.emit('clunk', { x: 480 }); for (const x of [150, 330, 480, 640, 820]) w.emit('puff', { x, y: F, n: 3 }); }
     }

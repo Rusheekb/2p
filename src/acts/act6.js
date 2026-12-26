@@ -20,7 +20,7 @@
       if (w.show) w.show.t++; if (w.box) { w.box.t++; if (w.box.lost && !w.box.lostT) w.box.lostT = w.box.t; }
       if (on !== !!this.on) { this.on = on; if (!this.keep) e.still = on; e.mayCall = true; if (on && Math.abs(g.cx - CHAIR) < 44) { g.x = CHAIR - g.w / 2; g.face = -1; } }
       if (this.flap > 0) this.flap--;
-      this.jaw = approach(this.jaw, on && this.flap > 0 ? 0.5 + 0.5 * Math.sin(this.flap * 0.62) : 0, 0.34);
+      this.jaw = approach(this.jaw, on && this.flap > 0 ? 0.5 + 0.5 * G.util.sin(this.flap * 0.62) : 0, 0.34);
       if (!on) { this.turn = approach(this.turn, 0, 0.1); return; }
       this.held++; this.turn = approach(this.turn, (d.held('edie', R) ? 1 : 0) - (d.held('edie', L) ? 1 : 0), 0.12);
       if (d.hit('edie', J) && this.flap < 16) {

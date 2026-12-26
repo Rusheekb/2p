@@ -104,7 +104,7 @@
   class Sign {
     constructor(o) { Object.assign(this, { x: 480, y: 170, text: '', t: 0, stay: 190, layer: 'top' }, o); }
     step() { if (++this.t > this.stay + 40) this.gone = true; }
-    get drop() { const t = this.t; if (t < 34) { const u = t / 34; return 1 - Math.pow(1 - u, 2) * Math.cos(u * 9); } return t > this.stay ? 1 - Math.pow((t - this.stay) / 40, 2) : 1; }
+    get drop() { const t = this.t; if (t < 34) { const u = 1 - t / 34; return 1 - u * u * G.util.cos((1 - u) * 9); } const v = Math.max(0, t - this.stay) / 40; return 1 - v * v; }
     draw(r) { if (G.props) G.props.sign(r, this); }
   }
 

@@ -228,7 +228,7 @@
     }
 
     /* ---- marks ---- */
-    marks(ex, gx, ey, gy) { this.marksAt = { edie: { x: ex, y: ey || S.floor }, gus: { x: gx, y: gy || S.floor }, t: 0 }; }
+    marks(ex, gx, ey, gy) { this.marksAt = { edie: { x: ex, y: ey || S.floor }, gus: { x: gx, y: gy || S.floor } }; }
     ready(who) { const p = this.world[who], m = this.marksAt[who]; return !p.away && !p.shape && p.ground && Math.abs(p.cx - m.x) < 20 && Math.abs(p.feet - m.y) < 5; }
     /* Whoever is walking up to a cross is looking at the cross, and not at the hole behind it. */
     *onMarks() {

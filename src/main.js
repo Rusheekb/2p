@@ -4,6 +4,7 @@
   const KEY = 'call-me-a-taxi/1', TICK = 1000 / 60;
   if (!G.audio) G.audio = new Proxy({}, { get: () => () => {} });      // the band has not turned up
   const quiet = globalThis.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const copy = o => JSON.parse(JSON.stringify(o));
   const usual = () => ({ v: 1, far: 0, evening: null, keys: null, set: { vol: { all: 0.9, music: 0.7, sfx: 0.85, voice: 0.85 }, text: 1, calm: !!quiet, hints: 1, linger: [0, 0] } });
 
   class Game {
@@ -62,7 +63,7 @@
         if (def.act !== act) return;
         const l = G.ink.wanted(() => {
           const v = Object.create(this.view); v.c = spare.getContext('2d'); v.fx = []; v.K = 0.001; v.pup = { edie: new G.people.Puppet('edie'), gus: new G.people.Puppet('gus') };
-          const w = new G.World({ seed: 3 }), k = Object.assign(Object.create(Object.getPrototypeOf(d)), d, { world: w, events: [], emit() {}, def, set: def.set || d.set, change: null, lines: [], sheet: null, lit: { edie: null, gus: null }, curtain: 1 });
+          const w = new G.World({ seed: 3 }), k = Object.assign(Object.create(Object.getPrototypeOf(d)), d, { world: w, events: [], emit() {}, def, set: def.set || d.set, change: null, lines: [], jobs: [], cued: new Set(), memo: copy(d.memo), house: copy(d.house), tele: null, sheet: null, lit: { edie: null, gus: null }, curtain: 1 });          // copies: a rehearsal changes nothing in the real evening
           w.director = k; if (def.young) w.young7(true); def.build(w, k); for (const s of w.solids) if (s.glow) s.lit = 9; w.step(0, 0);
           v.d = k; v.world = w; try { v.draw(k, 1, 1); if (G.rehearse) for (const m of String(def.play).matchAll(/closing\('(\w+)'/g)) G.rehearse(v.c, m[1]); } catch (e) { /* made on the night instead */ }
           const said = String(def.play); for (const word in G.WORDS) if (w.edie.card === word || w.gus.card === word || (def.words || []).includes(word) || said.includes(`'${word}'`)) for (const p of w.players) G.portrait(v.c, word, p.id, 0, 0, 1, 0);

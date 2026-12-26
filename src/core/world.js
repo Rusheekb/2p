@@ -2,7 +2,7 @@
    The world never draws and never makes a sound. It reports what happened in `events`. */
 (function (G) {
   'use strict';
-  const { clamp, Rng } = G.util;
+  const { clamp, hypot, atan2, Rng } = G.util;
   const { Solid, Line, free, moveSolid, crosses } = G.phys;
   const { C } = G.BTN;
 
@@ -161,9 +161,9 @@
     /* Is this point in the light? Straight down is an angle of nought; right is positive. */
     sees(x, y) {
       for (const b of this.beams) {
-        const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy);
+        const dx = x - b.x, dy = y - b.y, d = hypot(dx, dy);
         if (d < b.glow) return true;
-        if (b.reach && d < b.reach && Math.abs(Math.atan2(dx, dy) - b.a) < b.half) return true;
+        if (b.reach && d < b.reach && Math.abs(atan2(dx, dy) - b.a) < b.half) return true;
       }
       return false;
     }

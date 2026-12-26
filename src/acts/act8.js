@@ -181,7 +181,7 @@
     /* A day goes by. On the third of these the clock stops half-way, as if thinking. */
     *night(d, s, text, think) {
       caption(s, text); yield text.length > 24 ? 84 : 56; const len = 110;
-      for (let i = 1; i <= len; i++) { const u = ease.inOut(i / len); s.clock = HOUR + 1440 * u; s.day = Math.sin(Math.PI * u); if (think && i === len / 2) { d.sfx('tick'); yield 180; d.sfx('tick'); } yield 1; }
+      for (let i = 1; i <= len; i++) { const u = ease.inOut(i / len); s.clock = HOUR + 1440 * u; s.day = G.util.sin(Math.PI * u); if (think && i === len / 2) { d.sfx('tick'); yield 180; d.sfx('tick'); } yield 1; }
       s.clock = HOUR; s.day = 0; d.sfx('strike', { n: 2, gap: 0.62 }); yield 24; s.cap = '';
     },
     /* A third window, between their two. */

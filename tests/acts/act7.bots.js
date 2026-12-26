@@ -20,7 +20,7 @@ function* between(me, w, d) {
 }
 
 /* hold the word; if it was dropped, let go and say it again */
-const say = me => { const k = me.saying = me.saying || { n: 20 }; if (me.call) { k.n = 20; return C; } return ++k.n % 40 >= 20 ? C : 0; };
+const mind = new WeakMap(), say = me => { if (!mind.has(me)) mind.set(me, { n: 20 }); const k = mind.get(me); if (me.call) { k.n = 20; return C; } return ++k.n % 40 >= 20 ? C : 0; };
 /* she has come off, and has to get back on his hat */
 const off = (me, w) => !me.away && !w.gus.away && !!me.ground && me.ground !== w.gus && !me.shape;
 function* climb(me, w) { yield* K.until(() => !w.gus.shape || me.away, 0); if (!me.away && !w.gus.away) yield* K.mount(me, w, w.gus); }

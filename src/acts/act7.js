@@ -2,7 +2,7 @@
    An empty theatre, one bulb, and two people with nothing left but what they never said. */
 (function (G) {
   'use strict';
-  const { C } = G.BTN, { approach, clamp, lerp } = G.util, F = G.STAGE.floor;
+  const { C } = G.BTN, { approach, clamp, lerp, sin, pow } = G.util, F = G.STAGE.floor;
   const both = (w, f) => w.players.every(p => !p.away && p.ground && f(p));
 
   /* What is under this point? */
@@ -16,7 +16,7 @@
       if (this.held) { const p = w[this.held], up = clamp((this.t - this.from) / 26, 0, 1); this.x = lerp(this.x, p.cx + p.face * 22, 0.2); this.y = lerp(this.y, p.y + 20 + (1 - up) * 50, 0.2); this.turn = lerp(this.turn, 0, 0.1); return; }
       if (this.rest) return;
       if (this.t < 9) { this.x += this.vx * Math.min(1, this.stop / 52); this.y -= 0.4; return; }
-      if (this.t < 34) { this.vx *= 0.7; this.x += this.vx; this.turn = Math.sin(this.t * 0.9) * 0.08; return; }
+      if (this.t < 34) { this.vx *= 0.7; this.x += this.vx; this.turn = sin(this.t * 0.9) * 0.08; return; }
       this.vy += 0.42; this.y += this.vy; this.turn += this.spin; const to = under(w, this.x, this.y - this.vy) - 6;
       if (this.y >= to) { this.y = to; if (this.vy > 2.4) { w.emit('sfx', { name: 'clack', n: this.vy, who: this.who }); this.vy *= -0.28; this.spin *= -0.5; } else { this.rest = true; this.turn = Math.round(this.turn / Math.PI) * Math.PI + 0.04; if (this.y > G.STAGE.H) this.gone = true; } }
     }
@@ -207,7 +207,7 @@
   G.word('FLYING', Object.assign({}, G.WORDS.FLYING, { mum: true, how: 'soar', does: '', tint: 'wine', gus: { w: 40, h: 88, g: 0.6, max: 13, weight: 1, wind: 0 }, edie: { w: 22, h: 52, g: 0.6, max: 13, weight: 1, wind: 0 } }));
   G.Player.prototype.soar = function () {
     this.vx = approach(this.vx, 0, 0.1); const w = this.world;
-    if (w.soar) { this.ground = null; this.vy = approach(this.vy, clamp((F - w.soar + Math.sin(w.tick * 0.05) * 7 - this.feet) * 0.05, -1.7, 1.7), 0.09); } else this.fallBy(0.6, 13);
+    if (w.soar) { this.ground = null; this.vy = approach(this.vy, clamp((F - w.soar + sin(w.tick * 0.05) * 7 - this.feet) * 0.05, -1.7, 1.7), 0.09); } else this.fallBy(0.6, 13);
   };
   G.scene({
     id: '7.4', act: 7, title: 'The Word', set: 'pit', board: ' ', music: null, cut: true, keysAt: { edie: { x: 540, y: 350 }, gus: { x: 704, y: 306 } }, penny: 1, empty: 1, stays: 'hatman', dark: 0.8, foot: 0,
@@ -230,7 +230,7 @@
       d.sfx('colour'); const fl = d.flood = [{ x: E.cx, y: E.cy, r: 0 }]; for (let i = 0; i < 40; i++) { fl[0].r = 52 * G.util.ease.out(i / 40); yield 1; }
       for (let i = 1; i <= 8; i++) { const u = i / 8; fl.push({ x: lerp(E.cx + 10, U.cx, u), y: lerp(E.cy - 8, U.y - 6, u), r: 0 }); for (let q = 0; q < 4; q++) { for (const f of fl.slice(1)) f.r = Math.min(24, f.r + 5); yield 1; } }
       const him = { x: U.cx, y: U.cy, r: 0 }; fl.push(him); for (let i = 0; i < 26; i++) { him.r = 84 * G.util.ease.out(i / 26); him.y = U.cy; yield 1; } yield 26;
-      d.band('finish', { level: 0.6 }); d.light.footTo = 1; d.light.darkTo = 0; for (let i = 0; i < 130; i++) { him.r = 84 + 900 * Math.pow(i / 130, 1.7); yield 1; }
+      d.band('finish', { level: 0.6 }); d.light.footTo = 1; d.light.darkTo = 0; for (let i = 0; i < 130; i++) { him.r = 84 + 900 * pow(i / 130, 1.7); yield 1; }
       d.light.penny = d.light.pennyTo = 0; d.flood = null; d.clap(0.06); yield 40;
       yield* d.say('gus', 'I was going to say that.', { mood: 'glad' }); yield 30; w.soar = 1; yield 40;
     },

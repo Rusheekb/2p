@@ -1,7 +1,7 @@
 /* act3.js: The Good Ship Perhaps. A sea on rollers, the bath from act 2, and Derek, who does the wind. */
 (function (G) {
   'use strict';
-  const { approach, clamp, lerp, sign, smooth } = G.util, { L, R, J, B } = G.BTN, F = G.STAGE.floor, Q = F - 80;
+  const { approach, clamp, lerp, sign, smooth, sin, cos, atan2, exp } = G.util, { L, R, J, B } = G.BTN, F = G.STAGE.floor, Q = F - 80;
   const both = (w, f) => w.players.every(p => !p.away && p.ground && f(p));
   const dirOf = k => (k & R ? 1 : 0) - (k & L ? 1 : 0);
   const moon = w => w.players.find(p => p.shape === 'MOON' && !p.away);
@@ -23,7 +23,7 @@
   class Sea {
     constructor(o) { Object.assign(this, { y: 400, to: 400, amp: 0, mx: 480, shore: [-999, 1999], wet: {}, layer: 'back', t: 0 }, o); }
     enter(w) { w.sea = this; w.killY = 440; }
-    lift(x) { return this.amp ? this.amp * Math.exp(-Math.pow((x - this.mx) / 130, 2)) : 0; }
+    lift(x) { const u = (x - this.mx) / 130; return this.amp ? this.amp * exp(-u * u) : 0; }
     at(x) { return this.y - this.lift(x); }
     step(w) {
       const m = moon(w); let want = 0; this.t++; this.y = approach(this.y, this.to, 0.3);
@@ -77,14 +77,14 @@
       }
       this.x = to; let y = s.at(this.x); this.perched = !!on && y > on.top - 10; if (this.perched) y = on.top - 10; if (w.bed && w.bed.on) y = Math.min(y, F - 10);
       this.at += clamp(y - this.at, -7, 7);
-      const lean = this.perched ? Math.sin(this.t * 0.07) * 0.14 : this.aground ? (this.aground === true ? 0.1 : -0.17) : Math.atan2(s.at(this.x + 22) - s.at(this.x - 22), 44) * 0.8 + Math.sin(this.t * 0.05) * 0.03; this.tilt += (lean - this.tilt) * 0.15;
+      const lean = this.perched ? sin(this.t * 0.07) * 0.14 : this.aground ? (this.aground === true ? 0.1 : -0.17) : atan2(s.at(this.x + 22) - s.at(this.x - 22), 44) * 0.8 + sin(this.t * 0.05) * 0.03; this.tilt += (lean - this.tilt) * 0.15;
       this.ducks.forEach((q, i) => { if (q.hop > 0) q.hop--; q.x += clamp((this.x - 56 - i * 21 - q.x) * 0.06, -3, 3); });
     }
     draw(r) { G.art3.bath(r, this); }
   }
 
   /* Whoever is in the bath leans when it leans, and what she says comes from up there. It sits close: at high water the moon is just above. */
-  const aboard = (w, o) => Object.assign({ up: -6, at: () => { const b = w.bath, e = w.edie; return b.rider ? { x: b.x + Math.sin(b.tilt) * 55, y: b.at - Math.cos(b.tilt) * 55 } : { x: e.cx, y: e.y - 10 }; } }, o);
+  const aboard = (w, o) => Object.assign({ up: -6, at: () => { const b = w.bath, e = w.edie; return b.rider ? { x: b.x + sin(b.tilt) * 55, y: b.at - cos(b.tilt) * 55 } : { x: e.cx, y: e.y - 10 }; } }, o);
   /* And from a bath, with somebody shining over it, they go underneath. */
   const keel = (b, o) => Object.assign({ up: -58, at: () => ({ x: b.x, y: b.at }) }, o);
 
@@ -205,7 +205,7 @@
       if (here) { this.off = 0; if (!this.roll++) w.emit('hark', { on: true }); } else if (this.roll && ++this.off > 34) { this.roll = Math.max(0, this.roll - 4); if (!this.roll) w.emit('hark', { on: false }); }
       if (here && this.roll === 90) w.emit('inch', { x: this.x, y: this.y - 44 });
       this.rise = approach(this.rise, w.keyed ? 0 : clamp(this.roll / 90, 0, 1), 0.012); this.spill = approach(this.spill, this.roll >= 90 && !w.keyed ? 1 : 0, 0.05);
-      const to = m && m.lean > 0.4 ? clamp((m.cx - this.x) / 60, -1, 1) : Math.sin(this.t * 0.013) * 0.7; this.look += (to - this.look) * 0.06; this.swim = m && m.lean > 0.4 ? 1 : 0;
+      const to = m && m.lean > 0.4 ? clamp((m.cx - this.x) / 60, -1, 1) : sin(this.t * 0.013) * 0.7; this.look += (to - this.look) * 0.06; this.swim = m && m.lean > 0.4 ? 1 : 0;
     }
     draw(r) { G.art3.bowl(r, this); }
   }
@@ -390,7 +390,7 @@
       let n = 0; this.t++; if (this.on && !this.done) for (const p of w.players) if (this.near(p)) { p.hands = this; if (w.raw[p.id] & J) n++; }
       if (n !== this.hands && n) noise(w, 'creak', this.x); this.hands = n;
       this.v = approach(this.v, n === 2 || this.done && this.spin > 0 ? 0.075 : 0, 0.004); if (this.spin > 0) this.spin--; if (this.v > 0.02 && this.t % 42 === 0) noise(w, 'wheel', this.x);
-      this.turn += this.v; if (n === 1) this.turn += Math.sin(this.t * 0.8) * 0.006;
+      this.turn += this.v; if (n === 1) this.turn += sin(this.t * 0.8) * 0.006;
       if (!this.done && this.turn > 5) { this.done = true; this.spin = 120; w.emit('about', { x: this.x }); }
     }
     draw(r) { G.art3.helm(r, this); }
@@ -400,7 +400,7 @@
     const lie = c.step; c.step = function (w) {
       const g = w.gus; if (!this.fly && w.blow.on && w.blow.t > 6 && !g.away) { this.fly = 1; this.falls = false; this.x0 = this.x; this.f0 = this.feet; w.emit('caught', {}); }
       if (!this.fly) { this.idle = 2; lie.call(this, w); return; }                         // it is no use picking it up. It is going somewhere
-      const u = Math.min(1, this.fly++ / 60), k = smooth(u), up = Math.sin(u * Math.PI); this.x = lerp(this.x0, g.cx, k) + up * 44 * w.blow.dir; this.feet = lerp(this.f0, g.y + 62, k) - up * 146; this.turn = Math.sin(this.fly * 0.22) * 0.8 * (1 - u);
+      const u = Math.min(1, this.fly++ / 60), k = smooth(u), up = sin(u * Math.PI); this.x = lerp(this.x0, g.cx, k) + up * 44 * w.blow.dir; this.feet = lerp(this.f0, g.y + 62, k) - up * 146; this.turn = sin(this.fly * 0.22) * 0.8 * (1 - u);
       if (u >= 1 && !g.away && !g.card) this.take(w, g);
     };
   };

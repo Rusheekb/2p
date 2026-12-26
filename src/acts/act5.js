@@ -1,7 +1,7 @@
 /* act5.js: The Back Half. They are seven: a star, a sheep, and one camel with two opinions. */
 (function (G) {
   'use strict';
-  const { clamp, approach, lerp } = G.util, { L, R, J, B, C } = G.BTN, { GRAV, FALL } = G.FEEL;
+  const { clamp, approach, lerp, sin, pow } = G.util, { L, R, J, B, C } = G.BTN, { GRAV, FALL } = G.FEEL;
   const F = G.STAGE.floor, up = h => Math.sqrt(2 * GRAV * h), way = pad => (pad & R ? 1 : 0) - (pad & L ? 1 : 0), other = id => (id === 'edie' ? 'gus' : 'edie');
 
   /* ---- parts in a nativity ----
@@ -246,13 +246,13 @@
         if (!h.f) {
           if (rf - v < EDGE) { if (!h.safe) { this.crash(w, h); v = 0; } else { v = Math.max(0, rf - EDGE); if (!h.met) { h.met = this.t; w.emit('sfx', { name: 'bump', x: this.x + 60, v: 3 }); } this.v = Math.min(this.v, 0.6); } }
         } else {
-          const air = Math.sin(Math.PI * clamp((h.f - rf) / (h.f + 66), 0, 1)); this.f.over = 64 * Math.pow(air, 0.6);
+          const air = sin(Math.PI * clamp((h.f - rf) / (h.f + 66), 0, 1)); this.f.over = 64 * pow(air, 0.6);
           if (!h.b) {                                                   // the front has gone on ahead. The back is still at the bale, and the middle is getting longer
             v = Math.max(4.4, this.v * 0.8); this.b.drag = Math.min(0, rb - EDGE);
             if (h.safe) v = Math.min(v, Math.max(0, 150 + this.b.drag) * 0.1); else if (this.t - h.went > SIT) { this.crash(w, h); v = 0; }
           } else {
             v = Math.max(v, 5); this.v = Math.max(this.v, 3.2);         // it is in the air. It has to come down somewhere
-            const u = clamp((this.t - h.b) / h.long, 0, 1); this.b.drag = h.from * Math.pow(1 - u, 1.6); this.b.over = 74 * Math.pow(Math.sin(Math.PI * u), 0.6);
+            const u = clamp((this.t - h.b) / h.long, 0, 1); this.b.drag = h.from * pow(1 - u, 1.6); this.b.over = 74 * pow(sin(Math.PI * u), 0.6);
             if (u >= 1 && rf < -66) { h.done = true; this.hurdle = null; this.last = null; this.lastAt = this.t; this.streak += 2; this.snap = 14; this.f.over = this.b.over = this.b.drag = 0; w.emit('sfx', { name: 'thud', x: this.x }); w.emit('puff', { x: this.x - 30, y: F, n: 7, s: 1 }); w.emit('cleared', { x: this.x }); }
           }
         }
@@ -375,7 +375,7 @@
   class Rush { constructor() { this.layer = 'front'; } draw(r) { G.art5.rush(r); } }
   /* One button, on its edge, with the whole hall listening. */
   class Loose extends G.Prop {
-    tick(w) { const u = clamp(this.t / 118, 0, 1), was = this.x; this.x = lerp(this.from, this.to, 1 - Math.pow(1 - u, 1.7)); this.roll = (this.roll || 0) + (this.x - was) / 6; this.fall = clamp((this.t - 112) / 26, 0, 1); if (this.t === 124) w.emit('sfx', { name: 'tick', x: this.x }); }
+    tick(w) { const u = clamp(this.t / 118, 0, 1), was = this.x; this.x = lerp(this.from, this.to, 1 - pow(1 - u, 1.7)); this.roll = (this.roll || 0) + (this.x - was) / 6; this.fall = clamp((this.t - 112) / 26, 0, 1); if (this.t === 124) w.emit('sfx', { name: 'tick', x: this.x }); }
     draw(r) { G.art5.loose(r, this); }
   }
 
